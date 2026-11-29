@@ -1,0 +1,421 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilaw Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one screen. Decisions in a left side nav, map in the centre, consequences on the right. Single dark night-sea theme by choice. */
+:root {
+  --sea: #0b1b2b; --sea2: #10263b; --panel: #13283d; --line: #24405c;
+  --text: #e8eef4; --muted: #93a8bc; --light: #ffd166; --sel: #2a2a1a;
+  --good: #5cc98a; --warn: #f0b44c; --bad: #ef6f6c;
+  --display: "Fraunces", Georgia, serif; --body: "Inter", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--sea); color: var(--text); font: 13px/1.4 var(--body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.app { height: 100%; display: grid; gap: 10px;
+  grid-template-columns: 290px minmax(0, 1fr) 270px; grid-template-rows: auto minmax(0, 1fr); }
+header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+header h1 { font: 600 1.6rem/1 var(--display); margin: 0; color: var(--light); }
+header p { margin: 0; color: var(--muted); }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; min-height: 0; overflow: auto; }
+.pane h2 { font: 600 12px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+
+/* Side nav: decisions */
+.dec { margin-bottom: 9px; }
+.dec h3 { margin-bottom: 5px !important; }
+.dec h3 { margin: 0 0 5px; font-size: 13px; font-weight: 600; }
+.opts { display: grid; gap: 4px; }
+.opts button { text-align: left; padding: 4px 8px; border-radius: 6px; flex: 1 1 auto; font-size: 12px; border: 1px solid var(--line);
+  background: var(--sea2); color: var(--text); font: inherit; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+.opts button[aria-pressed="true"] { border-color: var(--light); background: var(--sel); color: var(--light); font-weight: 600; }
+.opts button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
+.cost { color: var(--muted); font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.budget { position: sticky; bottom: -10px; z-index: 1; background: var(--panel); padding: 8px 0 2px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.budget b { font-size: 15px; }
+.budget.over b { color: var(--bad); }
+
+/* Map */
+.mapPane { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.mapBox { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+svg { width: 100%; height: 100%; display: block; }
+.school { cursor: pointer; }
+.school:focus { outline: none; }
+.school:focus .ring, .school.sel .ring { stroke: var(--text); }
+.mapBox { position: relative; }
+.tip { position: absolute; z-index: 2; width: min(300px, 90%); background: var(--sea2); border: 1px solid var(--light); border-radius: 8px; padding: 8px 10px; color: var(--muted); font-size: 12px; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.tip { width: min(330px, 92%); }
+.tip strong { color: var(--text); font-size: 14px; }
+.tip .sec { color: var(--text); font-weight: 600; margin: 8px 0 4px; display: flex; justify-content: space-between; }
+.tip .rows { display: grid; gap: 4px; }
+.tip .r { display: grid; grid-template-columns: 18px minmax(0, 1fr) 64px 30px; gap: 6px; align-items: center; }
+.tip .r.combo .lbl { color: var(--light); }
+.tip .ic { width: 16px; height: 16px; color: var(--muted); }
+.tip .r.combo .ic { color: var(--light); }
+.tip .lbl { line-height: 1.25; }
+.tip .meter { height: 6px; background: var(--panel); border-radius: 3px; overflow: hidden; }
+.tip .meter i { display: block; height: 100%; border-radius: 3px; }
+.tip .div { position: relative; height: 6px; background: var(--panel); border-radius: 3px; }
+.tip .div::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+.tip .div i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.tip .r.pts { grid-template-columns: 18px minmax(0, 1fr) 40px; }
+.tip .num.mid, .lvrow b.mid { color: var(--warn); }
+.tip .gate { margin-top: 6px; padding: 4px 6px; border: 1px solid var(--light); border-radius: 6px; color: var(--light); font-size: 11.5px; }
+.tip .r.pts small { color: var(--muted); }
+.leg { display: flex; flex-wrap: wrap; gap: 1px 10px; margin-top: 3px; font-size: 11px; color: var(--muted); }
+.leg:empty { display: none; }
+.leg b { font-variant-numeric: tabular-nums; }
+.leg .lc { color: var(--light); }
+.formula { background: var(--sea2); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.formula b { color: var(--light); }
+.formula span { color: var(--muted); }
+.tip .r.prof { grid-template-columns: 18px minmax(0, 1fr) 60px 48px; }
+.tip .why { display: block; color: var(--text); opacity: .85; font-size: 11.5px; margin-top: 1px; }
+.tip .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; color: var(--text); font-weight: 600; }
+.tip .total b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.ind small.bd { white-space: normal; color: var(--muted); line-height: 1.35; }
+.ind small.bd b { font-weight: 600; }
+.tip .cap { color: var(--muted); font-size: 11px; }
+.tip .cap b { font-weight: 600; } .tip .cap b.mid { color: var(--warn); }
+.tip { width: min(290px, 90%); }
+.tip .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.combos { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+.combos:empty::before { content: "No interactions active"; color: var(--muted); }
+.combos span { background: var(--sel); border: 1px solid var(--light); color: var(--light); border-radius: 999px; padding: 3px 10px; animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Consequences */
+.ind { margin-bottom: 7px; }
+.ind .row { display: flex; justify-content: space-between; gap: 8px; }
+.ind .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ind .bar { height: 7px; background: var(--sea2); border-radius: 4px; overflow: hidden; margin-top: 3px; }
+.ind .bar i { display: block; height: 100%; border-radius: 4px; transition: width .3s; }
+.guideBtn { margin-left: auto; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--light); background: var(--sel); color: var(--light); font: 600 13px var(--body); cursor: pointer; }
+.guideBtn:focus-visible, .ghead button:focus-visible { outline: 2px solid var(--light); outline-offset: 2px; }
+.guide { position: fixed; inset: 0; z-index: 20; background: rgba(5, 12, 20, .75); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.guide[hidden] { display: none !important; }
+.gbox { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; width: min(1100px, 100%); max-height: 100%; overflow: auto; padding: 16px 20px; }
+.ghead { display: flex; justify-content: space-between; align-items: center; position: sticky; top: -16px; background: var(--panel); padding: 4px 0 8px; z-index: 1; }
+.ghead h2 { font: 600 1.3rem var(--display); color: var(--light); margin: 0; }
+.ghead button { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--sea2); color: var(--text); font: inherit; cursor: pointer; }
+.gbox section { margin-top: 14px; }
+.gbox h3 { margin: 0 0 2px; font-size: 15px; }
+.gbox section > p { margin: 0 0 8px; color: var(--muted); font-size: 12px; max-width: 80ch; }
+.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.gcard { background: var(--sea2); border-radius: 8px; padding: 8px 10px; }
+.gsub { margin: 6px 0 2px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.08); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.gtabs { display: flex; gap: 6px; margin: 2px 0 6px; flex-wrap: wrap; }
+.gtabs button { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--sea2); color: var(--muted); font: 600 12px var(--body); cursor: pointer; }
+.gtabs button.on { border-color: var(--light); color: var(--light); background: var(--sel); }
+.gdec { margin-top: 12px; } .gdec h3 { margin: 0 0 6px; font-size: 13px; color: var(--light); text-transform: uppercase; letter-spacing: .06em; }
+.gopt { font-size: 13px; color: var(--text); margin: 0 0 4px; }
+.gline { font-size: 12px; color: var(--muted); margin: 2px 0; line-height: 1.45; }
+.gline b { color: var(--text); } .gline .pos { color: var(--good); } .gline .neg { color: var(--bad); } .gline .mid { color: #f2b84b; }
+.gline.lc { color: var(--light); }
+.chips { display: grid; grid-template-columns: minmax(0,1fr) repeat(3, auto); align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin: 3px 0; }
+.chips .pl { color: var(--text); }
+.chip { display: inline-flex; gap: 4px; align-items: baseline; padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,.05); }
+.chip i { font-style: normal; font-size: 10px; text-transform: uppercase; color: var(--muted); }
+.chip b.p20 { color: var(--good); } .chip b.p10 { color: #f2b84b; } .chip b.p0 { color: var(--bad); }
+.gmx { width: 100%; border-collapse: collapse; font-size: 12px; }
+.gmx th, .gmx td { padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: center; vertical-align: top; }
+.gmx th { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+.gmx td:first-child, .gmx th:first-child, .gmx td:last-child, .gmx th:last-child { text-align: left; }
+.gmx tr.dh td { color: var(--light); font-weight: 600; padding-top: 10px; text-transform: uppercase; font-size: 11px; letter-spacing: .05em; }
+.gmx td.p20 { color: var(--good); } .gmx td.p10 { color: #f2b84b; } .gmx td.p0 { color: var(--bad); }
+.gmx td.eff { color: var(--muted); font-size: 11px; } .gmx td.eff span { display: block; } .gmx td.eff span.lc { color: var(--light); }
+.gmx .vl small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.gt { margin-top: 18px; max-width: 640px; }
+.gtab td small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+.gtab td.why { font-size: 11.5px; color: var(--muted); font-weight: 400; text-align: left; }
+.gtab td.pos { color: var(--good); font-weight: 600; } .gtab td.mid { color: #f2b84b; font-weight: 600; } .gtab td.neg { color: var(--bad); font-weight: 600; }
+.ind.overall { border-bottom: 1px solid var(--line); padding-bottom: 7px; } .ind.overall .row { font-weight: 600; color: var(--text); }
+.gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
+.gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gtab th { text-align: left; font-weight: 600; color: var(--text); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.gtab td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--text); font-variant-numeric: tabular-nums; }
+.gtab td:first-child { color: var(--muted); }
+.gtab tr.sub td { color: var(--text); font-weight: 600; padding-top: 10px; border-bottom: 1px solid var(--line); }
+.gtab tr.eff td:first-child { color: var(--muted); }
+.gn { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.gcard h4 { margin: 0 0 4px; font-size: 12px; color: var(--text); }
+.grow { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); padding: 1px 0; }
+.grow b { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.grow.lc span { color: var(--light); }
+.grow b.pos, .lvrow b.pos { color: var(--good); } .grow b.neg, .lvrow b.neg { color: var(--bad); }
+.lvrow { display: grid; grid-template-columns: minmax(0, 1fr) 40px 40px 40px; gap: 4px; font-size: 12px; color: var(--muted); padding: 1px 0; }
+.lvrow b { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+.lvhead span { text-align: right; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
+.lvhead span:first-child { text-align: left; }
+.ind small { color: var(--muted); font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar.stack { display: flex; gap: 0; }
+.bar.stack i.seg { border-radius: 0; border-right: 1px solid var(--panel); opacity: .8; }
+.bar.stack i.seg.on { opacity: 1; outline: 2px solid var(--text); outline-offset: -2px; }
+.vtab { display: grid; gap: 2px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.vr { display: grid; grid-template-columns: 70px minmax(0, 1fr) 26px 40px; gap: 6px; align-items: center; padding: 0 4px; border-radius: 4px; }
+.vr.head { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
+.vr.on { background: var(--sea2); color: var(--text); }
+.vr .mini { height: 5px; background: var(--sea2); border-radius: 3px; overflow: hidden; }
+.vr .mini i { display: block; height: 100%; }
+.vr .vs, .vr .vc { text-align: right; font-variant-numeric: tabular-nums; }
+.vr .vc { color: var(--text); }
+details { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
+summary { cursor: pointer; font-weight: 600; }
+.rules h4 { margin: 8px 0 2px; font-size: 12px; }
+.rules ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
+.rules li.combo { color: var(--light); }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.note { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
+
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  .app { height: auto; grid-template-columns: 1fr; grid-template-rows: auto; }
+  .mapPane { order: -1; }
+  .mapBox { height: 300px; flex: none; }
+  .budget { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head><body>
+
+<div class="app">
+  <header>
+    <h1>Ilaw</h1>
+    <p>Design one learning platform for every public school in an island province. See who it lights up and who it leaves in the dark.</p>
+    <button id="guideBtn" class="guideBtn" type="button">Scoring guide</button>
+  </header>
+
+  <nav class="pane" aria-label="Platform decisions">
+    <h2>Your decisions</h2>
+    <div id="decs"></div>
+    <div id="budget" class="budget"></div>
+  </nav>
+
+  <main class="pane mapPane">
+    <div class="mapBox" id="mapBox"><svg id="map" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the province with six schools. Hover or focus a school to see its scores."></svg><div id="tip" class="tip" role="tooltip" hidden></div></div>
+  </main>
+
+  <aside class="pane" aria-label="Consequences">
+    <h2>Consequences</h2>
+    <div id="inds"></div>
+    <details>
+      <summary>Rules behind the numbers</summary>
+      <div id="rules" class="rules"></div>
+    </details>
+    <p class="note">All values are hypothetical placeholders until each rule is backed by a source.</p>
+  </aside>
+</div>
+
+<div id="guide" class="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="gbox">
+    <div class="ghead"><h2 id="guideTitle">Scoring guide</h2><button id="guideClose" type="button">Close</button></div>
+    <p class="note">Step 1: each decision gives every village 0, 10 or 20 points, and some also add whole-province effects. Step 2: each consequence becomes a % with one formula. All values are hypothetical placeholders until each rule is backed by a source.</p>
+    <div id="guideBody"></div>
+  </div>
+</div>
+
+<script src="model.js"></script>
+<script>
+const state = { rollout: "easiest", sync: "online", devices: "byod", power: "grid", data: "full" };
+let selected = null;
+const $ = id => document.getElementById(id);
+const sign = v => (v > 0 ? "+" : "") + Math.round(v);
+const col = v => v >= 70 ? "var(--good)" : v >= 40 ? "var(--warn)" : "var(--bad)";
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const fx = (x) => `<span class="${x.value >= 0 ? "pos" : "neg"}">${sign(x.value)}</span>`;
+
+// Map
+const map = $("map");
+const defs = el("defs", {}, map);
+const g = el("radialGradient", { id: "glow" }, defs);
+el("stop", { offset: "0%", "stop-color": "#ffd166", "stop-opacity": "0.95" }, g);
+el("stop", { offset: "100%", "stop-color": "#ffd166", "stop-opacity": "0" }, g);
+el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#0b1b2b" }, map);
+[
+  { cx: 230, cy: 280, rx: 190, ry: 150, r: -15 },
+  { cx: 420, cy: 395, rx: 60, ry: 35, r: 10 },
+  { cx: 580, cy: 300, rx: 70, ry: 45, r: -20 },
+  { cx: 455, cy: 120, rx: 90, ry: 60, r: 15 },
+  { cx: 705, cy: 165, rx: 60, ry: 42, r: 5 },
+].forEach(i => {
+  el("ellipse", { cx: i.cx, cy: i.cy, rx: i.rx + 8, ry: i.ry + 8, fill: "#4b6a52", opacity: .5, transform: `rotate(${i.r} ${i.cx} ${i.cy})` }, map);
+  el("ellipse", { cx: i.cx, cy: i.cy, rx: i.rx, ry: i.ry, fill: "#2c4a3a", transform: `rotate(${i.r} ${i.cx} ${i.cy})` }, map);
+});
+const route = el("path", { d: "M170 330 Q 380 260 575 290 Q 650 220 700 160 M 300 165 Q 380 120 455 110", fill: "none", stroke: "#93a8bc", "stroke-width": 2, "stroke-dasharray": "6 6" }, map);
+const boatText = el("text", { x: 600, y: 225, fill: "#93a8bc", "font-size": 12 }, map); boatText.textContent = "data boat route";
+const nodes = SCHOOLS.map(s => {
+  const grp = el("g", { class: "school", tabindex: 0, role: "button", "aria-label": s.name }, map);
+  const glow = el("circle", { cx: s.x, cy: s.y, r: 40, fill: "url(#glow)" }, grp);
+  el("circle", { class: "ring", cx: s.x, cy: s.y, r: 9, fill: "#13283d", stroke: "#24405c", "stroke-width": 2 }, grp);
+  const dot = el("circle", { cx: s.x, cy: s.y, r: 5, fill: "#ffd166" }, grp);
+  const label = el("text", { x: s.x, y: s.y + 28, "text-anchor": "middle", fill: "#e8eef4", "font-size": 14, "font-weight": 600 }, grp);
+  label.textContent = s.name;
+  const sc = el("text", { x: s.x, y: s.y + 45, "text-anchor": "middle", fill: "#93a8bc", "font-size": 13 }, grp);
+  const show = () => { selected = s.id; render(); };
+  const hide = () => { if (selected === s.id) { selected = null; render(); } };
+  grp.addEventListener("mouseenter", show);
+  grp.addEventListener("mouseleave", hide);
+  grp.addEventListener("focus", show);
+  grp.addEventListener("blur", hide);
+  grp.addEventListener("click", show);
+  return { grp, glow, dot, sc };
+});
+
+// Decisions side nav
+DECISIONS.forEach(d => {
+  const box = document.createElement("div"); box.className = "dec";
+  box.innerHTML = `<h3>${d.label}</h3><div class="opts"></div>`;
+  d.options.forEach(o => {
+    const b = document.createElement("button");
+    b.id = `opt-${d.id}-${o.id}`;
+    b.innerHTML = `<span>${o.label}</span><span class="cost">₱${COST[d.id][o.id]}M</span>`;
+    b.addEventListener("click", () => { state[d.id] = o.id; render(); });
+    box.querySelector(".opts").appendChild(b);
+  });
+  $("decs").appendChild(box);
+});
+
+// Tooltip helpers: icons, profile meters, effect bars
+const ICON = {
+  signal: '<path d="M2 14h2v-3H2zm4 0h2V8H6zm4 0h2V5h-2zm4 0h2V2h-2z" fill="currentColor"/>',
+  power: '<path d="M9 1 3 9h4l-1 6 6-8H8z" fill="currentColor"/>',
+  access: '<path d="M1 11h14l-2 3H3zM8 2v8M8 2l5 6H8" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  income: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 5h3a2 2 0 0 1 0 4H6V5zm0 4v3M5 7h6" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+  sync: '<path d="M3 7a5 5 0 0 1 9-2M13 9a5 5 0 0 1-9 2M12 1v4H8M4 15v-4h4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  devices: '<rect x="4" y="1.5" width="8" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="12" r="0.9" fill="currentColor"/>',
+  rollout: '<path d="M3 15V2l9 3-9 3" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  hosting: '<path d="M4.5 12.5h7.5a3 3 0 0 0 .4-6A4.5 4.5 0 0 0 3.8 7.6 2.5 2.5 0 0 0 4.5 12.5z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  data: '<ellipse cx="8" cy="4" rx="5" ry="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+  combo: '<path d="M8 1l2 5h5l-4 3 2 6-5-4-5 4 2-6-4-3h5z" fill="currentColor"/>',
+  privacy: '<path d="M8 1.5 2.5 3.5v4c0 3.3 2.3 5.9 5.5 7 3.2-1.1 5.5-3.7 5.5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  base: '<circle cx="8" cy="8" r="3" fill="currentColor"/>',
+};
+const icon = k => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ICON.base}</svg>`;
+function meterRow(k, s) {
+  const levels = TRAITS[k].levels, i = s[k], top = levels.length - 1;
+  const pct = top ? [12, 55, 100][Math.round(i / top * 2)] : 100, c = ["var(--bad)", "var(--warn)", "var(--good)"][Math.round(i / top * 2)];
+  return `<div class="r prof">${icon(k === "internet" ? "signal" : k)}<span class="lbl">${TRAITS[k].label}</span><div class="meter"><i style="width:${pct}%;background:${c}"></i></div><span class="num" style="font-weight:400">${levels[i]}</span></div>`;
+}
+const profileRows = s => TRAIT_KEYS.map(k => meterRow(k, s)).join("");
+const ptsCls = p => p >= 20 ? "pos" : p >= 10 ? "mid" : "neg";
+
+// Plain-language reason for a decision's points at this village
+function why(v, s, x) {
+  const d = state, t = k => traitName(k, s);
+  if (v === "rollout") {
+    const r = VILLAGE.rollout[d.rollout];
+    const first = d.rollout === "all" ? "Everyone is served at the same time." : x.order === 20 ? `${r.trait === "income" ? "Income" : "Access"} ${t(r.trait)}, so it is served first.` : `${r.trait === "income" ? "Income" : "Access"} ${t(r.trait)}, so it is served later.`;
+    return `${first} ${x.works ? `Order ${x.order} × works 1.` : `Order ${x.order} × works 0: it can't use the platform.`}`;
+  }
+  const r = VILLAGE[v][d[v]];
+  if (!r.trait) return `Always ${r.pts}: ${r.why}.`;
+  return `${TRAITS[r.trait].label} ${t(r.trait)} gives ${rulePts(r, s)}: ${r.why}.`;
+}
+
+// ---------- Scoring guide ----------
+const sgn = v => (v > 0 ? "+" : "") + v;
+function decisionTable(d) {
+  const opts = d.options;
+  const traits = [...new Set(opts.map(o => VILLAGE[d.id][o.id].trait).filter(Boolean))];
+  const head = `<tr><th></th>${opts.map(o => `<th>${o.label}</th>`).join("")}</tr>`;
+  const always = opts.some(o => !VILLAGE[d.id][o.id].trait);
+  let rows = traits.map(tk => `<tr class="sub"><td colspan="${opts.length + 1}">Village's ${TRAITS[tk].label.toLowerCase()}</td></tr>` +
+    TRAITS[tk].levels.map((lvName, i) => `<tr><td>${lvName}</td>${opts.map(o => { const r = VILLAGE[d.id][o.id];
+      if (!r.trait) return i === 0 ? (tk === traits[0] ? `<td rowspan="${TRAITS[tk].levels.length}" class="${ptsCls(r.pts)}">${r.pts}<small>any village</small></td>` : `<td rowspan="${TRAITS[tk].levels.length}"></td>`) : "";
+      if (r.trait !== tk) return i === 0 ? `<td rowspan="${TRAITS[tk].levels.length}">–</td>` : "";
+      return `<td class="${ptsCls(r.pts[i])}">${r.pts[i]}</td>`; }).join("")}</tr>`).join("")).join("");
+  if (!traits.length && always) rows = `<tr><td>Every village</td>${opts.map(o => `<td class="${ptsCls(VILLAGE[d.id][o.id].pts)}">${VILLAGE[d.id][o.id].pts}</td>`).join("")}</tr>`;
+  rows += `<tr><td>Why</td>${opts.map(o => `<td class="why">${VILLAGE[d.id][o.id].why}</td>`).join("")}</tr>`;
+  if (d.id === "data") rows += `<tr class="sub"><td colspan="${opts.length + 1}">Confidentiality (0 to 100), by village's privacy officer</td></tr>` +
+    TRAITS.privacy.levels.map((n, i) => `<tr><td>${n}</td>${opts.map(o => `<td>${CONF[o.id][i]}</td>`).join("")}</tr>`).join("");
+  const effRows = [["Accountability", "accountability"], ["Environment", "environment"]].filter(([, b]) => EFFECTS[b][d.id])
+    .map(([n, b]) => `<tr><td>${n}</td>${opts.map(o => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}</tr>`).join("")
+    + `<tr><td>Cost</td>${opts.map(o => `<td>₱${COST[d.id][o.id]}M</td>`).join("")}</tr>`;
+  const notes = [];
+  if (d.id === "rollout") notes.push("Rollout = Order × Works. Works = 1 only if Access and sync, Power source and Devices all give the village more than 0. Otherwise Works = 0 and Rollout = 0.");
+  if (d.id === "rollout") notes.push(`All at once also lowers each village's Availability by ${-ALL_AT_ONCE_AVAIL} points, because support staff are spread across every village.`);
+  if (d.id === "power") notes.push("Diesel generator cost includes ₱1M of fuel shipped in.");
+  if (d.id === "sync") notes.push("Carried sync lowers Confidentiality one level (100 → 50 → 0), because records travel on devices that can be lost.");
+  if (d.id === "devices" || d.id === "sync") COMBO_EFFECTS.forEach(c => notes.push(`${c.label}: Environment ${sgn(c.value)} more (${c.why}).`));
+  return `<section class="gt"><h3>${d.label}</h3><table class="gtab">${head}<tr class="sub"><td colspan="${opts.length + 1}">Points for each village (0 to 20)</td></tr>${rows}<tr class="sub"><td colspan="${opts.length + 1}">Whole province</td></tr>${effRows}</table>${notes.map(n => `<p class="gn">${n}</p>`).join("")}</section>`;
+}
+function barsTable() {
+  const what = {
+    inclusion: "village value = Rollout + Sync + Devices + Power + Data (0 to 100), averaged over 6 villages",
+    availability: "village value = (Sync + Power + Devices) ÷ 60 × 100, or 0 if any of them is 0; averaged",
+    confidentiality: "village value from Student data × privacy officer (see Student data); averaged",
+    accountability: "sum of the Accountability effects",
+    environment: "sum of the Environment effects",
+    economic: "total cost (cheaper is better)",
+  };
+  const f = (id, v) => id === "economic" ? `₱${+Math.abs(v).toFixed(1)}M` : id === "accountability" || id === "environment" ? sgn(v) : +v.toFixed(1);
+  return `<section class="gt"><h3>How each consequence gets its %</h3>
+    <p class="gn"><b>% = (your value − worst) ÷ (best − worst) × 100.</b> Worst and best are the lowest and highest values any of the 162 possible plans can get, so every bar can reach 0% and 100%. Overall = the average of the 6 bars.</p>
+    <table class="gtab"><tr><th>Consequence</th><th>Your value is</th><th>Worst</th><th>Best</th></tr>${INDICATORS.map(i => `<tr><td>${i.label}</td><td class="why">${what[i.id]}</td><td>${f(i.id, RANGE[i.id].worst)}</td><td>${f(i.id, RANGE[i.id].best)}</td></tr>`).join("")}</table></section>`;
+}
+$("guideBody").innerHTML = DECISIONS.map(decisionTable).join("") + barsTable();
+const openGuide = () => { $("guide").hidden = false; $("guideClose").focus(); };
+const closeGuide = () => { $("guide").hidden = true; $("guideBtn").focus(); };
+$("guideBtn").addEventListener("click", openGuide);
+$("guideClose").addEventListener("click", closeGuide);
+$("guide").addEventListener("click", e => { if (e.target.id === "guide") closeGuide(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
+
+function render() {
+  const r = runModel(state);
+  DECISIONS.forEach(d => d.options.forEach(o => $(`opt-${d.id}-${o.id}`).setAttribute("aria-pressed", state[d.id] === o.id)));
+
+  r.schools.forEach((s, i) => {
+    const n = nodes[i], v = s.inclusion;
+    n.glow.setAttribute("r", 12 + v * 0.45);
+    n.glow.setAttribute("opacity", (0.1 + v / 110).toFixed(2));
+    n.dot.setAttribute("fill", v < 20 ? "#24405c" : "#ffd166");
+    n.sc.textContent = `Score ${v}`;
+    n.grp.classList.toggle("sel", s.id === selected);
+  });
+  route.setAttribute("opacity", state.sync === "carried" ? 1 : 0);
+  boatText.setAttribute("opacity", state.sync === "carried" ? 1 : 0);
+
+  const n = r.schools.length;
+  $("inds").innerHTML = `<div class="ind overall"><div class="row"><span>Overall</span><span class="v">${r.overall}%</span></div><div class="bar"><i style="width:${r.overall}%;background:${col(r.overall)}"></i></div></div>` + INDICATORS.map(i => {
+    const v = r.scores[i.id];
+    const bar = r.calc[i.id].perVillage
+      ? `<div class="bar stack">${r.schools.map(s => `<i class="seg${s.id === selected ? " on" : ""}" style="width:${v / n}%;background:${col(v)}" title="${s.name}: ${Math.round(s[i.id])}"></i>`).join("")}</div>`
+      : `<div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div>`;
+    return `<div class="ind" title="${i.source}"><div class="row"><span>${i.label}</span><span class="v">${v}%</span></div>${bar}</div>`;
+  }).join("");
+
+  const b = $("budget");
+  b.className = "budget" + (r.overBudget ? " over" : "");
+  b.innerHTML = `<b>₱${r.cost}M</b> of ₱${BUDGET}M${r.overBudget ? " · over budget" : ""}<br><span class="cost">Gap between best and worst village: ${r.gap}</span>`;
+
+  $("rules").innerHTML = INDICATORS.map(i => { const c = calcSteps(i.id, r.calc[i.id]);
+    return `<h4>${i.label}: ${r.scores[i.id]}%</h4><ul><li>Your value: ${c.your}</li><li>Worst ${c.worst} · best ${c.best}</li><li>(your − worst) ÷ (best − worst) = ${c.walked} ÷ ${c.road} = <b>${c.pct}%</b></li></ul>`; }).join("")
+    + `<h4>Overall: ${r.overall}%</h4><ul><li>(${INDICATORS.map(i => r.scores[i.id]).join(" + ")}) ÷ 6</li></ul>`;
+
+  const s = r.schools.find(x => x.id === selected);
+  const tip = $("tip");
+  if (!s) { tip.hidden = true; return; }
+  tip.innerHTML = `<strong>${s.name}</strong>
+    <div class="sec"><span>Village</span></div><div class="rows">${profileRows(s)}</div>
+    <div class="sec"><span>Your decisions</span><span>Points</span></div>
+    <div class="rows">${VARS.map(v => `<div class="r pts">${icon(v)}<span class="lbl">${DECISIONS.find(x => x.id === v).label}<br><small>${optLabel(v, state[v])}</small><span class="why">${why(v, s, s)}</span></span><span class="num ${ptsCls(s.pts[v])}">${s.pts[v]}</span></div>`).join("")}</div>${s.notes.map(x => `<div class="gate">${x}</div>`).join("")}
+    <div class="total"><span>Village score</span><b style="color:${col(s.inclusion)}">${s.inclusion}</b></div>
+    <small class="cap">Availability ${Math.round(s.availability)} · Confidentiality ${s.confidentiality}<br><b class="neg">● 0</b> doesn't work · <b class="mid">● 10</b> works, not well · <b class="pos">● 20</b> works</small>`;
+  tip.hidden = false;
+  const box = $("mapBox").getBoundingClientRect();
+  const pt = nodes[SCHOOLS.findIndex(x => x.id === s.id)].dot.getBoundingClientRect();
+  const cx = pt.left + pt.width / 2 - box.left, cy = pt.top + pt.height / 2 - box.top;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = cx + 18, top = cy - th / 2;
+  if (left + tw > box.width) left = cx - tw - 18;
+  top = Math.max(4, Math.min(top, box.height - th - 4));
+  left = Math.max(4, left);
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+render();
+</script>
+</body></html>
