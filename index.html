@@ -330,8 +330,8 @@ function decisionTable(d) {
   // Table 2: whole-province effects, one row per option
   const bars = [["Accountability", "accountability"], ["Environment", "environment"]].filter(([, b]) => EFFECTS[b][d.id]);
   const conf = d.id === "data";
-  const head2 = `<tr><th>Option</th>${bars.map(([n]) => `<th>${n}</th>`).join("")}<th>Cost</th>${conf ? TRAITS.privacy.levels.map(l => `<th>Confidentiality<br><small>officer ${l}</small></th>`).join("") : ""}</tr>`;
-  const rows2 = opts.map(o => `<tr><td><b>${o.label}</b></td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}</tr>`).join("");
+  const head2 = `<tr><th>Option</th>${bars.map(([n]) => `<th>${n}</th>`).join("")}<th>Cost</th>${conf ? TRAITS.privacy.levels.map(l => `<th>Confidentiality<br><small>officer ${l}</small></th>`).join("") : ""}<th>Why</th></tr>`;
+  const rows2 = opts.map(o => `<tr><td><b>${o.label}</b></td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}<td class="why">${bars.map(([n, b]) => { const w = (WHY_EFFECT[b][d.id] || {})[o.id]; return w ? (bars.length > 1 ? `${n}: ${w}` : w) : ""; }).filter(Boolean).join("<br>") || (d.id === "power" && o.id === "generator" ? "" : "")}</td></tr>`).join("");
   const notes = [];
   if (d.id === "rollout") notes.push("Rollout = Order × Works. Works = 1 only if Access and sync, Power source and Devices all give the village more than 0. Otherwise Works = 0 and Rollout = 0.");
   if (d.id === "rollout") notes.push(`All at once also lowers each village's Availability by ${-ALL_AT_ONCE_AVAIL} points, because support staff are spread across every village.`);

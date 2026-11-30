@@ -127,15 +127,15 @@ const EFFECTS = {
 };
 const WHY_EFFECT = {
   accountability: {
-    rollout: { poorest: "a clear public rule, easy to check", easiest: "favors the convenient, hard to justify" },
-    power: { solar: "the school owns and runs it", generator: "the school relies on outside fuel deliveries it does not control" },
+    rollout: { poorest: "a clear public rule, easy to check", all: "simple to explain, but no one is put first", easiest: "favors the convenient, hard to justify" },
+    power: { solar: "the school owns and runs it", grid: "the power company answers for outages, not the school", generator: "the school relies on outside fuel deliveries it does not control" },
     data: { minimal: "little data, little to answer for", full: "more data, harder for parents to question" },
   },
   environment: {
     devices: { shared: "refurbished, reused every school year", byod: "the project buys nothing, but families may replace phones", new: "one new device per learner, then e-waste" },
-    power: { solar: "clean power, but panels and batteries wear out", generator: "burns fuel every day" },
-    sync: { carried: "extra local servers use power" },
-    data: { full: "more data stored and processed" },
+    power: { solar: "clean power, but panels and batteries wear out", grid: "uses power that is already there", generator: "burns fuel every day" },
+    sync: { online: "no extra equipment", signal: "no extra equipment", carried: "extra local servers use power" },
+    data: { minimal: "little data stored", full: "more data stored and processed" },
   },
 };
 // Interaction between two decisions on a province bar
