@@ -234,6 +234,8 @@ svg { width: 100%; height: 100%; display: block; }
 .aff2 { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; margin: 2px 0 12px; align-items: start; }
 .aff2 > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
 .aff2 .affl { flex-basis: 100%; }
+.affc strong { font: 700 18px var(--display); font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.1; }
+.affc.main strong { color: #1a1a10; }
 .affc.main { background: var(--light); border-color: var(--light); color: #1a1a10; } .affc.main .ic { color: #1a1a10; } .affc.main small { color: #3d3a20; }
 @media (max-width: 760px) { .aff2 { grid-template-columns: 1fr; } }
 .gstyle button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
@@ -552,7 +554,8 @@ function effectMap(d) {
 }
 // Main effect (village points feed it directly) vs side effects (whole-province rules), no numbers
 function affectsStrip2(id) {
-  const chip = (k, cls) => `<span class="affc ${cls}" title="${INDICATORS.find(i => i.id === k).label}: ${AFFECTS[id][k] || "not affected"}">${icon(IND_ICON[k])}${IND_SHORT[k]}${AFFECTS[id][k] ? `<small>${AFFECTS[id][k]}</small>` : ""}</span>`;
+  const sc = runModel(state).scores;
+  const chip = (k, cls) => `<span class="affc ${cls}" title="${INDICATORS.find(i => i.id === k).label}: ${AFFECTS[id][k] || "not affected"}">${icon(IND_ICON[k])}${IND_SHORT[k]}${AFFECTS[id][k] ? `<strong>${sc[k]}%</strong>` : ""}</span>`;
   const all = INDICATORS.map(i => i.id), main = DIRECT[id], side = all.filter(k => AFFECTS[id][k] && !main.includes(k)), none = all.filter(k => !AFFECTS[id][k]);
   return `<div class="aff2"><div><span class="affl">Main effect</span>${main.map(k => chip(k, "on main")).join("")}</div><div><span class="affl">Side effects</span>${side.map(k => chip(k, "on")).join("")}</div>${none.length ? `<div><span class="affl">Not affected</span>${none.map(k => chip(k, "")).join("")}</div>` : ""}</div>`;
 }
