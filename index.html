@@ -231,7 +231,7 @@ svg { width: 100%; height: 100%; display: block; }
 .eb b { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
 .eb.me { color: var(--light); } .eb.me b { color: var(--light); }
 .eb em { font-style: normal; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; background: var(--light); color: #1a1a10; padding: 0 5px; border-radius: 999px; margin-left: 4px; font-weight: 700; }
-.aff2 { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; margin: 2px 0 12px; align-items: start; }
+.aff2 { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; margin: 14px 0 12px; align-items: start; }
 .aff2 > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
 .aff2 .affl { flex-basis: 100%; }
 .affc strong { font: 700 18px var(--display); font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.1; }
@@ -636,7 +636,7 @@ function renderGuide() {
       const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
       body = `${seg}<p class="gn">${lead} Your current pick is marked.</p><div class="gtw">${t[guide.view]}</div>`;
     }
-    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${affectsStrip2(d.id)}${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${body}${affectsStrip2(d.id)}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
   }
   $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
   const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
