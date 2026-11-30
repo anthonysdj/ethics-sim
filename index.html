@@ -309,6 +309,9 @@ summary { cursor: pointer; font-weight: 600; }
 .mmtip p { margin: 6px 0; color: var(--muted); } .mmtip table { width: 100%; border-collapse: collapse; }
 .mmtip td { padding: 2px 0; border-bottom: 1px solid var(--line); } .mmtip td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
 .mmtip i { color: var(--muted); font-style: normal; } .mmtip tr.t td { font-weight: 700; border-bottom: 0; } .mmtip .pl { font-size: 11px; }
+.gsec { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.gsech { margin: 0 0 4px; font: 600 15px var(--display); color: var(--light); }
+.gnotes { margin-top: 24px !important; }
 </style>
 </head><body>
 
@@ -541,7 +544,7 @@ function villageView(d) {
   const lead = ro
     ? `Each cell is the Rollout points that village gets. A village only keeps them if it can use the platform (it has a connection, power and a device with your other picks); otherwise the points are crossed out and become 0. These points go into <b>Inclusion</b> only.`
     : `Each cell is the points that village gets from that option. Your current pick is marked.`;
-  return `<p class="gn">${lead}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><p class="gn" style="margin-top:14px"><b>What each option adds to the consequences</b> (your other picks stay the same). These are the raw points that go into each consequence before it becomes a %.</p><div class="gtw"><table class="gtab vg">${prov}</table></div>`;
+  return `<p class="gn">${lead}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><section class="gsec"><h4 class="gsech">What each option adds to the consequences</h4><p class="gn">Your other picks stay the same. These are the raw points that go into each consequence before it becomes a %. Hover over a number to see how it was worked out.</p><div class="gtw"><table class="gtab vg">${prov}</table></div></section>`;
 }
 // Version 3: game-style item cards
 function gameView(d) {
