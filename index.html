@@ -694,16 +694,8 @@ function renderGuide() {
   else if (guide.tab === "bars") pane = `<h3>How each consequence gets its %</h3>${barsTable()}${affectsMatrix()}`;
   else {
     const d = DECISIONS.find(x => x.id === guide.tab), t = decisionTable(d);
-    const styles = `<div class="gstyle" role="group" aria-label="Layout">${GSTYLES.map(([v, l]) => `<button type="button" data-style="${v}" aria-pressed="${guide.style === v}">${l}</button>`).join("")}</div>`;
-    let body;
-    if (guide.style === "villages") body = villageView(d);
-    else if (guide.style === "game") body = gameView(d);
-    else {
-      const seg = `<div class="gseg" role="group">${GVIEWS.map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${guide.view === v}">${l}</button>`).join("")}</div>`;
-      const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
-      body = `${seg}<p class="gn">${lead} Your current pick is marked.</p><div class="gtw">${t[guide.view]}</div>`;
-    }
-    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+    const body = villageView(d);
+    pane = `<div class="gtop"><h3>${d.label}</h3></div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
   }
   $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
   const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
