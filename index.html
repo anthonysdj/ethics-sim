@@ -303,6 +303,11 @@ summary { cursor: pointer; font-weight: 600; }
   .budget { position: static; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.mm { border-bottom: 1px dotted var(--light); color: var(--light); cursor: help; }
+.mmtip { position: fixed; z-index: 100; width: min(380px, calc(100vw - 16px)); background: var(--sea2); border: 1px solid var(--light); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,.45); pointer-events: none; }
+.mmtip p { margin: 6px 0; color: var(--muted); } .mmtip table { width: 100%; border-collapse: collapse; }
+.mmtip td { padding: 2px 0; border-bottom: 1px solid var(--line); } .mmtip td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+.mmtip i { color: var(--muted); font-style: normal; } .mmtip tr.t td { font-weight: 700; border-bottom: 0; } .mmtip .pl { font-size: 11px; }
 </style>
 </head><body>
 
@@ -310,6 +315,7 @@ summary { cursor: pointer; font-weight: 600; }
   <header>
     <h1>Ilaw</h1>
     <p>Design one learning platform for every public school in an island province. See who it lights up and who it leaves in the dark.</p>
+    <div id="mmTip" class="mmtip" role="tooltip" hidden></div>
     <button id="guideBtn" class="guideBtn" type="button">Scoring guide</button>
   </header>
 
@@ -585,10 +591,37 @@ function affectsStrip2(id) {
   return `<div class="aff2"><div><span class="affl">Main effect</span>${main.map(k => chip(k, "on main")).join("")}</div><div><span class="affl">Side effects</span>${side.map(k => chip(k, "on")).join("")}</div>${none.length ? `<div><span class="affl">Not affected</span>${none.map(k => chip(k, "")).join("")}</div>` : ""}</div>`;
 }
 const n1g = v => +(+v).toFixed(1);
+// Worst and best: try all 162 plans, keep the lowest and highest raw value. Hover shows one plan that hits it.
+const EXTREME = {};
+function extremes(id) {
+  if (EXTREME[id]) return EXTREME[id];
+  let lo = null, hi = null, nlo = 0, nhi = 0;
+  ALL_PLANS.forEach(p => { const v = rawValues(p).raw[id];
+    if (!lo || v < lo.v) { lo = { v, p }; nlo = 1; } else if (v === lo.v) nlo++;
+    if (!hi || v > hi.v) { hi = { v, p }; nhi = 1; } else if (v === hi.v) nhi++; });
+  return EXTREME[id] = { lo: { ...lo, n: nlo }, hi: { ...hi, n: nhi } };
+}
+function partsFor(id, st) {
+  const { C, combos } = contributions(st);
+  return DECISIONS.filter(d => AFFECTS[d.id][id]).map(d => [d.label, C[d.id][id] || 0]).concat(combos.filter(x => x.bar === id).map(x => [x.label, x.value]));
+}
+const TIPS = [];
+function mmTip(id, which) {
+  const e = extremes(id)[which], worst = which === "lo", eco = id === "economic";
+  const val = v => eco ? `₱${n1g(Math.abs(v))}M` : n1g(v);
+  const rows = partsFor(id, e.p).map(([l, v]) => `<tr><td>${l}${DECISIONS.find(d => d.label === l) ? `: <i>${optLabel(DECISIONS.find(d => d.label === l).id, e.p[DECISIONS.find(d => d.label === l).id])}</i>` : ""}</td><td>${fmtC(id, v)}</td></tr>`).join("");
+  const html = `<b>${worst ? "Worst" : "Best"} ${IND_SHORT[id]} = ${val(e.v)}</b>
+    <p>The simulator tried all ${ALL_PLANS.length} possible plans and kept the ${eco ? (worst ? "most expensive" : "cheapest") : (worst ? "lowest" : "highest")} ${eco ? "total cost" : "value"}. ${e.n === 1 ? "Only one plan gets it:" : `${e.n} plans tie on it. One of them:`}</p>
+    <table>${rows}<tr class="t"><td>Total</td><td>${val(e.v)}</td></tr></table>
+    <p class="pl">Plan: ${DECISIONS.map(d => optLabel(d.id, e.p[d.id])).join(" + ")}</p>`;
+  TIPS.push(html);
+  return `<span class="mm" tabindex="0" data-mm="${TIPS.length - 1}">${val(worst ? RANGE[id].worst : RANGE[id].best)}</span>`;
+}
 function minmaxLine(id, c) {
-  if (id === "economic") return `(₱${n1g(-c.worst)}M − ₱${n1g(-c.raw)}M) ÷ (₱${n1g(-c.worst)}M − ₱${n1g(-c.best)}M) × 100 = ${n1g(c.raw - c.worst)} ÷ ${n1g(c.best - c.worst)} × 100`;
-  const w = c.worst < 0 ? `(${n1g(c.worst)})` : n1g(c.worst);
-  return `(${n1g(c.raw)} − ${w}) ÷ (${n1g(c.best)} − ${w}) × 100 = ${n1g(c.raw - c.worst)} ÷ ${n1g(c.best - c.worst)} × 100`;
+  const W = mmTip(id, "lo"), B = mmTip(id, "hi");
+  if (id === "economic") return `(${W} − ₱${n1g(-c.raw)}M) ÷ (${W} − ${B}) × 100 = ${n1g(c.raw - c.worst)} ÷ ${n1g(c.best - c.worst)} × 100`;
+  const w = c.worst < 0 ? `(${W})` : W;
+  return `(${n1g(c.raw)} − ${w}) ÷ (${B} − ${w}) × 100 = ${n1g(c.raw - c.worst)} ÷ ${n1g(c.best - c.worst)} × 100`;
 }
 // Overview: what each of your picks adds to each consequence's raw value, then how each raw value becomes a %
 function contributions(st = state) {
@@ -623,10 +656,11 @@ function overviewPane() {
   return `<div class="gtop"><h3>Overview</h3><span class="ovall">Overall <b style="color:${col(r.overall)}">${r.overall}%</b></span></div>
     <p class="gn"><b>Step 1.</b> What each of your picks adds to each consequence. Village-based numbers are averages over the 6 villages.</p>
     <div class="ovg">${cards}${comboCard}</div>
-    <p class="gn" style="margin-top:16px"><b>Step 2.</b> Add each column up, then turn it into a % with (your value − worst) ÷ (best − worst) × 100.</p>
+    <p class="gn" style="margin-top:16px"><b>Step 2.</b> Add each column up, then turn it into a % with (your value − worst) ÷ (best − worst) × 100. Hover over (or tap) an underlined worst or best number to see the plan that gets it.</p>
     <div class="gtw"><table class="gtab"><tr><th>Consequence</th><th>Add up</th><th>Turn into %</th><th>Score</th></tr>${rows}<tr class="tot"><td>Overall</td><td class="why" colspan="2">average of the 6: (${INDICATORS.map(i => r.scores[i.id]).join(" + ")}) ÷ 6</td><td><b style="color:${col(r.overall)}">${r.overall}%</b></td></tr></table></div>`;
 }
 function renderGuide() {
+  TIPS.length = 0;
   const tabs = [["overview", "Overview", "Your picks → your scores"]].concat(DECISIONS.map(d => [d.id, d.label, `You chose: ${optLabel(d.id, state[d.id])}`])).concat([["bars", "How scores become %", "One formula for all 6"]]);
   const nav = `<div class="gside" role="tablist">${tabs.map(([id, label, sub]) => `<button type="button" role="tab" aria-selected="${guide.tab === id}" data-tab="${id}"><b>${label}</b><small>${sub}</small></button>`).join("")}</div>`;
   let pane;
@@ -647,6 +681,15 @@ function renderGuide() {
   }
   $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
   const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
+  $("guideBody").querySelectorAll("[data-mm]").forEach(el => {
+    const show = () => { const t = $("mmTip"); t.innerHTML = TIPS[+el.dataset.mm]; t.hidden = false;
+      const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+      t.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+      t.style.top = (r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8) + "px"; };
+    const hide = () => { $("mmTip").hidden = true; };
+    el.addEventListener("mouseenter", show); el.addEventListener("focus", show);
+    el.addEventListener("mouseleave", hide); el.addEventListener("blur", hide);
+  });
   re("data-tab", v => guide.tab = v); re("data-view", v => guide.view = v); re("data-style", v => guide.style = v);
 }
 const openGuide = () => { renderGuide(); $("guide").hidden = false; $("guideClose").focus(); };
