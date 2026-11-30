@@ -141,7 +141,7 @@ svg { width: 100%; height: 100%; display: block; }
 .gside button[aria-selected="true"] { background: var(--sel); border-color: var(--light); }
 .gside button[aria-selected="true"] b { color: var(--light); }
 .gpane { min-width: 0; }
-.gpane h3 { margin: 2px 0 10px; font-size: 17px; color: var(--light); }
+.gpane h3 { margin: 2px 0 0; font-size: 17px; color: var(--light); }
 .gseg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
 .gseg button { padding: 6px 12px; border: 0; background: var(--sea2); color: var(--muted); font: 600 12.5px var(--body); cursor: pointer; }
 .gseg button[aria-pressed="true"] { background: var(--sel); color: var(--light); }
@@ -153,6 +153,42 @@ svg { width: 100%; height: 100%; display: block; }
 .gnotes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 .gside button:focus-visible, .gseg button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
 @media (max-width: 760px) { .glay { grid-template-columns: 1fr; } .gside { position: static; flex-direction: row; overflow-x: auto; } .gside button { flex: 0 0 auto; } }
+.gtop { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.gtop h3 { margin: 0; }
+.gstyle { display: inline-flex; gap: 4px; }
+.gstyle button { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 12px var(--body); cursor: pointer; }
+.gstyle button[aria-pressed="true"] { border-color: var(--light); color: var(--light); background: var(--sel); }
+.pt { display: inline-grid; place-items: center; min-width: 30px; height: 24px; border-radius: 12px; font-weight: 700; font-size: 12.5px; }
+.pt.pos { background: rgba(96, 201, 138, .18); color: var(--good); } .pt.mid { background: rgba(242, 184, 75, .18); color: #f2b84b; } .pt.neg { background: rgba(231, 111, 81, .18); color: var(--bad); }
+.gtab.vg td, .gtab.vg th { text-align: center; } .gtab.vg td:first-child, .gtab.vg th:first-child { text-align: left; }
+.gtab.vg td small { display: block; color: var(--muted); font-size: 11px; }
+.gtab .curc { background: var(--sel); } .gtab th.curc { color: var(--light); }
+.gtab tr.tot td { font-weight: 600; color: var(--text); border-top: 1px solid var(--line); }
+.gtab .ic, .stat .ic, .gc header .ic, .price .ic { width: 15px; height: 15px; vertical-align: -3px; color: var(--muted); }
+.gcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
+.gc { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: linear-gradient(180deg, var(--sea2), var(--panel)); display: flex; flex-direction: column; gap: 8px; }
+.gc.on { border-color: var(--light); box-shadow: 0 0 0 1px var(--light), 0 0 18px rgba(255, 209, 102, .18); }
+.gc .eq { position: absolute; top: -9px; right: 10px; background: var(--light); color: #1a1a10; font: 700 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; }
+.gc header { display: flex; align-items: center; gap: 6px; }
+.gc header .ic { width: 20px; height: 20px; color: var(--light); }
+.gc h4 { margin: 0; font: 600 15px var(--display); color: var(--text); flex: 1; }
+.gc .price { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--light); font-weight: 600; white-space: nowrap; }
+.gc .flav { margin: 0; font-style: italic; color: var(--muted); font-size: 12px; }
+.gc .dep { font-size: 11.5px; color: var(--muted); } .gc .dep b { color: var(--text); }
+.lamps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.lamp { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0; border-radius: 6px; background: rgba(0,0,0,.2); }
+.lamp .ic { width: 18px; height: 18px; }
+.lamp i { font-style: normal; font-size: 9.5px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.lamp b { font-size: 11px; }
+.lamp.l20 { background: rgba(255, 209, 102, .12); } .lamp.l20 .ic { color: var(--light); filter: drop-shadow(0 0 5px rgba(255, 209, 102, .9)); } .lamp.l20 b { color: var(--good); }
+.lamp.l10 .ic { color: #8c6c2a; } .lamp.l10 b { color: #f2b84b; }
+.lamp.l0 .ic { color: #3a4a5c; } .lamp.l0 b { color: var(--bad); }
+.stats { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
+.stat { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.stat b { font-variant-numeric: tabular-nums; color: var(--text); } .stat b.pos { color: var(--good); } .stat b.neg { color: var(--bad); }
+.efs { display: flex; flex-wrap: wrap; gap: 6px 16px; } .ef { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.gtab .ic, .stat .ic, .gc .ic, .ef .ic { display: inline-block; }
+.gstyle button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
 .gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
 .gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
 .gtab th { text-align: left; font-weight: 600; color: var(--text); padding: 6px 8px; border-bottom: 1px solid var(--line); }
@@ -313,6 +349,11 @@ const ICON = {
   combo: '<path d="M8 1l2 5h5l-4 3 2 6-5-4-5 4 2-6-4-3h5z" fill="currentColor"/>',
   privacy: '<path d="M8 1.5 2.5 3.5v4c0 3.3 2.3 5.9 5.5 7 3.2-1.1 5.5-3.7 5.5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
   base: '<circle cx="8" cy="8" r="3" fill="currentColor"/>',
+  leaf: '<path d="M3 13C3 6 8 2 14 2c0 6-4 11-11 11zM3 13l6-6" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  scale: '<path d="M8 2v12M4 14h8M3 5h10M3 5l-2 5h4zM13 5l-2 5h4z" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+  coin: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 5h3a1.5 1.5 0 0 1 0 3H6zM6 5v6M5 6.5h6" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+  lock: '<rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  bulb: '<path d="M8 1.5a4.5 4.5 0 0 0-2.5 8.2V12h5V9.7A4.5 4.5 0 0 0 8 1.5zM6 14h4" fill="none" stroke="currentColor" stroke-width="1.4"/>',
 };
 const icon = k => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ICON.base}</svg>`;
 function meterRow(k, s) {
@@ -376,6 +417,39 @@ function barsTable() {
 // Interactive guide: one topic at a time, chosen from the side list
 const guide = { tab: "rollout", view: "village" };
 const GVIEWS = [["village", "Points for each village"], ["province", "Whole-province effects"]];
+const GSTYLES = [["table", "Table"], ["villages", "By village"], ["game", "Game cards"]];
+guide.style = "table";
+const vpts = (dec, opt, sc) => rulePts(VILLAGE[dec][opt], sc);
+const short = n => n.split(" ")[0];
+const dot = p => `<span class="pt ${ptsCls(p)}">${p}</span>`;
+const effList = (d, o) => {
+  const out = [];
+  if (EFFECTS.accountability[d.id]) out.push(["scale", "Accountability", EFFECTS.accountability[d.id][o.id] || 0, (WHY_EFFECT.accountability[d.id] || {})[o.id]]);
+  if (EFFECTS.environment[d.id]) out.push(["leaf", "Environment", EFFECTS.environment[d.id][o.id] || 0, (WHY_EFFECT.environment[d.id] || {})[o.id]]);
+  return out;
+};
+// Version 2: one row per village, one column per option
+function villageView(d) {
+  const head = `<tr><th>Village</th>${d.options.map(o => `<th class="${state[d.id] === o.id ? "curc" : ""}">${o.label}</th>`).join("")}</tr>`;
+  const traitsUsed = [...new Set(d.options.map(o => VILLAGE[d.id][o.id].trait).filter(Boolean))];
+  const rows = SCHOOLS.map(sc => `<tr><td><b>${sc.name}</b><small>${traitsUsed.map(k => `${TRAITS[k].label} ${traitName(k, sc)}`).join(" · ")}</small></td>${d.options.map(o => `<td class="${state[d.id] === o.id ? "curc" : ""}">${dot(vpts(d.id, o.id, sc))}</td>`).join("")}</tr>`).join("");
+  const tot = `<tr class="tot"><td>Total of 6 villages</td>${d.options.map(o => `<td class="${state[d.id] === o.id ? "curc" : ""}">${SCHOOLS.reduce((a, sc) => a + vpts(d.id, o.id, sc), 0)} / 120</td>`).join("")}</tr>`;
+  const prov = d.options.map(o => `<tr><td>${o.label}</td><td><div class="efs">${effList(d, o).map(([ic, n, v]) => `<span class="ef">${icon(ic)} ${n} <b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</b></span>`).join("")}<span class="ef">${icon("coin")} ₱${COST[d.id][o.id]}M</span></div></td></tr>`).join("");
+  return `<p class="gn">Each cell is the points that village gets from that option. Your choice is the highlighted column.${d.id === "rollout" ? " (Rollout points shown before the Works check.)" : ""}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><p class="gn" style="margin-top:12px"><b>Whole province</b></p><div class="gtw"><table class="gtab">${prov}</table></div>`;
+}
+// Version 3: game-style item cards
+function gameView(d) {
+  return `<p class="gn">Each option is a card. The six lamps are the six villages: bright = 20, dim = 10, dark = 0.</p><div class="gcards">${d.options.map(o => {
+    const r = VILLAGE[d.id][o.id], on = state[d.id] === o.id;
+    const lamps = SCHOOLS.map(sc => { const p = vpts(d.id, o.id, sc); return `<span class="lamp l${p}" title="${sc.name}: ${p}">${icon("bulb")}<i>${short(sc.name)}</i><b>${p}</b></span>`; }).join("");
+    const stats = effList(d, o).map(([ic, n, v, w]) => `<div class="stat" title="${w || ""}">${icon(ic)}<span>${n}</span><b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</b></div>`).join("");
+    const conf = d.id === "data" ? `<div class="stat">${icon("lock")}<span>Confidentiality</span><b>${CONF[o.id].join(" / ")}</b></div>` : "";
+    return `<article class="gc${on ? " on" : ""}">${on ? `<span class="eq">Your pick</span>` : ""}<header>${icon(d.id)}<h4>${o.label}</h4><span class="price">${icon("coin")}₱${COST[d.id][o.id]}M</span></header>
+      <p class="flav">${r.why[0].toUpperCase() + r.why.slice(1)}.</p>
+      <div class="dep">${r.trait ? `Depends on village <b>${TRAITS[r.trait].label}</b>` : "Same for <b>every village</b>"}</div>
+      <div class="lamps">${lamps}</div>
+      <div class="stats">${stats}${conf}</div></article>`; }).join("")}</div>`;
+}
 function renderGuide() {
   const tabs = DECISIONS.map(d => [d.id, d.label, `You chose: ${optLabel(d.id, state[d.id])}`]).concat([["bars", "How scores become %", "One formula for all 6"]]);
   const nav = `<div class="gside" role="tablist">${tabs.map(([id, label, sub]) => `<button type="button" role="tab" aria-selected="${guide.tab === id}" data-tab="${id}"><b>${label}</b><small>${sub}</small></button>`).join("")}</div>`;
@@ -383,13 +457,20 @@ function renderGuide() {
   if (guide.tab === "bars") pane = `<h3>How each consequence gets its %</h3>${barsTable()}`;
   else {
     const d = DECISIONS.find(x => x.id === guide.tab), t = decisionTable(d);
-    const seg = `<div class="gseg" role="group">${GVIEWS.map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${guide.view === v}">${l}</button>`).join("")}</div>`;
-    const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
-    pane = `<h3>${d.label}</h3>${seg}<p class="gn">${lead} Your current choice is highlighted.</p><div class="gtw">${t[guide.view]}</div>${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+    const styles = `<div class="gstyle" role="group" aria-label="Layout">${GSTYLES.map(([v, l]) => `<button type="button" data-style="${v}" aria-pressed="${guide.style === v}">${l}</button>`).join("")}</div>`;
+    let body;
+    if (guide.style === "villages") body = villageView(d);
+    else if (guide.style === "game") body = gameView(d);
+    else {
+      const seg = `<div class="gseg" role="group">${GVIEWS.map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${guide.view === v}">${l}</button>`).join("")}</div>`;
+      const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
+      body = `${seg}<p class="gn">${lead} Your current choice is highlighted.</p><div class="gtw">${t[guide.view]}</div>`;
+    }
+    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
   }
   $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
-  $("guideBody").querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { guide.tab = b.dataset.tab; renderGuide(); $("guideBody").querySelector(`[data-tab="${guide.tab}"]`).focus(); }));
-  $("guideBody").querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { guide.view = b.dataset.view; renderGuide(); $("guideBody").querySelector(`[data-view="${guide.view}"]`).focus(); }));
+  const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
+  re("data-tab", v => guide.tab = v); re("data-view", v => guide.view = v); re("data-style", v => guide.style = v);
 }
 const openGuide = () => { renderGuide(); $("guide").hidden = false; $("guideClose").focus(); };
 const closeGuide = () => { $("guide").hidden = true; $("guideBtn").focus(); };
