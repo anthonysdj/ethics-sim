@@ -202,6 +202,28 @@ svg { width: 100%; height: 100%; display: block; }
 .gtab td.wk { text-align: left; font-size: 12px; } .gtab td.wk .ok { color: var(--good); font-weight: 600; } .gtab td.wk .no { color: var(--bad); font-weight: 600; }
 .gtab.vg th small, .gtab tr.tot td small { display: block; font-weight: 400; color: var(--muted); font-size: 10.5px; }
 .lamp b s { color: var(--muted); font-weight: 400; }
+.emap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 4px 0 6px; }
+.emcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.eml { font: 700 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--light); }
+.eml small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+.emcol:last-child .eml { color: var(--muted); }
+.em { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: rgba(0,0,0,.15); }
+.em.main { border-color: var(--light); background: var(--sel); padding: 12px; }
+.emh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--text); }
+.emh .ic { width: 16px; height: 16px; color: var(--light); display: inline-block; }
+.em.main .emh b { font-size: 15px; }
+.emh .how { color: var(--muted); font-size: 11.5px; }
+.emh .sw { margin-left: auto; font-size: 11.5px; color: var(--light); font-weight: 600; }
+.trk { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--bad), var(--warn), var(--good)); opacity: .55; margin: 10px 6px 6px; }
+.em.main .trk { height: 8px; opacity: .7; }
+.trk .dt { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--text); border: 2px solid var(--panel); }
+.trk .dt.cur { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--light); box-shadow: 0 0 6px rgba(255,209,102,.8); }
+.opts2 { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11.5px; color: var(--muted); }
+.opts2 .me { color: var(--light); } .opts2 b { color: var(--text); } .opts2 .me b { color: var(--light); }
+.emnone { font-size: 11.5px; color: #5d7086; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.emnone .ic { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; margin-right: 3px; }
+.gdiv { margin: 18px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); font: 700 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+@media (max-width: 760px) { .emap { grid-template-columns: 1fr; } }
 .gstyle button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
 .gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
 .gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -501,6 +523,22 @@ const affectsStrip = id => `<div class="aff"><span class="affl">Affects</span>${
 function affectsMatrix() {
   return `<p class="gn" style="margin-top:14px"><b>Which decision moves which consequence</b></p><div class="gtw"><table class="gtab vg"><tr><th>Decision</th>${INDICATORS.map(i => `<th>${icon(IND_ICON[i.id])}<br>${IND_SHORT[i.id]}</th>`).join("")}</tr>${DECISIONS.map(d => `<tr><td><b>${d.label}</b></td>${INDICATORS.map(i => { const how = AFFECTS[d.id][i.id]; return `<td>${how ? `<span class="tick">✓</span><small>${how}</small>` : ""}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
 }
+// Effect map: main effects (where the village points go directly) and side effects (whole-province rules)
+const DIRECT = { rollout: ["inclusion"], sync: ["inclusion", "availability"], devices: ["inclusion", "availability"], power: ["inclusion", "availability"], data: ["inclusion", "confidentiality"] };
+function effectMap(d) {
+  const res = d.options.map(o => ({ o, sc: runModel({ ...state, [d.id]: o.id }).scores }));
+  const card = (id, main) => {
+    const vals = res.map(r => r.sc[id]), lo = Math.min(...vals), hi = Math.max(...vals), cur = res.find(r => r.o.id === state[d.id]).sc[id];
+    const dots = res.map(r => `<i class="dt${r.o.id === state[d.id] ? " cur" : ""}" style="left:${r.sc[id]}%" title="${r.o.label}: ${r.sc[id]}%"></i>`).join("");
+    const list = res.map(r => `<span class="${r.o.id === state[d.id] ? "me" : ""}">${r.o.label} <b>${r.sc[id]}%</b></span>`).join("");
+    return `<div class="em${main ? " main" : ""}"><div class="emh">${icon(IND_ICON[id])}<b>${IND_SHORT[id]}</b><span class="how">${AFFECTS[d.id][id]}</span><span class="sw">${hi - lo ? `moves up to ${hi - lo} pts` : "no change with your other picks"}</span></div><div class="trk">${dots}</div><div class="opts2">${list}</div></div>`;
+  };
+  const direct = DIRECT[d.id], side = INDICATORS.map(i => i.id).filter(id => AFFECTS[d.id][id] && !direct.includes(id)), none = INDICATORS.map(i => i.id).filter(id => !AFFECTS[d.id][id]);
+  return `<div class="emap">
+    <div class="emcol"><div class="eml">Main effect<small>the village points below feed straight into</small></div>${direct.map(id => card(id, true)).join("")}</div>
+    <div class="emcol"><div class="eml">Side effects<small>whole-province rules that come with the choice</small></div>${side.map(id => card(id, false)).join("")}${none.length ? `<div class="emnone">Not affected: ${none.map(id => `${icon(IND_ICON[id])}${IND_SHORT[id]}`).join(" ")}</div>` : ""}</div>
+  </div><p class="gn">Each line runs from 0% to 100%. The dots show the score each option would give with your other picks; the gold dot is your pick.</p>`;
+}
 function renderGuide() {
   const tabs = DECISIONS.map(d => [d.id, d.label, `You chose: ${optLabel(d.id, state[d.id])}`]).concat([["bars", "How scores become %", "One formula for all 6"]]);
   const nav = `<div class="gside" role="tablist">${tabs.map(([id, label, sub]) => `<button type="button" role="tab" aria-selected="${guide.tab === id}" data-tab="${id}"><b>${label}</b><small>${sub}</small></button>`).join("")}</div>`;
@@ -517,7 +555,7 @@ function renderGuide() {
       const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
       body = `${seg}<p class="gn">${lead} Your current pick is marked.</p><div class="gtw">${t[guide.view]}</div>`;
     }
-    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${affectsStrip(d.id)}${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${effectMap(d)}<div class="gdiv">How the village points are given</div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
   }
   $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
   const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
