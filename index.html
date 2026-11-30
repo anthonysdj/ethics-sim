@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ilaw Simulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one screen. Decisions in a left side nav, map in the centre, consequences on the right. Single dark night-sea theme by choice. */
 :root {
@@ -313,53 +313,72 @@ summary { cursor: pointer; font-weight: 600; }
 .gsech { margin: 0 0 4px; font: 600 15px var(--display); color: var(--light); }
 .gnotes { margin-top: 24px !important; }
 
-/* ===== 8-bit theme layer (sits on top of the base styles) ===== */
+
+/* ===== Course-site theme layer: mirrors the IS 201 site (navy + gold, Source Serif 4 / IBM Plex) ===== */
 :root {
-  --sea: #0d0b1e; --sea2: #1a1638; --panel: #1f1a42; --line: #4b3f96;
-  --text: #f4f1ff; --muted: #b0a8e0; --light: #ffcd38; --sel: #3a2f10;
-  --good: #3ddc6f; --warn: #ff9f1c; --bad: #ff4d6d;
-  --display: "Press Start 2P", monospace; --body: "Pixelify Sans", monospace;
-  --px: 4px 4px 0 #000;
+  --navy-950: #071427; --navy-900: #0B1F3A; --navy-800: #13294B; --navy-700: #1D3A66; --navy-600: #2A4F86;
+  --navy-100: #E6ECF5; --navy-50: #F3F6FB; --gold: #D4A73C; --gold-soft: #F6EDD6; --sky: #8DB8EA;
+  --sea: var(--navy-50); --sea2: var(--navy-50); --panel: #fff; --line: #D5DDEA;
+  --text: #0F1B2D; --muted: #51607A; --light: var(--navy-600); --sel: var(--gold-soft);
+  --good: #1F8A70; --warn: #B7791F; --bad: #B4532A;
+  --display: "Source Serif 4", Georgia, serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: light;
 }
-*, *::before, *::after { border-radius: 0 !important; }
-body { font: 14px/1.45 var(--body); background-color: var(--sea);
-  background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
-  background-size: 16px 16px; }
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 200;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px); }
-header h1 { font: 1.15rem/1.2 var(--display); text-shadow: 3px 3px 0 #b0420a, 6px 6px 0 #000; letter-spacing: 1px; }
-header h1::before { content: "★ "; color: var(--warn); }
-header p { font-size: 15px; }
-.pane, .gbox, .ov, .gnotes, .mmtip, .tip, .gc { border: 3px solid var(--line) !important; box-shadow: var(--px); }
-.gbox { border-color: var(--light) !important; box-shadow: 8px 8px 0 #000; }
-.pane h2 { font: 10px/1.6 var(--display); color: var(--light); letter-spacing: 0; }
-.dec h3 { font-weight: 600; color: var(--text); }
-button { font-family: var(--body) !important; }
-.opts button, .guideBtn, #guideClose, .gside button, .gseg button, .gstyle button {
-  border: 2px solid var(--line) !important; box-shadow: 3px 3px 0 #000; transition: transform .05s, box-shadow .05s; }
-.opts button:hover, .guideBtn:hover, #guideClose:hover, .gside button:hover { border-color: var(--light) !important; }
-.opts button:active, .guideBtn:active, #guideClose:active, .gside button:active { transform: translate(3px, 3px); box-shadow: none; }
-.opts button[aria-pressed="true"] { border-color: var(--light) !important; }
-.guideBtn { font: 9px/1.4 var(--display) !important; padding: 9px 12px !important; background: var(--light) !important; color: #000 !important; border-color: #000 !important; }
-.ghead h2 { font: 1rem/1.4 var(--display); text-shadow: 3px 3px 0 #000; }
-.gtop h3, .gpane > h3 { font: 12px/1.6 var(--display); color: var(--light); text-shadow: 2px 2px 0 #000; }
-.gsech { font: 10px/1.6 var(--display); }
-.ov h4, .gc h4, .ov header h4 { font: 9px/1.6 var(--display) !important; }
-body, button, table { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
-.opts button[aria-pressed="true"] { box-shadow: 3px 3px 0 #000, inset 4px 0 0 var(--light); }
-.ov header b, .ovall b { font: 14px var(--display); }
-.affc strong { font: 13px var(--display); }
-.gside button[aria-selected="true"] { border-color: var(--light) !important; box-shadow: 3px 3px 0 #000, inset 0 0 0 2px #000; }
-.gside button[aria-selected="true"] b::before { content: "▶ "; }
-.gtab th { font-family: var(--body); text-transform: uppercase; letter-spacing: .04em; }
-.gtab th small { text-transform: none; letter-spacing: 0; }
-.gtab tr.cur, .gtab td.curc, .gtab th.curc { background: var(--sel) !important; }
-.ptag, .eq { font: 7px/1.6 var(--display) !important; padding: 2px 4px !important; }
-.pt { box-shadow: 2px 2px 0 #000; }
-.mm, .dvt { border-bottom-style: dashed; }
-#map { shape-rendering: crispEdges; image-rendering: pixelated; }
-/* meters: chunky stepped blocks */
-[style*="width:"][style*="background"] { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.45) 8px 10px) !important; }
+body { background: var(--navy-50); color: var(--text); font: 13px/1.5 var(--body); }
+/* dark islands: tooltips and the map reuse the site's navy "why-box" look */
+.tip, .mmtip, .mapPane { --text: #fff; --muted: #B8C7DE; --line: rgba(255,255,255,.14); --panel: var(--navy-800); --sea2: var(--navy-800); --light: var(--gold); --sel: rgba(212,167,60,.15); --good: #5cc98a; --bad: #ef8a6c; --warn: #f2b84b; }
+.tip, .mmtip { background: var(--navy-900) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 12px !important; color: #DCE5F2; box-shadow: 0 12px 32px rgba(7,20,39,.35); }
+.mmtip b, .tip strong { color: #fff; } .mmtip i { color: var(--gold); }
+.mapPane { background: linear-gradient(180deg, var(--navy-900), var(--navy-950)) !important; border-color: var(--navy-900) !important; color: #DCE5F2; }
+/* header = the site's navy nav bar */
+.app > header { background: var(--navy-900); margin: -10px calc(-1 * max(12px, env(safe-area-inset-left, 0px))) 0; padding: 12px max(16px, env(safe-area-inset-left, 0px)); align-items: center; }
+.app > header h1 { font: 700 1.5rem/1 var(--display); color: #fff; }
+.app > header h1::before { content: "IS 201 · Final Project"; display: block; font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.app > header p { color: #C9D6EA; }
+.guideBtn { background: var(--gold); border: 0; color: var(--navy-950); border-radius: 999px; padding: 8px 16px; font: 600 13px var(--body); }
+.guideBtn:hover { background: #e2b850; }
+/* panels = the site's white cards */
+.pane { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.pane h2, .eml, .gsub { font: 500 11.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--navy-600); }
+.dec h3 { color: var(--navy-900); font-weight: 600; }
+.opts button { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; color: var(--text); }
+.opts button:hover { border-color: var(--navy-600); }
+.opts button[aria-pressed="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+.opts button[aria-pressed="true"] .cost { color: var(--sky); }
+.ind .bar, .tip .meter { background: var(--navy-100); border-radius: 99px; }
+.ind .bar i { border-radius: 99px; }
+.budget { background: #fff; }
+/* scoring guide overlay */
+.guide { background: rgba(7,20,39,.6); }
+.gbox { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 60px rgba(7,20,39,.35); }
+.ghead { background: #fff; }
+.ghead h2 { font: 700 1.6rem var(--display); color: var(--navy-900); }
+.ghead button { background: #fff; border: 1px solid var(--line); border-radius: 999px; color: var(--navy-900); padding: 6px 14px; }
+.gside button { background: #fff; border: 1px solid var(--line); border-radius: 12px; color: var(--text); }
+.gside button:hover { border-color: var(--navy-600); }
+.gside button[aria-selected="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+.gside button[aria-selected="true"] b { color: #fff; } .gside button[aria-selected="true"] small { color: var(--sky); }
+.gtop h3, .gpane > h3 { font: 700 22px var(--display); color: var(--navy-900); }
+.gsech { font: 700 18px var(--display); color: var(--navy-900); }
+.gsec { border-top: 1px solid var(--line); }
+.gtab th { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.gtab th small { text-transform: none; letter-spacing: 0; font-family: var(--body); }
+.gtab td { border-bottom: 1px solid var(--line); }
+.gtab tr.cur, .gtab td.curc, .gtab th.curc { background: var(--gold-soft) !important; }
+.gtab tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+.ptag, .eq { background: var(--gold) !important; color: var(--navy-950) !important; border-radius: 999px !important; }
+.ov { background: var(--navy-50); border: 1px solid var(--line); border-radius: 14px; }
+.ov h4, .ov header h4 { font: 600 15px var(--display) !important; color: var(--navy-900); }
+.ov .ovp { color: var(--navy-600); font-weight: 600; }
+.ov header .ic { color: var(--gold); }
+.ovall b { font-family: var(--display); }
+.gnotes { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; color: var(--muted); }
+.gnotes b { color: var(--navy-900); }
+.gtab td.mid, .gtab th.mid, .chip b.p10, .gmx td.p10, .gline .mid, .pt.mid { color: var(--warn) !important; }
+.pt.pos { background: #E1F3EE; } .pt.mid { background: var(--gold-soft); } .pt.neg { background: #FBEAE2; }
+.mm { color: var(--navy-600); border-bottom: 1px dashed var(--navy-600); }
+.dvt { border-bottom: 1px dashed currentColor; }
+.chip, .em, .eb .ebt, .ovbar { background: var(--navy-50); }
 </style>
 </head><body>
 
