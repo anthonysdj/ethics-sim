@@ -129,6 +129,7 @@ svg { width: 100%; height: 100%; display: block; }
 .gmx .vl small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; }
 .gt { margin-top: 18px; max-width: 640px; }
 .gtab td small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+.gtab th.pos { color: var(--good); } .gtab th.mid { color: #f2b84b; } .gtab th.neg { color: var(--bad); }
 .gtab td.why { font-size: 11.5px; color: var(--muted); font-weight: 400; text-align: left; }
 .gtab td.pos { color: var(--good); font-weight: 600; } .gtab td.mid { color: #f2b84b; font-weight: 600; } .gtab td.neg { color: var(--bad); font-weight: 600; }
 .ind.overall { border-bottom: 1px solid var(--line); padding-bottom: 7px; } .ind.overall .row { font-weight: 600; color: var(--text); }
@@ -319,28 +320,25 @@ function why(v, s, x) {
 const sgn = v => (v > 0 ? "+" : "") + v;
 function decisionTable(d) {
   const opts = d.options;
-  const traits = [...new Set(opts.map(o => VILLAGE[d.id][o.id].trait).filter(Boolean))];
-  const head = `<tr><th></th>${opts.map(o => `<th>${o.label}</th>`).join("")}</tr>`;
-  const always = opts.some(o => !VILLAGE[d.id][o.id].trait);
-  let rows = traits.map(tk => `<tr class="sub"><td colspan="${opts.length + 1}">Village's ${TRAITS[tk].label.toLowerCase()}</td></tr>` +
-    TRAITS[tk].levels.map((lvName, i) => `<tr><td>${lvName}</td>${opts.map(o => { const r = VILLAGE[d.id][o.id];
-      if (!r.trait) return i === 0 ? (tk === traits[0] ? `<td rowspan="${TRAITS[tk].levels.length}" class="${ptsCls(r.pts)}">${r.pts}<small>any village</small></td>` : `<td rowspan="${TRAITS[tk].levels.length}"></td>`) : "";
-      if (r.trait !== tk) return i === 0 ? `<td rowspan="${TRAITS[tk].levels.length}">–</td>` : "";
-      return `<td class="${ptsCls(r.pts[i])}">${r.pts[i]}</td>`; }).join("")}</tr>`).join("")).join("");
-  if (!traits.length && always) rows = `<tr><td>Every village</td>${opts.map(o => `<td class="${ptsCls(VILLAGE[d.id][o.id].pts)}">${VILLAGE[d.id][o.id].pts}</td>`).join("")}</tr>`;
-  rows += `<tr><td>Why</td>${opts.map(o => `<td class="why">${VILLAGE[d.id][o.id].why}</td>`).join("")}</tr>`;
-  if (d.id === "data") rows += `<tr class="sub"><td colspan="${opts.length + 1}">Confidentiality (0 to 100), by village's privacy officer</td></tr>` +
-    TRAITS.privacy.levels.map((n, i) => `<tr><td>${n}</td>${opts.map(o => `<td>${CONF[o.id][i]}</td>`).join("")}</tr>`).join("");
-  const effRows = [["Accountability", "accountability"], ["Environment", "environment"]].filter(([, b]) => EFFECTS[b][d.id])
-    .map(([n, b]) => `<tr><td>${n}</td>${opts.map(o => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}</tr>`).join("")
-    + `<tr><td>Cost</td>${opts.map(o => `<td>₱${COST[d.id][o.id]}M</td>`).join("")}</tr>`;
+  // Table 1: one row per option. Columns 20 / 10 / 0 list the village levels that earn those points.
+  const cols = [20, 10, 0].filter(p => opts.some(o => { const r = VILLAGE[d.id][o.id]; return typeof r.pts === "number" ? r.pts === p : r.pts.includes(p); }));
+  const head = `<tr><th>Option</th><th>Depends on village</th>${cols.map(p => `<th class="${ptsCls(p)}">${p}</th>`).join("")}<th>Why</th></tr>`;
+  const rows = opts.map(o => { const r = VILLAGE[d.id][o.id];
+    const cells = cols.map(p => { if (!r.trait) return `<td>${r.pts === p ? "any village" : ""}</td>`;
+      const lv = TRAITS[r.trait].levels.filter((_, i) => r.pts[i] === p); return `<td>${lv.join(", ")}</td>`; }).join("");
+    return `<tr><td><b>${o.label}</b></td><td>${r.trait ? TRAITS[r.trait].label : "nothing"}</td>${cells}<td class="why">${r.why}</td></tr>`; }).join("");
+  // Table 2: whole-province effects, one row per option
+  const bars = [["Accountability", "accountability"], ["Environment", "environment"]].filter(([, b]) => EFFECTS[b][d.id]);
+  const conf = d.id === "data";
+  const head2 = `<tr><th>Option</th>${bars.map(([n]) => `<th>${n}</th>`).join("")}<th>Cost</th>${conf ? TRAITS.privacy.levels.map(l => `<th>Confidentiality<br><small>officer ${l}</small></th>`).join("") : ""}</tr>`;
+  const rows2 = opts.map(o => `<tr><td><b>${o.label}</b></td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}</tr>`).join("");
   const notes = [];
   if (d.id === "rollout") notes.push("Rollout = Order × Works. Works = 1 only if Access and sync, Power source and Devices all give the village more than 0. Otherwise Works = 0 and Rollout = 0.");
   if (d.id === "rollout") notes.push(`All at once also lowers each village's Availability by ${-ALL_AT_ONCE_AVAIL} points, because support staff are spread across every village.`);
   if (d.id === "power") notes.push("Diesel generator cost includes ₱1M of fuel shipped in.");
   if (d.id === "sync") notes.push("Carried sync lowers Confidentiality one level (100 → 50 → 0), because records travel on devices that can be lost.");
   if (d.id === "devices" || d.id === "sync") COMBO_EFFECTS.forEach(c => notes.push(`${c.label}: Environment ${sgn(c.value)} more (${c.why}).`));
-  return `<section class="gt"><h3>${d.label}</h3><table class="gtab">${head}<tr class="sub"><td colspan="${opts.length + 1}">Points for each village (0 to 20)</td></tr>${rows}<tr class="sub"><td colspan="${opts.length + 1}">Whole province</td></tr>${effRows}</table>${notes.map(n => `<p class="gn">${n}</p>`).join("")}</section>`;
+  return `<section class="gt"><h3>${d.label}</h3><p class="gn">Points for each village (0 to 20)</p><table class="gtab">${head}${rows}</table><p class="gn">Whole province</p><table class="gtab">${head2}${rows2}</table>${notes.map(n => `<p class="gn">${n}</p>`).join("")}</section>`;
 }
 function barsTable() {
   const what = {
