@@ -536,7 +536,8 @@ function villageView(d) {
   const prov = provHead + d.options.map((o, oi) => { const st = { ...state, [d.id]: o.id }, { C, combos } = contributions(st), me = state[d.id] === o.id;
     return `<tr class="${me ? "cur" : ""}"><td><b>${o.label}</b>${me ? `<span class="ptag">Your pick</span>` : ""}</td>${ks.map(k => { const v = C[d.id][k] || 0, cb = combos.filter(c => c.bar === k && (c.label.toLowerCase().includes(o.label.toLowerCase())));
       const tot = v + cb.reduce((a, c) => a + c.value, 0);
-      return `<td class="${k === "economic" ? "" : tot > 0 ? "pos" : tot < 0 ? "neg" : ""}"><b>${fmtC(k, tot)}</b>${k === "inclusion" ? `<small>${totAfter[oi]} ÷ 6</small>` : ""}${cb.length ? `<small>${fmtC(k, v)} plus ${fmtC(k, cb[0].value)} pairing</small>` : ""}</td>`; }).join("")}</tr>`; }).join("");
+      const tip = dvTip(`${o.label} → ${IND_SHORT[k]} ${fmtC(k, tot)}`, `Derived from: ${derive(d.id, k, st)}${cb.length ? `. Plus the pairing ${cb[0].label} ${fmtC(k, cb[0].value)}, because ${cb[0].why}` : ""}`);
+      return `<td class="${k === "economic" ? "" : tot > 0 ? "pos" : tot < 0 ? "neg" : ""}"><b class="dvt" ${tip}>${fmtC(k, tot)}</b>${k === "inclusion" ? `<small>${totAfter[oi]} ÷ 6</small>` : ""}${cb.length ? `<small>${fmtC(k, v)} plus ${fmtC(k, cb[0].value)} pairing</small>` : ""}</td>`; }).join("")}</tr>`; }).join("");
   const lead = ro
     ? `Each cell is the Rollout points that village gets. A village only keeps them if it can use the platform (it has a connection, power and a device with your other picks); otherwise the points are crossed out and become 0. These points go into <b>Inclusion</b> only.`
     : `Each cell is the points that village gets from that option. Your current pick is marked.`;
