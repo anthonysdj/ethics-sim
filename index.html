@@ -239,7 +239,7 @@ svg { width: 100%; height: 100%; display: block; }
 .affc.main strong { color: #1a1a10; }
 .affc.main { background: var(--light); border-color: var(--light); color: #1a1a10; } .affc.main .ic { color: #1a1a10; } .affc.main small { color: #3d3a20; }
 @media (max-width: 760px) { .aff2 { grid-template-columns: 1fr; } }
-.ovg { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 6px; }
+.ovg { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 6px; }
 .ov { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: rgba(0,0,0,.15); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ov header { display: flex; align-items: center; gap: 8px; }
 .ov header .ic { width: 18px; height: 18px; color: var(--light); display: inline-block; }
@@ -254,7 +254,7 @@ svg { width: 100%; height: 100%; display: block; }
 .ovm b { color: var(--light); }
 .ov .ovp { font-size: 12px; color: var(--light); }
 .ovl li .ic { width: 14px; height: 14px; display: inline-block; color: var(--muted); }
-.ovl .dv { grid-column: 2 / 4; font-size: 11px; line-height: 1.35; color: var(--muted); opacity: .85; margin: -1px 0 5px; }
+.dvt { border-bottom: 1px dotted currentColor; cursor: help; justify-self: end; }
 .ovl li b.pos { color: var(--good); } .ovl li b.neg { color: var(--bad); }
 .ov header h4 { font-size: 13.5px; }
 .ovall { font-size: 13px; color: var(--muted); } .ovall b { font: 700 20px var(--display); margin-left: 4px; }
@@ -662,12 +662,13 @@ function derive(dec, k, st = state) {
   if (k === "economic") return `Cost of ${opt}${dec === "power" && st.power === "generator" ? " (includes ₱1M fuel)" : ""}`;
   return "";
 }
+const dvTip = (title, text) => { TIPS.push(`<b>${title}</b><p>${text}</p>`); return `tabindex="0" data-mm="${TIPS.length - 1}"`; };
 const fmtC = (k, v) => k === "economic" ? `₱${n1g(v)}M` : (v > 0 ? "+" : v < 0 ? "−" : "") + n1g(Math.abs(v));
 function overviewPane() {
   const r = runModel(state), { C, combos } = contributions();
   const cards = DECISIONS.map(d => `<article class="ov"><header>${icon(d.id)}<h4>${d.label}</h4><span class="ovp">${optLabel(d.id, state[d.id])}</span></header>
-    <ul class="ovl">${INDICATORS.filter(i => AFFECTS[d.id][i.id]).map(i => { const v = C[d.id][i.id] || 0; return `<li>${icon(IND_ICON[i.id])}<span>${IND_SHORT[i.id]}</span><b class="${i.id === "economic" ? "" : v > 0 ? "pos" : v < 0 ? "neg" : ""}">${fmtC(i.id, v)}</b><small class="dv">Derived from: ${derive(d.id, i.id)}</small></li>`; }).join("")}</ul></article>`).join("");
-  const comboCard = combos.length ? `<article class="ov"><header>${icon("combo")}<h4>Pairings</h4></header><ul class="ovl">${combos.map(c => `<li>${icon(IND_ICON[c.bar])}<span>${c.label} → ${IND_SHORT[c.bar]}</span><b class="neg">${fmtC(c.bar, c.value)}</b><small class="dv">Derived from: pairing rule, because ${c.why}</small></li>`).join("")}</ul></article>` : "";
+    <ul class="ovl">${INDICATORS.filter(i => AFFECTS[d.id][i.id]).map(i => { const v = C[d.id][i.id] || 0; return `<li>${icon(IND_ICON[i.id])}<span>${IND_SHORT[i.id]}</span><b class="dvt ${i.id === "economic" ? "" : v > 0 ? "pos" : v < 0 ? "neg" : ""}" ${dvTip(`${d.label} → ${IND_SHORT[i.id]} ${fmtC(i.id, v)}`, `Derived from: ${derive(d.id, i.id)}`)}>${fmtC(i.id, v)}</b></li>`; }).join("")}</ul></article>`).join("");
+  const comboCard = combos.length ? `<article class="ov"><header>${icon("combo")}<h4>Pairings</h4></header><ul class="ovl">${combos.map(c => `<li>${icon(IND_ICON[c.bar])}<span>${c.label} → ${IND_SHORT[c.bar]}</span><b class="dvt neg" ${dvTip(`${c.label} → ${IND_SHORT[c.bar]} ${fmtC(c.bar, c.value)}`, `Derived from: pairing rule, because ${c.why}`)}>${fmtC(c.bar, c.value)}</b></li>`).join("")}</ul></article>` : "";
   const rows = INDICATORS.map(i => {
     const id = i.id, c = r.calc[id];
     const parts = DECISIONS.filter(d => AFFECTS[d.id][id]).map(d => fmtC(id, C[d.id][id] || 0)).concat(combos.filter(x => x.bar === id).map(x => fmtC(id, x.value)));
@@ -675,7 +676,7 @@ function overviewPane() {
     return `<tr><td>${icon(IND_ICON[id])} ${IND_SHORT[id]}</td><td class="why">${parts.join(" + ").replace(/\+ −/g, "− ")} = <b>${sum}</b></td><td class="why">${minmaxLine(id, c)}</td><td><b style="color:${col(r.scores[id])}">${r.scores[id]}%</b></td></tr>`;
   }).join("");
   return `<div class="gtop"><h3>Overview</h3><span class="ovall">Overall <b style="color:${col(r.overall)}">${r.overall}%</b></span></div>
-    <p class="gn"><b>Step 1.</b> What each of your picks adds to each consequence. Village-based numbers are averages over the 6 villages.</p>
+    <p class="gn"><b>Step 1.</b> What each of your picks adds to each consequence. Village-based numbers are averages over the 6 villages. Hover over (or tap) a number to see how it was worked out.</p>
     <div class="ovg">${cards}${comboCard}</div>
     <p class="gn" style="margin-top:16px"><b>Step 2.</b> Add each column up, then turn it into a % with (your value − worst) ÷ (best − worst) × 100. Hover over (or tap) an underlined worst or best number to see the plan that gets it.</p>
     <div class="gtw"><table class="gtab"><tr><th>Consequence</th><th>Add up</th><th>Turn into %</th><th>Score</th></tr>${rows}<tr class="tot"><td>Overall</td><td class="why" colspan="2">average of the 6: (${INDICATORS.map(i => r.scores[i.id]).join(" + ")}) ÷ 6</td><td><b style="color:${col(r.overall)}">${r.overall}%</b></td></tr></table></div>`;
