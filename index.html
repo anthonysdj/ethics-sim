@@ -188,6 +188,8 @@ svg { width: 100%; height: 100%; display: block; }
 .stat b { font-variant-numeric: tabular-nums; color: var(--text); } .stat b.pos { color: var(--good); } .stat b.neg { color: var(--bad); }
 .efs { display: flex; flex-wrap: wrap; gap: 6px 16px; } .ef { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .gtab .ic, .stat .ic, .gc .ic, .ef .ic { display: inline-block; }
+.ptag { display: block; width: max-content; margin: 2px 0; background: var(--light); color: #1a1a10; font: 700 9.5px var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 999px; }
+.gtab th .ptag { margin: 0 auto 3px; }
 .gstyle button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
 .gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
 .gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -387,12 +389,12 @@ function decisionTable(d) {
   const rows = opts.map(o => { const r = VILLAGE[d.id][o.id];
     const cells = cols.map(p => { if (!r.trait) return `<td>${r.pts === p ? "any village" : ""}</td>`;
       const lv = TRAITS[r.trait].levels.filter((_, i) => r.pts[i] === p); return `<td>${lv.join(", ")}</td>`; }).join("");
-    return `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b></td><td>${r.trait ? TRAITS[r.trait].label : "nothing"}</td>${cells}<td class="why">${r.why}</td></tr>`; }).join("");
+    return `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b>${state[d.id] === o.id ? `<span class="ptag">Your pick</span>` : ""}</td><td>${r.trait ? TRAITS[r.trait].label : "nothing"}</td>${cells}<td class="why">${r.why}</td></tr>`; }).join("");
   // Table 2: whole-province effects, one row per option
   const bars = [["Accountability", "accountability"], ["Environment", "environment"]].filter(([, b]) => EFFECTS[b][d.id]);
   const conf = d.id === "data";
   const head2 = `<tr><th>Option</th>${bars.map(([n]) => `<th>${n}</th>`).join("")}<th>Cost</th>${conf ? TRAITS.privacy.levels.map(l => `<th>Confidentiality<br><small>officer ${l}</small></th>`).join("") : ""}<th>Why</th></tr>`;
-  const rows2 = opts.map(o => `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b></td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}<td class="why">${bars.map(([n, b]) => { const w = (WHY_EFFECT[b][d.id] || {})[o.id]; return w ? (bars.length > 1 ? `${n}: ${w}` : w) : ""; }).filter(Boolean).join("<br>") || (d.id === "power" && o.id === "generator" ? "" : "")}</td></tr>`).join("");
+  const rows2 = opts.map(o => `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b>${state[d.id] === o.id ? `<span class="ptag">Your pick</span>` : ""}</td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}<td class="why">${bars.map(([n, b]) => { const w = (WHY_EFFECT[b][d.id] || {})[o.id]; return w ? (bars.length > 1 ? `${n}: ${w}` : w) : ""; }).filter(Boolean).join("<br>") || (d.id === "power" && o.id === "generator" ? "" : "")}</td></tr>`).join("");
   const notes = [];
   if (d.id === "rollout") notes.push("Rollout = Order × Works. Works = 1 only if Access and sync, Power source and Devices all give the village more than 0. Otherwise Works = 0 and Rollout = 0.");
   if (d.id === "rollout") notes.push(`All at once also lowers each village's Availability by ${-ALL_AT_ONCE_AVAIL} points, because support staff are spread across every village.`);
@@ -430,12 +432,12 @@ const effList = (d, o) => {
 };
 // Version 2: one row per village, one column per option
 function villageView(d) {
-  const head = `<tr><th>Village</th>${d.options.map(o => `<th class="${state[d.id] === o.id ? "curc" : ""}">${o.label}</th>`).join("")}</tr>`;
+  const head = `<tr><th>Village</th>${d.options.map(o => `<th class="${state[d.id] === o.id ? "curc" : ""}">${state[d.id] === o.id ? `<span class="ptag">Your pick</span>` : ""}${o.label}</th>`).join("")}</tr>`;
   const traitsUsed = [...new Set(d.options.map(o => VILLAGE[d.id][o.id].trait).filter(Boolean))];
   const rows = SCHOOLS.map(sc => `<tr><td><b>${sc.name}</b><small>${traitsUsed.map(k => `${TRAITS[k].label} ${traitName(k, sc)}`).join(" · ")}</small></td>${d.options.map(o => `<td class="${state[d.id] === o.id ? "curc" : ""}">${dot(vpts(d.id, o.id, sc))}</td>`).join("")}</tr>`).join("");
   const tot = `<tr class="tot"><td>Total of 6 villages</td>${d.options.map(o => `<td class="${state[d.id] === o.id ? "curc" : ""}">${SCHOOLS.reduce((a, sc) => a + vpts(d.id, o.id, sc), 0)} / 120</td>`).join("")}</tr>`;
   const prov = d.options.map(o => `<tr><td>${o.label}</td><td><div class="efs">${effList(d, o).map(([ic, n, v]) => `<span class="ef">${icon(ic)} ${n} <b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</b></span>`).join("")}<span class="ef">${icon("coin")} ₱${COST[d.id][o.id]}M</span></div></td></tr>`).join("");
-  return `<p class="gn">Each cell is the points that village gets from that option. Your choice is the highlighted column.${d.id === "rollout" ? " (Rollout points shown before the Works check.)" : ""}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><p class="gn" style="margin-top:12px"><b>Whole province</b></p><div class="gtw"><table class="gtab">${prov}</table></div>`;
+  return `<p class="gn">Each cell is the points that village gets from that option. Your current pick is marked.${d.id === "rollout" ? " (Rollout points shown before the Works check.)" : ""}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><p class="gn" style="margin-top:12px"><b>Whole province</b></p><div class="gtw"><table class="gtab">${prov}</table></div>`;
 }
 // Version 3: game-style item cards
 function gameView(d) {
@@ -464,7 +466,7 @@ function renderGuide() {
     else {
       const seg = `<div class="gseg" role="group">${GVIEWS.map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${guide.view === v}">${l}</button>`).join("")}</div>`;
       const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
-      body = `${seg}<p class="gn">${lead} Your current choice is highlighted.</p><div class="gtw">${t[guide.view]}</div>`;
+      body = `${seg}<p class="gn">${lead} Your current pick is marked.</p><div class="gtw">${t[guide.view]}</div>`;
     }
     pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
   }
