@@ -190,6 +190,14 @@ svg { width: 100%; height: 100%; display: block; }
 .gtab .ic, .stat .ic, .gc .ic, .ef .ic { display: inline-block; }
 .ptag { display: block; width: max-content; margin: 2px 0; background: var(--light); color: #1a1a10; font: 700 9.5px var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 999px; }
 .gtab th .ptag { margin: 0 auto 3px; }
+.aff { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 2px 0 12px; }
+.affl { align-self: center; font: 600 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 2px; }
+.affc { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; border-radius: 8px; border: 1px dashed var(--line); color: #5d7086; font-size: 12px; }
+.affc .ic { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.affc.on { border: 1px solid var(--light); background: var(--sel); color: var(--text); }
+.affc.on .ic { color: var(--light); }
+.affc small { color: var(--muted); font-size: 10.5px; }
+.gtab .tick { color: var(--good); font-weight: 700; } .gtab.vg td small { display: block; }
 .gstyle button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
 .gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
 .gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -452,11 +460,25 @@ function gameView(d) {
       <div class="lamps">${lamps}</div>
       <div class="stats">${stats}${conf}</div></article>`; }).join("")}</div>`;
 }
+// Which consequences each decision moves, and how
+const IND_ICON = { inclusion: "bulb", availability: "signal", confidentiality: "lock", accountability: "scale", environment: "leaf", economic: "coin" };
+const IND_SHORT = { inclusion: "Inclusion", availability: "Availability", confidentiality: "Confidentiality", accountability: "Accountability", environment: "Environment", economic: "Economic" };
+const AFFECTS = {
+  rollout: { inclusion: "Rollout points (Order × Works)", availability: "All at once −10 per village", accountability: "+20 / 0 / −20", economic: "cost" },
+  sync: { inclusion: "Sync points", availability: "Sync points; 0 means no access", confidentiality: "Carried sync drops one level", environment: "Carried sync −10", economic: "cost" },
+  devices: { inclusion: "Devices points", availability: "Devices points; 0 means no access", environment: "+20 / +10 / −20", economic: "cost" },
+  power: { inclusion: "Power points", availability: "Power points; 0 means no access", accountability: "+10 / 0 / −10", environment: "+10 / 0 / −20", economic: "cost" },
+  data: { inclusion: "Data points", confidentiality: "by privacy officer", accountability: "+10 / −10", environment: "0 / −10", economic: "cost" },
+};
+const affectsStrip = id => `<div class="aff"><span class="affl">Affects</span>${INDICATORS.map(i => { const how = AFFECTS[id][i.id]; return `<span class="affc${how ? " on" : ""}" title="${how ? `${i.label}: ${how}` : `${i.label}: not affected`}">${icon(IND_ICON[i.id])}${IND_SHORT[i.id]}${how ? `<small>${how}</small>` : ""}</span>`; }).join("")}</div>`;
+function affectsMatrix() {
+  return `<p class="gn" style="margin-top:14px"><b>Which decision moves which consequence</b></p><div class="gtw"><table class="gtab vg"><tr><th>Decision</th>${INDICATORS.map(i => `<th>${icon(IND_ICON[i.id])}<br>${IND_SHORT[i.id]}</th>`).join("")}</tr>${DECISIONS.map(d => `<tr><td><b>${d.label}</b></td>${INDICATORS.map(i => { const how = AFFECTS[d.id][i.id]; return `<td>${how ? `<span class="tick">✓</span><small>${how}</small>` : ""}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
+}
 function renderGuide() {
   const tabs = DECISIONS.map(d => [d.id, d.label, `You chose: ${optLabel(d.id, state[d.id])}`]).concat([["bars", "How scores become %", "One formula for all 6"]]);
   const nav = `<div class="gside" role="tablist">${tabs.map(([id, label, sub]) => `<button type="button" role="tab" aria-selected="${guide.tab === id}" data-tab="${id}"><b>${label}</b><small>${sub}</small></button>`).join("")}</div>`;
   let pane;
-  if (guide.tab === "bars") pane = `<h3>How each consequence gets its %</h3>${barsTable()}`;
+  if (guide.tab === "bars") pane = `<h3>How each consequence gets its %</h3>${barsTable()}${affectsMatrix()}`;
   else {
     const d = DECISIONS.find(x => x.id === guide.tab), t = decisionTable(d);
     const styles = `<div class="gstyle" role="group" aria-label="Layout">${GSTYLES.map(([v, l]) => `<button type="button" data-style="${v}" aria-pressed="${guide.style === v}">${l}</button>`).join("")}</div>`;
@@ -468,7 +490,7 @@ function renderGuide() {
       const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
       body = `${seg}<p class="gn">${lead} Your current pick is marked.</p><div class="gtw">${t[guide.view]}</div>`;
     }
-    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${affectsStrip(d.id)}${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
   }
   $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
   const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
