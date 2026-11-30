@@ -150,17 +150,20 @@ function scoreSchool(s, d) {
   ["sync", "devices", "power", "data"].forEach(v => pts[v] = rulePts(VILLAGE[v][d[v]], s));
   const order = rulePts(VILLAGE.rollout[d.rollout], s);
   const works = pts.sync > 0 && pts.power > 0 && pts.devices > 0 ? 1 : 0;
-  pts.rollout = order * works;
+  pts.rollout = order;
+  const raw = { ...pts }; // points before the Works check
   const notes = [];
   if (!works) {
-    const why = [pts.sync === 0 && "no connection", pts.power === 0 && "no power", pts.devices === 0 && "no device"].filter(Boolean).join(", ");
-    notes.push(`Can't use it (${why}): Rollout ${order} × 0 = 0, Availability 0%`);
+    // A village that can't use the platform gets nothing from it: every decision's points become 0.
+    const why = [raw.sync === 0 && "no connection", raw.power === 0 && "no power", raw.devices === 0 && "no device"].filter(Boolean).join(", ");
+    VARS.forEach(v => { pts[v] = 0; });
+    notes.push(`Can't use it (${why}): every point × 0 = 0, Availability 0%`);
   }
   const inclusion = VARS.reduce((a, v) => a + pts[v], 0); // 0 to 100
   let availability = works ? (pts.sync + pts.power + pts.devices) / 60 * 100 : 0;
   if (works && d.rollout === "all") { availability = Math.max(0, availability + ALL_AT_ONCE_AVAIL); }
   const confidentiality = confFor(d, s);
-  return { pts, order, works, inclusion, availability, confidentiality, notes };
+  return { pts, raw, order, works, inclusion, availability, confidentiality, notes };
 }
 
 // ---------- province points for the bars that apply to everyone ----------

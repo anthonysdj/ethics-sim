@@ -514,11 +514,12 @@ function why(v, s, x) {
   if (v === "rollout") {
     const r = VILLAGE.rollout[d.rollout];
     const first = d.rollout === "all" ? "Everyone is served at the same time." : x.order === 20 ? `${r.trait === "income" ? "Income" : "Access"} ${t(r.trait)}, so it is served first.` : `${r.trait === "income" ? "Income" : "Access"} ${t(r.trait)}, so it is served later.`;
-    return `${first} ${x.works ? `Order ${x.order} × works 1.` : `Order ${x.order} × works 0: it can't use the platform.`}`;
+    return `${first} ${x.works ? `Order ${x.order}.` : `Order ${x.order}, but it can't use the platform, so 0.`}`;
   }
   const r = VILLAGE[v][d[v]];
-  if (!r.trait) return `Always ${r.pts}: ${r.why}.`;
-  return `${TRAITS[r.trait].label} ${t(r.trait)} gives ${rulePts(r, s)}: ${r.why}.`;
+  if (!r.trait) return `Always ${r.pts}: ${r.why}.${x.works ? "" : " It can't use the platform, so 0."}`;
+  const base = `${TRAITS[r.trait].label} ${t(r.trait)} gives ${rulePts(r, s)}: ${r.why}.`;
+  return x.works || !rulePts(r, s) ? base : `${base} It can't use the platform, so 0.`;
 }
 
 // ---------- Scoring guide ----------
@@ -538,7 +539,7 @@ function decisionTable(d) {
   const head2 = `<tr><th>Option</th>${bars.map(([n]) => `<th>${n}</th>`).join("")}<th>Cost</th>${conf ? TRAITS.privacy.levels.map(l => `<th>Confidentiality<br><small>officer ${l}</small></th>`).join("") : ""}<th>Why</th></tr>`;
   const rows2 = opts.map(o => `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b>${state[d.id] === o.id ? `<span class="ptag">Your pick</span>` : ""}</td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}<td class="why">${bars.map(([n, b]) => { const w = (WHY_EFFECT[b][d.id] || {})[o.id]; return w ? (bars.length > 1 ? `${n}: ${w}` : w) : ""; }).filter(Boolean).join("<br>") || (d.id === "power" && o.id === "generator" ? "" : "")}</td></tr>`).join("");
   const notes = [];
-  if (d.id === "rollout") notes.push("Rollout = Order × Works. Works = 1 only if Access and sync, Power source and Devices all give the village more than 0. Otherwise Works = 0 and Rollout = 0.");
+  notes.push("A village can use the platform only if Access and sync, Power source and Devices all give it more than 0. If not, every point that village gets from all 5 decisions becomes 0, and so does its Availability.");
   if (d.id === "rollout") notes.push(`All at once also lowers each village's Availability by ${-ALL_AT_ONCE_AVAIL} points, because support staff are spread across every village.`);
   if (d.id === "power") notes.push("Diesel generator cost includes ₱1M of fuel shipped in.");
   if (d.id === "sync") notes.push("Carried sync lowers Confidentiality one level (100 → 50 → 0), because records travel on devices that can be lost.");
@@ -575,7 +576,7 @@ const effList = (d, o) => {
 // Works check for the Rollout views: can this village use the platform with the player's other picks?
 function worksInfo(sc) {
   const x = scoreSchool(sc, state);
-  const why = [x.pts.sync === 0 && "no connection", x.pts.power === 0 && "no power", x.pts.devices === 0 && "no device"].filter(Boolean).join(", ");
+  const why = [x.raw.sync === 0 && "no connection", x.raw.power === 0 && "no power", x.raw.devices === 0 && "no device"].filter(Boolean).join(", ");
   return { works: x.works, why };
 }
 // Version 2: one row per village, one column per option
@@ -587,9 +588,10 @@ function villageView(d) {
   const rows = SCHOOLS.map(sc => {
     const w = ro ? worksInfo(sc) : null;
     const cells = d.options.map((o, i) => {
-      const p = vpts(d.id, o.id, sc), fin = ro && !w.works ? 0 : p;
+      const ok = scoreSchool(sc, { ...state, [d.id]: o.id }).works;
+      const p = vpts(d.id, o.id, sc), fin = ok ? p : 0;
       totBefore[i] += p; totAfter[i] += fin;
-      const inner = ro && !w.works ? `<span class="was">${p}</span> ${dot(0)}` : dot(p);
+      const inner = !ok && p ? `<span class="was">${p}</span> ${dot(0)}` : dot(fin);
       return `<td class="${state[d.id] === o.id ? "curc" : ""}">${inner}</td>`;
     }).join("");
     const wc = ro ? `<td class="wk">${w.works ? `<span class="ok">✓ Yes</span>` : `<span class="no">✕ No</span><small>${w.why}</small>`}</td>` : "";
@@ -597,7 +599,7 @@ function villageView(d) {
   }).join("");
   const tot = ro
     ? `<tr class="tot"><td>Rollout points that count</td><td></td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totAfter[i]} / 120${totAfter[i] !== totBefore[i] ? `<small>${totBefore[i]} before the check</small>` : ""}</td>`).join("")}</tr>`
-    : `<tr class="tot"><td>Total of 6 villages</td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totBefore[i]} / 120</td>`).join("")}</tr>`;
+    : `<tr class="tot"><td>Points that count</td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totAfter[i]} / 120${totAfter[i] !== totBefore[i] ? `<small>${totBefore[i]} before the check</small>` : ""}</td>`).join("")}</tr>`;
   const ks = INDICATORS.map(i => i.id).filter(k => AFFECTS[d.id][k]);
   const HOW = { inclusion: "village points ÷ 6", availability: "(points ÷ 60 × 100) ÷ 6, villages that work", confidentiality: "per village, ÷ 6", accountability: "whole province", environment: "whole province", economic: "cost" };
   const provHead = `<tr><th>Option</th>${ks.map(k => `<th>${icon(IND_ICON[k])} ${IND_SHORT[k]}<small>${HOW[k]}</small></th>`).join("")}</tr>`;
@@ -607,8 +609,8 @@ function villageView(d) {
       const tip = dvTip(`${o.label} → ${IND_SHORT[k]} ${fmtC(k, tot)}`, `Derived from: ${derive(d.id, k, st)}${cb.length ? `. Plus the pairing ${cb[0].label} ${fmtC(k, cb[0].value)}, because ${cb[0].why}` : ""}`);
       return `<td class="${k === "economic" ? "" : tot > 0 ? "pos" : tot < 0 ? "neg" : ""}"><b class="dvt" ${tip}>${fmtC(k, tot)}</b>${k === "inclusion" ? `<small>${totAfter[oi]} ÷ 6</small>` : ""}${cb.length ? `<small>${fmtC(k, v)} plus ${fmtC(k, cb[0].value)} pairing</small>` : ""}</td>`; }).join("")}</tr>`; }).join("");
   const lead = ro
-    ? `Each cell is the Rollout points that village gets. A village only keeps them if it can use the platform (it has a connection, power and a device with your other picks); otherwise the points are crossed out and become 0. These points go into <b>Inclusion</b> only.`
-    : `Each cell is the points that village gets from that option. Your current pick is marked.`;
+    ? `Each cell is the Rollout points that village gets. A village only keeps its points if it can use the platform (it has a connection, power and a device with your other picks); otherwise they are crossed out and become 0. These points go into <b>Inclusion</b> only.`
+    : `Each cell is the points that village gets from that option, with your other picks kept. If the village can't use the platform with that option (no connection, power or device), its points are crossed out and become 0. Your current pick is marked.`;
   return `<p class="gn">${lead}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><section class="gsec"><h4 class="gsech">What each option adds to the consequences</h4><p class="gn">Your other picks stay the same. These are the raw points that go into each consequence before it becomes a %. Hover over a number to see how it was worked out.</p><div class="gtw"><table class="gtab vg">${prov}</table></div></section>`;
 }
 // Version 3: game-style item cards
@@ -717,7 +719,7 @@ function derive(dec, k, st = state) {
   const sum = a => n1g(a.reduce((x, y) => x + y, 0));
   const dead = xs.filter(x => !x.works).length, deadNote = dead ? ` (${dead} of 6 villages can't use the platform, so they count 0)` : "";
   const opt = optLabel(dec, st[dec]);
-  if (k === "inclusion") { const a = xs.map(x => x.pts[dec]); return `${opt} points in the 6 villages: ${a.join(" + ")} = ${sum(a)}, then ÷ 6${dec === "rollout" ? deadNote : ""}`; }
+  if (k === "inclusion") { const a = xs.map(x => x.pts[dec]); return `${opt} points in the 6 villages: ${a.join(" + ")} = ${sum(a)}, then ÷ 6${deadNote}`; }
   if (k === "availability" && dec === "rollout") { const w = xs.filter(x => x.works).length;
     return st.rollout === "all" ? `All at once takes 10 from each village that works: ${w} × −10 = ${-10 * w}, then ÷ 6` : `Only All at once changes Availability (−10 per village), so ${opt} adds 0`; }
   if (k === "availability") { const a = xs.map(x => x.works ? x.pts[dec] / 60 * 100 : 0);
@@ -820,7 +822,7 @@ function render() {
   tip.innerHTML = `<strong>${s.name}</strong>
     <div class="sec"><span>Village</span></div><div class="rows">${profileRows(s)}</div>
     <div class="sec"><span>Your decisions</span><span>Points</span></div>
-    <div class="rows">${VARS.map(v => `<div class="r pts">${icon(v)}<span class="lbl">${DECISIONS.find(x => x.id === v).label}<br><small>${optLabel(v, state[v])}</small><span class="why">${why(v, s, s)}</span></span><span class="num ${ptsCls(s.pts[v])}">${s.pts[v]}</span></div>`).join("")}</div>${s.notes.map(x => `<div class="gate">${x}</div>`).join("")}
+    <div class="rows">${VARS.map(v => `<div class="r pts">${icon(v)}<span class="lbl">${DECISIONS.find(x => x.id === v).label}<br><small>${optLabel(v, state[v])}</small><span class="why">${why(v, s, s)}</span></span><span class="num ${ptsCls(s.pts[v])}">${!s.works && s.raw[v] ? `<s style="opacity:.6">${s.raw[v]}</s> ` : ""}${s.pts[v]}</span></div>`).join("")}</div>${s.notes.map(x => `<div class="gate">${x}</div>`).join("")}
     <div class="total"><span>Village score</span><b style="color:${col(s.inclusion)}">${s.inclusion}</b></div>
     <small class="cap">Availability ${Math.round(s.availability)} · Confidentiality ${s.confidentiality}<br><b class="neg">● 0</b> doesn't work · <b class="mid">● 10</b> works, not well · <b class="pos">● 20</b> works</small>`;
   tip.hidden = false;
