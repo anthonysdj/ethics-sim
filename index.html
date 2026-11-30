@@ -162,6 +162,7 @@ svg { width: 100%; height: 100%; display: block; }
 .pt.pos { background: rgba(96, 201, 138, .18); color: var(--good); } .pt.mid { background: rgba(242, 184, 75, .18); color: #f2b84b; } .pt.neg { background: rgba(231, 111, 81, .18); color: var(--bad); }
 .gtab.vg td, .gtab.vg th { text-align: center; } .gtab.vg td:first-child, .gtab.vg th:first-child { text-align: left; }
 .gtab.vg td small { display: block; color: var(--muted); font-size: 11px; }
+.gtab.vg th small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
 .gtab .curc { background: var(--sel); } .gtab th.curc { color: var(--light); }
 .gtab tr.tot td { font-weight: 600; color: var(--text); border-top: 1px solid var(--line); }
 .gtab .ic, .stat .ic, .gc header .ic, .price .ic { width: 15px; height: 15px; vertical-align: -3px; color: var(--muted); }
@@ -522,11 +523,17 @@ function villageView(d) {
   const tot = ro
     ? `<tr class="tot"><td>Rollout points that count</td><td></td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totAfter[i]} / 120${totAfter[i] !== totBefore[i] ? `<small>${totBefore[i]} before the check</small>` : ""}</td>`).join("")}</tr>`
     : `<tr class="tot"><td>Total of 6 villages</td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totBefore[i]} / 120</td>`).join("")}</tr>`;
-  const prov = d.options.map(o => `<tr><td>${o.label}</td><td><div class="efs">${effList(d, o).map(([ic, n, v]) => `<span class="ef">${icon(ic)} ${n} <b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</b></span>`).join("")}<span class="ef">${icon("coin")} ₱${COST[d.id][o.id]}M</span></div></td></tr>`).join("");
+  const ks = INDICATORS.map(i => i.id).filter(k => AFFECTS[d.id][k]);
+  const HOW = { inclusion: "village points ÷ 6", availability: "(points ÷ 60 × 100) ÷ 6, villages that work", confidentiality: "per village, ÷ 6", accountability: "whole province", environment: "whole province", economic: "cost" };
+  const provHead = `<tr><th>Option</th>${ks.map(k => `<th>${icon(IND_ICON[k])} ${IND_SHORT[k]}<small>${HOW[k]}</small></th>`).join("")}</tr>`;
+  const prov = provHead + d.options.map((o, oi) => { const st = { ...state, [d.id]: o.id }, { C, combos } = contributions(st), me = state[d.id] === o.id;
+    return `<tr class="${me ? "cur" : ""}"><td><b>${o.label}</b>${me ? `<span class="ptag">Your pick</span>` : ""}</td>${ks.map(k => { const v = C[d.id][k] || 0, cb = combos.filter(c => c.bar === k && (c.label.toLowerCase().includes(o.label.toLowerCase())));
+      const tot = v + cb.reduce((a, c) => a + c.value, 0);
+      return `<td class="${k === "economic" ? "" : tot > 0 ? "pos" : tot < 0 ? "neg" : ""}"><b>${fmtC(k, tot)}</b>${k === "inclusion" ? `<small>${totAfter[oi]} ÷ 6</small>` : ""}${cb.length ? `<small>${fmtC(k, v)} plus ${fmtC(k, cb[0].value)} pairing</small>` : ""}</td>`; }).join("")}</tr>`; }).join("");
   const lead = ro
     ? `Each cell is the Rollout points that village gets. A village only keeps them if it can use the platform (it has a connection, power and a device with your other picks); otherwise the points are crossed out and become 0. These points go into <b>Inclusion</b> only.`
     : `Each cell is the points that village gets from that option. Your current pick is marked.`;
-  return `<p class="gn">${lead}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><p class="gn" style="margin-top:12px"><b>Whole province</b> (these don't depend on the villages)</p><div class="gtw"><table class="gtab">${prov}</table></div>`;
+  return `<p class="gn">${lead}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><p class="gn" style="margin-top:14px"><b>What each option adds to the consequences</b> (your other picks stay the same). These are the raw points that go into each consequence before it becomes a %.</p><div class="gtw"><table class="gtab vg">${prov}</table></div>`;
 }
 // Version 3: game-style item cards
 function gameView(d) {
@@ -584,21 +591,21 @@ function minmaxLine(id, c) {
   return `(${n1g(c.raw)} − ${w}) ÷ (${n1g(c.best)} − ${w}) × 100 = ${n1g(c.raw - c.worst)} ÷ ${n1g(c.best - c.worst)} × 100`;
 }
 // Overview: what each of your picks adds to each consequence's raw value, then how each raw value becomes a %
-function contributions() {
+function contributions(st = state) {
   const C = {}; DECISIONS.forEach(d => { C[d.id] = {}; });
-  const n = SCHOOLS.length, xs = SCHOOLS.map(sc => scoreSchool(sc, state));
+  const n = SCHOOLS.length, xs = SCHOOLS.map(sc => scoreSchool(sc, st));
   const add = (dec, k, v) => { C[dec][k] = (C[dec][k] || 0) + v; };
   xs.forEach((x, i) => {
     VARS.forEach(v => add(v, "inclusion", x.pts[v] / n));
     ["sync", "power", "devices"].forEach(v => add(v, "availability", x.works ? x.pts[v] / 60 * 100 / n : 0));
-    if (x.works && state.rollout === "all") add("rollout", "availability", ALL_AT_ONCE_AVAIL / n); else add("rollout", "availability", 0);
-    const base = CONF[state.data][SCHOOLS[i].privacy];
+    if (x.works && st.rollout === "all") add("rollout", "availability", ALL_AT_ONCE_AVAIL / n); else add("rollout", "availability", 0);
+    const base = CONF[st.data][SCHOOLS[i].privacy];
     add("data", "confidentiality", base / n);
-    if (state.sync === "carried") add("sync", "confidentiality", -Math.min(50, base) / n); else add("sync", "confidentiality", 0);
+    if (st.sync === "carried") add("sync", "confidentiality", -Math.min(50, base) / n); else add("sync", "confidentiality", 0);
   });
-  ["accountability", "environment"].forEach(k => Object.keys(EFFECTS[k]).forEach(dec => add(dec, k, EFFECTS[k][dec][state[dec]] || 0)));
-  VARS.forEach(v => add(v, "economic", COST[v][state[v]]));
-  const combos = COMBO_EFFECTS.filter(c => c.when(state));
+  ["accountability", "environment"].forEach(k => Object.keys(EFFECTS[k]).forEach(dec => add(dec, k, EFFECTS[k][dec][st[dec]] || 0)));
+  VARS.forEach(v => add(v, "economic", COST[v][st[v]]));
+  const combos = COMBO_EFFECTS.filter(c => c.when(st));
   return { C, combos };
 }
 const fmtC = (k, v) => k === "economic" ? `₱${n1g(v)}M` : (v > 0 ? "+" : v < 0 ? "−" : "") + n1g(Math.abs(v));
