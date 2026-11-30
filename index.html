@@ -700,7 +700,7 @@ function renderGuide() {
       const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
       body = `${seg}<p class="gn">${lead} Your current pick is marked.</p><div class="gtw">${t[guide.view]}</div>`;
     }
-    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${body}${affectsStrip2(d.id)}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
   }
   $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
   const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
