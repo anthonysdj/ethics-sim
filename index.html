@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ilaw Simulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one screen. Decisions in a left side nav, map in the centre, consequences on the right. Single dark night-sea theme by choice. */
 :root {
@@ -314,71 +314,69 @@ summary { cursor: pointer; font-weight: 600; }
 .gnotes { margin-top: 24px !important; }
 
 
-/* ===== Course-site theme layer: mirrors the IS 201 site (navy + gold, Source Serif 4 / IBM Plex) ===== */
+/* ===== Geist-style theme layer: black, monochrome, hairline borders, Geist / Geist Mono ===== */
 :root {
-  --navy-950: #071427; --navy-900: #0B1F3A; --navy-800: #13294B; --navy-700: #1D3A66; --navy-600: #2A4F86;
-  --navy-100: #E6ECF5; --navy-50: #F3F6FB; --gold: #D4A73C; --gold-soft: #F6EDD6; --sky: #8DB8EA;
-  --sea: var(--navy-50); --sea2: var(--navy-50); --panel: #fff; --line: #D5DDEA;
-  --text: #0F1B2D; --muted: #51607A; --light: var(--navy-600); --sel: var(--gold-soft);
-  --good: #1F8A70; --warn: #B7791F; --bad: #B4532A;
-  --display: "Source Serif 4", Georgia, serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
-  color-scheme: light;
+  --sea: #000; --sea2: #0a0a0a; --panel: #0a0a0a; --line: #262626;
+  --text: #ededed; --muted: #a1a1a1; --light: #fff; --sel: #1a1a1a;
+  --good: #3ecf8e; --warn: #f5a524; --bad: #f2555a; --blue: #3291ff;
+  --display: "Geist", system-ui, sans-serif; --body: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  color-scheme: dark;
 }
-body { background: var(--navy-50); color: var(--text); font: 13px/1.5 var(--body); }
-/* dark islands: tooltips and the map reuse the site's navy "why-box" look */
-.tip, .mmtip, .mapPane { --text: #fff; --muted: #B8C7DE; --line: rgba(255,255,255,.14); --panel: var(--navy-800); --sea2: var(--navy-800); --light: var(--gold); --sel: rgba(212,167,60,.15); --good: #5cc98a; --bad: #ef8a6c; --warn: #f2b84b; }
-.tip, .mmtip { background: var(--navy-900) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 12px !important; color: #DCE5F2; box-shadow: 0 12px 32px rgba(7,20,39,.35); }
-.mmtip b, .tip strong { color: #fff; } .mmtip i { color: var(--gold); }
-.mapPane { background: linear-gradient(180deg, var(--navy-900), var(--navy-950)) !important; border-color: var(--navy-900) !important; color: #DCE5F2; }
-/* header = the site's navy nav bar */
-.app > header { background: var(--navy-900); margin: -10px calc(-1 * max(12px, env(safe-area-inset-left, 0px))) 0; padding: 12px max(16px, env(safe-area-inset-left, 0px)); align-items: center; }
-.app > header h1 { font: 700 1.5rem/1 var(--display); color: #fff; }
-.app > header h1::before { content: "IS 201 · Final Project"; display: block; font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
-.app > header p { color: #C9D6EA; }
-.guideBtn { background: var(--gold); border: 0; color: var(--navy-950); border-radius: 999px; padding: 8px 16px; font: 600 13px var(--body); }
-.guideBtn:hover { background: #e2b850; }
-/* panels = the site's white cards */
-.pane { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-.pane h2, .eml, .gsub { font: 500 11.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--navy-600); }
-.dec h3 { color: var(--navy-900); font-weight: 600; }
-.opts button { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; color: var(--text); }
-.opts button:hover { border-color: var(--navy-600); }
-.opts button[aria-pressed="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
-.opts button[aria-pressed="true"] .cost { color: var(--sky); }
-.ind .bar, .tip .meter { background: var(--navy-100); border-radius: 99px; }
-.ind .bar i { border-radius: 99px; }
-.budget { background: #fff; }
-/* scoring guide overlay */
-.guide { background: rgba(7,20,39,.6); }
-.gbox { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 60px rgba(7,20,39,.35); }
-.ghead { background: #fff; }
-.ghead h2 { font: 700 1.6rem var(--display); color: var(--navy-900); }
-.ghead button { background: #fff; border: 1px solid var(--line); border-radius: 999px; color: var(--navy-900); padding: 6px 14px; }
-.gside button { background: #fff; border: 1px solid var(--line); border-radius: 12px; color: var(--text); }
-.gside button:hover { border-color: var(--navy-600); }
-.gside button[aria-selected="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
-.gside button[aria-selected="true"] b { color: #fff; } .gside button[aria-selected="true"] small { color: var(--sky); }
-.gtop h3, .gpane > h3 { font: 700 22px var(--display); color: var(--navy-900); }
-.gsech { font: 700 18px var(--display); color: var(--navy-900); }
+body { background: #000; color: var(--text); font: 13px/1.5 var(--body); -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(800px 360px at 50% -120px, rgba(255,255,255,.07), transparent 70%); background-repeat: no-repeat; }
+.app > header { margin: -10px calc(-1 * max(12px, env(safe-area-inset-left, 0px))) 0; padding: 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); align-items: center; background: rgba(0,0,0,.7); backdrop-filter: blur(8px); }
+.app > header h1 { font: 700 1.35rem/1 var(--display); letter-spacing: -.04em; color: #fff; }
+.app > header p { color: var(--muted); }
+.guideBtn { background: #fff; color: #000; border: 1px solid #fff; border-radius: 999px; padding: 7px 16px; font: 500 13px var(--body); }
+.guideBtn:hover { background: #ccc; border-color: #ccc; }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.pane h2, .gsub { font: 500 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.dec h3 { color: #fff; font-weight: 600; letter-spacing: -.01em; }
+.opts button { background: #000; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; color: var(--text); transition: border-color .15s, background .15s; }
+.opts button:hover { border-color: #555; }
+.opts button[aria-pressed="true"] { background: #fff; border-color: #fff; color: #000; }
+.opts button[aria-pressed="true"] .cost { color: #444; }
+.cost { font-family: var(--mono); font-size: 11.5px; }
+.ind .bar, .tip .meter { background: #1f1f1f; border-radius: 99px; } .ind .bar i { border-radius: 99px; }
+.ind .v, .ovall b { font-family: var(--mono); }
+.budget { background: var(--panel); }
+.mapPane { background: #000 !important; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px) !important; background-size: 32px 32px !important; }
+.tip, .mmtip { background: #0a0a0a !important; border: 1px solid #333 !important; border-radius: 12px !important; box-shadow: 0 16px 40px rgba(0,0,0,.6); --light: #fff; }
+.mmtip b, .tip strong { color: #fff; } .mmtip i { color: var(--muted); }
+.mmtip td:last-child, .gtab td { font-family: var(--mono); }
+.gtab td:first-child { font-family: var(--body); white-space: nowrap; }
+/* scoring guide */
+.guide { background: rgba(0,0,0,.7); backdrop-filter: blur(4px); }
+.gbox { background: #0a0a0a; border: 1px solid #333; border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+.ghead { background: #0a0a0a; }
+.ghead h2 { font: 700 1.6rem var(--display); letter-spacing: -.04em; color: #fff; }
+.ghead button { background: #000; border: 1px solid #333; border-radius: 999px; color: #fff; padding: 6px 14px; }
+.ghead button:hover { border-color: #777; }
+.gside button { background: transparent; border: 1px solid transparent; border-radius: 8px; color: var(--text); }
+.gside button:hover { background: #141414; }
+.gside button[aria-selected="true"] { background: #1a1a1a; border-color: #333; }
+.gside button[aria-selected="true"] b { color: #fff; }
+.gtop h3, .gpane > h3 { font: 700 22px var(--display); letter-spacing: -.03em; color: #fff; }
+.gsech { font: 600 17px var(--display); letter-spacing: -.02em; color: #fff; }
 .gsec { border-top: 1px solid var(--line); }
-.gtab th { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.gtab th { font: 500 11px var(--mono); letter-spacing: .02em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
 .gtab th small { text-transform: none; letter-spacing: 0; font-family: var(--body); }
-.gtab td { border-bottom: 1px solid var(--line); }
-.gtab tr.cur, .gtab td.curc, .gtab th.curc { background: var(--gold-soft) !important; }
-.gtab tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
-.ptag, .eq { background: var(--gold) !important; color: var(--navy-950) !important; border-radius: 999px !important; }
-.ov { background: var(--navy-50); border: 1px solid var(--line); border-radius: 14px; }
-.ov h4, .ov header h4 { font: 600 15px var(--display) !important; color: var(--navy-900); }
-.ov .ovp { color: var(--navy-600); font-weight: 600; }
-.ov header .ic { color: var(--gold); }
-.ovall b { font-family: var(--display); }
-.gnotes { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; color: var(--muted); }
-.gnotes b { color: var(--navy-900); }
+.gtab td { border-bottom: 1px solid #1c1c1c; }
+.gtab tr.cur, .gtab td.curc, .gtab th.curc { background: #161616 !important; }
+.gtab tr.cur td:first-child { box-shadow: inset 2px 0 0 #fff; }
+.ptag, .eq { background: #fff !important; color: #000 !important; border-radius: 999px !important; }
+.ov { background: #000; border: 1px solid var(--line); border-radius: 12px; }
+.ov h4, .ov header h4 { font: 600 14px var(--display) !important; letter-spacing: -.01em; color: #fff; }
+.ov .ovp { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+.ov header .ic { color: #fff; }
+.ovl b { font-family: var(--mono); }
+.gnotes { background: #000; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); }
+.gnotes b { color: #fff; }
 .gtab td.mid, .gtab th.mid, .chip b.p10, .gmx td.p10, .gline .mid, .pt.mid { color: var(--warn) !important; }
-.pt.pos { background: #E1F3EE; } .pt.mid { background: var(--gold-soft); } .pt.neg { background: #FBEAE2; }
-.mm { color: var(--navy-600); border-bottom: 1px dashed var(--navy-600); }
+.pt { font-family: var(--mono); }
+.mm { color: var(--blue); border-bottom: 1px dashed var(--blue); }
 .dvt { border-bottom: 1px dashed currentColor; }
-.chip, .em, .eb .ebt, .ovbar { background: var(--navy-50); }
+.chip, .em, .eb .ebt, .ovbar { background: #141414; }
 </style>
 </head><body>
 
@@ -436,7 +434,7 @@ const defs = el("defs", {}, map);
 const g = el("radialGradient", { id: "glow" }, defs);
 el("stop", { offset: "0%", "stop-color": "#ffd166", "stop-opacity": "0.95" }, g);
 el("stop", { offset: "100%", "stop-color": "#ffd166", "stop-opacity": "0" }, g);
-el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#0b1b2b" }, map);
+el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#0a0f16", stroke: "#262626" }, map);
 [
   { cx: 230, cy: 280, rx: 190, ry: 150, r: -15 },
   { cx: 420, cy: 395, rx: 60, ry: 35, r: 10 },
