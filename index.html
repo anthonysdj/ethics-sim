@@ -133,6 +133,26 @@ svg { width: 100%; height: 100%; display: block; }
 .gtab td.why { font-size: 11.5px; color: var(--muted); font-weight: 400; text-align: left; }
 .gtab td.pos { color: var(--good); font-weight: 600; } .gtab td.mid { color: #f2b84b; font-weight: 600; } .gtab td.neg { color: var(--bad); font-weight: 600; }
 .ind.overall { border-bottom: 1px solid var(--line); padding-bottom: 7px; } .ind.overall .row { font-weight: 600; color: var(--text); }
+.glay { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; margin-top: 8px; align-items: start; }
+.gside { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 40px; }
+.gside button { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.gside button small { color: var(--muted); font-size: 11.5px; }
+.gside button:hover { background: var(--sea2); }
+.gside button[aria-selected="true"] { background: var(--sel); border-color: var(--light); }
+.gside button[aria-selected="true"] b { color: var(--light); }
+.gpane { min-width: 0; }
+.gpane h3 { margin: 2px 0 10px; font-size: 17px; color: var(--light); }
+.gseg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.gseg button { padding: 6px 12px; border: 0; background: var(--sea2); color: var(--muted); font: 600 12.5px var(--body); cursor: pointer; }
+.gseg button[aria-pressed="true"] { background: var(--sel); color: var(--light); }
+.gtw { overflow-x: auto; margin-top: 6px; }
+.gtab tr.cur td { background: var(--sel); }
+.gtab tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--light); }
+.gnotes { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; color: var(--muted); max-width: 72ch; }
+.gnotes b { color: var(--text); }
+.gnotes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.gside button:focus-visible, .gseg button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
+@media (max-width: 760px) { .glay { grid-template-columns: 1fr; } .gside { position: static; flex-direction: row; overflow-x: auto; } .gside button { flex: 0 0 auto; } }
 .gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
 .gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
 .gtab th { text-align: left; font-weight: 600; color: var(--text); padding: 6px 8px; border-bottom: 1px solid var(--line); }
@@ -326,19 +346,19 @@ function decisionTable(d) {
   const rows = opts.map(o => { const r = VILLAGE[d.id][o.id];
     const cells = cols.map(p => { if (!r.trait) return `<td>${r.pts === p ? "any village" : ""}</td>`;
       const lv = TRAITS[r.trait].levels.filter((_, i) => r.pts[i] === p); return `<td>${lv.join(", ")}</td>`; }).join("");
-    return `<tr><td><b>${o.label}</b></td><td>${r.trait ? TRAITS[r.trait].label : "nothing"}</td>${cells}<td class="why">${r.why}</td></tr>`; }).join("");
+    return `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b></td><td>${r.trait ? TRAITS[r.trait].label : "nothing"}</td>${cells}<td class="why">${r.why}</td></tr>`; }).join("");
   // Table 2: whole-province effects, one row per option
   const bars = [["Accountability", "accountability"], ["Environment", "environment"]].filter(([, b]) => EFFECTS[b][d.id]);
   const conf = d.id === "data";
   const head2 = `<tr><th>Option</th>${bars.map(([n]) => `<th>${n}</th>`).join("")}<th>Cost</th>${conf ? TRAITS.privacy.levels.map(l => `<th>Confidentiality<br><small>officer ${l}</small></th>`).join("") : ""}<th>Why</th></tr>`;
-  const rows2 = opts.map(o => `<tr><td><b>${o.label}</b></td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}<td class="why">${bars.map(([n, b]) => { const w = (WHY_EFFECT[b][d.id] || {})[o.id]; return w ? (bars.length > 1 ? `${n}: ${w}` : w) : ""; }).filter(Boolean).join("<br>") || (d.id === "power" && o.id === "generator" ? "" : "")}</td></tr>`).join("");
+  const rows2 = opts.map(o => `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b></td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}<td class="why">${bars.map(([n, b]) => { const w = (WHY_EFFECT[b][d.id] || {})[o.id]; return w ? (bars.length > 1 ? `${n}: ${w}` : w) : ""; }).filter(Boolean).join("<br>") || (d.id === "power" && o.id === "generator" ? "" : "")}</td></tr>`).join("");
   const notes = [];
   if (d.id === "rollout") notes.push("Rollout = Order × Works. Works = 1 only if Access and sync, Power source and Devices all give the village more than 0. Otherwise Works = 0 and Rollout = 0.");
   if (d.id === "rollout") notes.push(`All at once also lowers each village's Availability by ${-ALL_AT_ONCE_AVAIL} points, because support staff are spread across every village.`);
   if (d.id === "power") notes.push("Diesel generator cost includes ₱1M of fuel shipped in.");
   if (d.id === "sync") notes.push("Carried sync lowers Confidentiality one level (100 → 50 → 0), because records travel on devices that can be lost.");
   if (d.id === "devices" || d.id === "sync") COMBO_EFFECTS.forEach(c => notes.push(`${c.label}: Environment ${sgn(c.value)} more (${c.why}).`));
-  return `<section class="gt"><h3>${d.label}</h3><p class="gn">Points for each village (0 to 20)</p><table class="gtab">${head}${rows}</table><p class="gn">Whole province</p><table class="gtab">${head2}${rows2}</table>${notes.map(n => `<p class="gn">${n}</p>`).join("")}</section>`;
+  return { village: `<table class="gtab">${head}${rows}</table>`, province: `<table class="gtab">${head2}${rows2}</table>`, notes };
 }
 function barsTable() {
   const what = {
@@ -350,12 +370,28 @@ function barsTable() {
     economic: "total cost (cheaper is better)",
   };
   const f = (id, v) => id === "economic" ? `₱${+Math.abs(v).toFixed(1)}M` : id === "accountability" || id === "environment" ? sgn(v) : +v.toFixed(1);
-  return `<section class="gt"><h3>How each consequence gets its %</h3>
-    <p class="gn"><b>% = (your value − worst) ÷ (best − worst) × 100.</b> Worst and best are the lowest and highest values any of the 162 possible plans can get, so every bar can reach 0% and 100%. Overall = the average of the 6 bars.</p>
-    <table class="gtab"><tr><th>Consequence</th><th>Your value is</th><th>Worst</th><th>Best</th></tr>${INDICATORS.map(i => `<tr><td>${i.label}</td><td class="why">${what[i.id]}</td><td>${f(i.id, RANGE[i.id].worst)}</td><td>${f(i.id, RANGE[i.id].best)}</td></tr>`).join("")}</table></section>`;
+  return `<p class="gn"><b>% = (your value − worst) ÷ (best − worst) × 100.</b> Worst and best are the lowest and highest values any of the 162 possible plans can get, so every bar can reach 0% and 100%. Overall = the average of the 6 bars.</p>
+    <table class="gtab"><tr><th>Consequence</th><th>Your value is</th><th>Worst</th><th>Best</th></tr>${INDICATORS.map(i => `<tr><td>${i.label}</td><td class="why">${what[i.id]}</td><td>${f(i.id, RANGE[i.id].worst)}</td><td>${f(i.id, RANGE[i.id].best)}</td></tr>`).join("")}</table>`;
 }
-$("guideBody").innerHTML = DECISIONS.map(decisionTable).join("") + barsTable();
-const openGuide = () => { $("guide").hidden = false; $("guideClose").focus(); };
+// Interactive guide: one topic at a time, chosen from the side list
+const guide = { tab: "rollout", view: "village" };
+const GVIEWS = [["village", "Points for each village"], ["province", "Whole-province effects"]];
+function renderGuide() {
+  const tabs = DECISIONS.map(d => [d.id, d.label, `You chose: ${optLabel(d.id, state[d.id])}`]).concat([["bars", "How scores become %", "One formula for all 6"]]);
+  const nav = `<div class="gside" role="tablist">${tabs.map(([id, label, sub]) => `<button type="button" role="tab" aria-selected="${guide.tab === id}" data-tab="${id}"><b>${label}</b><small>${sub}</small></button>`).join("")}</div>`;
+  let pane;
+  if (guide.tab === "bars") pane = `<h3>How each consequence gets its %</h3>${barsTable()}`;
+  else {
+    const d = DECISIONS.find(x => x.id === guide.tab), t = decisionTable(d);
+    const seg = `<div class="gseg" role="group">${GVIEWS.map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${guide.view === v}">${l}</button>`).join("")}</div>`;
+    const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
+    pane = `<h3>${d.label}</h3>${seg}<p class="gn">${lead} Your current choice is highlighted.</p><div class="gtw">${t[guide.view]}</div>${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+  }
+  $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
+  $("guideBody").querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { guide.tab = b.dataset.tab; renderGuide(); $("guideBody").querySelector(`[data-tab="${guide.tab}"]`).focus(); }));
+  $("guideBody").querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { guide.view = b.dataset.view; renderGuide(); $("guideBody").querySelector(`[data-view="${guide.view}"]`).focus(); }));
+}
+const openGuide = () => { renderGuide(); $("guide").hidden = false; $("guideClose").focus(); };
 const closeGuide = () => { $("guide").hidden = true; $("guideBtn").focus(); };
 $("guideBtn").addEventListener("click", openGuide);
 $("guideClose").addEventListener("click", closeGuide);
