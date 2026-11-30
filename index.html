@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ilaw Simulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 /* Layout: one screen. Decisions in a left side nav, map in the centre, consequences on the right. Single dark night-sea theme by choice. */
 :root {
@@ -312,6 +312,54 @@ summary { cursor: pointer; font-weight: 600; }
 .gsec { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
 .gsech { margin: 0 0 4px; font: 600 15px var(--display); color: var(--light); }
 .gnotes { margin-top: 24px !important; }
+
+/* ===== 8-bit theme layer (sits on top of the base styles) ===== */
+:root {
+  --sea: #0d0b1e; --sea2: #1a1638; --panel: #1f1a42; --line: #4b3f96;
+  --text: #f4f1ff; --muted: #b0a8e0; --light: #ffcd38; --sel: #3a2f10;
+  --good: #3ddc6f; --warn: #ff9f1c; --bad: #ff4d6d;
+  --display: "Press Start 2P", monospace; --body: "Pixelify Sans", monospace;
+  --px: 4px 4px 0 #000;
+}
+*, *::before, *::after { border-radius: 0 !important; }
+body { font: 14px/1.45 var(--body); background-color: var(--sea);
+  background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 16px 16px; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 200;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px); }
+header h1 { font: 1.15rem/1.2 var(--display); text-shadow: 3px 3px 0 #b0420a, 6px 6px 0 #000; letter-spacing: 1px; }
+header h1::before { content: "★ "; color: var(--warn); }
+header p { font-size: 15px; }
+.pane, .gbox, .ov, .gnotes, .mmtip, .tip, .gc { border: 3px solid var(--line) !important; box-shadow: var(--px); }
+.gbox { border-color: var(--light) !important; box-shadow: 8px 8px 0 #000; }
+.pane h2 { font: 10px/1.6 var(--display); color: var(--light); letter-spacing: 0; }
+.dec h3 { font-weight: 600; color: var(--text); }
+button { font-family: var(--body) !important; }
+.opts button, .guideBtn, #guideClose, .gside button, .gseg button, .gstyle button {
+  border: 2px solid var(--line) !important; box-shadow: 3px 3px 0 #000; transition: transform .05s, box-shadow .05s; }
+.opts button:hover, .guideBtn:hover, #guideClose:hover, .gside button:hover { border-color: var(--light) !important; }
+.opts button:active, .guideBtn:active, #guideClose:active, .gside button:active { transform: translate(3px, 3px); box-shadow: none; }
+.opts button[aria-pressed="true"] { border-color: var(--light) !important; }
+.guideBtn { font: 9px/1.4 var(--display) !important; padding: 9px 12px !important; background: var(--light) !important; color: #000 !important; border-color: #000 !important; }
+.ghead h2 { font: 1rem/1.4 var(--display); text-shadow: 3px 3px 0 #000; }
+.gtop h3, .gpane > h3 { font: 12px/1.6 var(--display); color: var(--light); text-shadow: 2px 2px 0 #000; }
+.gsech { font: 10px/1.6 var(--display); }
+.ov h4, .gc h4, .ov header h4 { font: 9px/1.6 var(--display) !important; }
+body, button, table { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+.opts button[aria-pressed="true"] { box-shadow: 3px 3px 0 #000, inset 4px 0 0 var(--light); }
+.ov header b, .ovall b { font: 14px var(--display); }
+.affc strong { font: 13px var(--display); }
+.gside button[aria-selected="true"] { border-color: var(--light) !important; box-shadow: 3px 3px 0 #000, inset 0 0 0 2px #000; }
+.gside button[aria-selected="true"] b::before { content: "▶ "; }
+.gtab th { font-family: var(--body); text-transform: uppercase; letter-spacing: .04em; }
+.gtab th small { text-transform: none; letter-spacing: 0; }
+.gtab tr.cur, .gtab td.curc, .gtab th.curc { background: var(--sel) !important; }
+.ptag, .eq { font: 7px/1.6 var(--display) !important; padding: 2px 4px !important; }
+.pt { box-shadow: 2px 2px 0 #000; }
+.mm, .dvt { border-bottom-style: dashed; }
+#map { shape-rendering: crispEdges; image-rendering: pixelated; }
+/* meters: chunky stepped blocks */
+[style*="width:"][style*="background"] { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.45) 8px 10px) !important; }
 </style>
 </head><body>
 
