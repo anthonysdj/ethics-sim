@@ -16,12 +16,12 @@ const TRAIT_KEYS = Object.keys(TRAITS);
 const traitName = (k, s) => TRAITS[k].levels[s[k]];
 
 const SCHOOLS = [
-  { id: "town",     name: "Bayan Central",        x: 170, y: 330, internet: 2, power: 1, income: 2, access: 2, privacy: 2, note: "Town school. Strong internet, grid power, trained privacy officer." },
-  { id: "upland",   name: "Malaya Upland",        x: 300, y: 165, internet: 1, power: 1, income: 1, access: 1, privacy: 1, note: "Farming village. Weak internet, grid power." },
-  { id: "coast",    name: "Baybay Coastal",       x: 420, y: 395, internet: 1, power: 1, income: 1, access: 1, privacy: 1, note: "Coastal barangay. Weak internet, grid power." },
-  { id: "fish",     name: "Isla Pescador",        x: 575, y: 290, internet: 1, power: 0, income: 0, access: 0, privacy: 0, note: "Fishing island. Weak internet, no grid power." },
-  { id: "mountain", name: "Kabundukan IP School", x: 455, y: 110, internet: 0, power: 0, income: 0, access: 0, privacy: 0, note: "Indigenous community in the mountains. No internet, no grid power." },
-  { id: "far",      name: "Pulo Malayo",          x: 700, y: 160, internet: 0, power: 0, income: 0, access: 0, privacy: 0, note: "Remote island, boat access only. No internet, no grid power." },
+  { id: "town",     name: "Makiling",        x: 170, y: 330, internet: 2, power: 1, income: 2, access: 2, privacy: 2, note: "Town school. Strong internet, grid power, trained privacy officer." },
+  { id: "upland",   name: "Pulag",        x: 300, y: 165, internet: 1, power: 1, income: 1, access: 1, privacy: 1, note: "Farming village. Weak internet, grid power." },
+  { id: "coast",    name: "Mayon",       x: 420, y: 395, internet: 1, power: 1, income: 1, access: 1, privacy: 1, note: "Coastal barangay. Weak internet, grid power." },
+  { id: "fish",     name: "Halcon",        x: 575, y: 290, internet: 1, power: 0, income: 0, access: 0, privacy: 0, note: "Fishing island. Weak internet, no grid power." },
+  { id: "mountain", name: "Kitanglad", x: 455, y: 110, internet: 0, power: 0, income: 0, access: 0, privacy: 0, note: "Indigenous community in the mountains. No internet, no grid power." },
+  { id: "far",      name: "Iraya",          x: 700, y: 160, internet: 0, power: 0, income: 0, access: 0, privacy: 0, note: "Remote island, boat access only. No internet, no grid power." },
 ];
 
 const DECISIONS = [
@@ -101,7 +101,7 @@ const rulePts = (rule, s) => typeof rule.pts === "number" ? rule.pts : rule.pts[
 
 // Confidentiality per village (0-100), by Student data and Privacy officer [Poor, Mid, High].
 // Carried sync drops it one level (100 -> 50 -> 0): records travel on devices that can be lost.
-const CONF = { minimal: [100, 100, 100], full: [0, 50, 100] };
+const CONF = { minimal: [50, 100, 100], full: [0, 50, 100] }; // basic records still identify students, so a Poor officer lowers them too (Ton, 2026-11-30)
 const confFor = (d, s) => {
   let v = CONF[d.data][s.privacy];
   if (d.sync === "carried") v = Math.max(0, v - 50);
@@ -162,7 +162,8 @@ function scoreSchool(s, d) {
   const inclusion = VARS.reduce((a, v) => a + pts[v], 0); // 0 to 100
   let availability = works ? (pts.sync + pts.power + pts.devices) / 60 * 100 : 0;
   if (works && d.rollout === "all") { availability = Math.max(0, availability + ALL_AT_ONCE_AVAIL); }
-  const confidentiality = confFor(d, s);
+  // No platform, no data: an offline village has no Confidentiality value and is left out of the average.
+  const confidentiality = works ? confFor(d, s) : null;
   return { pts, raw, order, works, inclusion, availability, confidentiality, notes };
 }
 
@@ -183,7 +184,8 @@ const PROVINCE_BARS = ["accountability", "environment", "economic"];
 function rawValues(d) {
   const schools = SCHOOLS.map(s => ({ ...s, ...scoreSchool(s, d) }));
   const raw = {};
-  VILLAGE_BARS.forEach(k => raw[k] = +(schools.reduce((a, s) => a + s[k], 0) / schools.length).toFixed(2));
+  VILLAGE_BARS.forEach(k => { const use = k === "confidentiality" ? schools.filter(s => s.works) : schools;
+    raw[k] = +(use.reduce((a, s) => a + s[k], 0) / use.length).toFixed(2); });
   PROVINCE_BARS.forEach(k => raw[k] = provincePoints(k, d));
   return { schools, raw };
 }
@@ -205,7 +207,7 @@ function runModel(d) {
   INDICATORS.forEach(i => {
     const r = RANGE[i.id];
     scores[i.id] = round(minmax(raw[i.id], r));
-    calc[i.id] = { raw: raw[i.id], worst: r.worst, best: r.best, perVillage: VILLAGE_BARS.includes(i.id), values: VILLAGE_BARS.includes(i.id) ? schools.map(s => round(s[i.id])) : null };
+    calc[i.id] = { raw: raw[i.id], worst: r.worst, best: r.best, perVillage: VILLAGE_BARS.includes(i.id), values: VILLAGE_BARS.includes(i.id) ? schools.filter(s => i.id !== "confidentiality" || s.works).map(s => round(s[i.id])) : null };
   });
   const overall = round(INDICATORS.reduce((a, i) => a + scores[i.id], 0) / INDICATORS.length);
   const cost = totalCost(d);
@@ -217,7 +219,8 @@ function runModel(d) {
 const n1 = v => +(+v).toFixed(1);
 function calcSteps(id, c) {
   const f = v => id === "economic" ? `₱${n1(Math.abs(v))}M` : id === "accountability" || id === "environment" ? (v > 0 ? "+" : "") + n1(v) : `${n1(v)}`;
-  const your = c.perVillage ? `average of the 6 villages = (${c.values.join(" + ")}) ÷ 6 = ${n1(c.raw)}` : id === "economic" ? `total cost ${f(c.raw)}` : `points ${f(c.raw)}`;
+  const k = c.perVillage ? c.values.length : 0;
+  const your = c.perVillage ? `average of the ${k === 6 ? "6 villages" : `${k} village${k > 1 ? "s that use" : " that uses"} the platform`} = (${c.values.join(" + ")}) ÷ ${k} = ${n1(c.raw)}` : id === "economic" ? `total cost ${f(c.raw)}` : `points ${f(c.raw)}`;
   const walked = n1(c.raw - c.worst), road = n1(c.best - c.worst);
   return { your, worst: f(c.worst), best: f(c.best), walked, road, pct: round(walked / road * 100) };
 }

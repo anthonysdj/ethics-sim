@@ -44,6 +44,9 @@ svg { width: 100%; height: 100%; display: block; }
 .school { cursor: pointer; }
 .school:focus { outline: none; }
 .school:focus .ring, .school.sel .ring { stroke: var(--text); }
+.school .sprite { image-rendering: pixelated; transition: filter .5s ease; }
+.school:focus .sprite, .school.sel .sprite { outline: none; }
+.school.sel .lbl, .school:focus .lbl { text-decoration: underline; }
 .mapBox { position: relative; }
 .tip { position: absolute; z-index: 2; width: min(300px, 90%); background: var(--sea2); border: 1px solid var(--light); border-radius: 8px; padding: 8px 10px; color: var(--muted); font-size: 12px; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
 .tip { width: min(330px, 92%); }
@@ -377,13 +380,8 @@ body { background: #18181b; color: var(--text); font: 13px/1.5 var(--body); -web
 .mm { color: var(--blue); border-bottom: 1px dashed var(--blue); }
 .dvt { border-bottom: 1px dashed currentColor; }
 .chip, .em, .eb .ebt, .ovbar { background: #2a2a2f; }
-.ind { position: relative; }
-.whypop { display: none; position: absolute; z-index: 30; right: 0; top: calc(100% + 2px); width: min(260px, 100%); padding: 10px 12px; background: #26262b; border: 1px solid #44444b; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
-.whypop::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
-.ind:hover .whypop, .ind:focus-within .whypop { display: block; }
-.whypop button { background: #fff; color: #000; border: 0; border-radius: 999px; padding: 5px 12px; font: 500 12.5px var(--body); cursor: pointer; }
-.whypop button:hover { background: #ccc; }
-.whypop small { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.4; white-space: normal !important; overflow: visible !important; }
+.tip .total .of { color: var(--muted); font-size: 13px; font-weight: 500; }
+.mmtip .whyb { margin-top: 8px; padding-top: 8px; border-top: 1px solid #44444b; } .mmtip .whyb p { margin: 2px 0 0; color: var(--text); }
 </style>
 </head><body>
 
@@ -454,14 +452,19 @@ el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#14202c", stroke
 });
 const route = el("path", { d: "M170 330 Q 380 260 575 290 Q 650 220 700 160 M 300 165 Q 380 120 455 110", fill: "none", stroke: "#93a8bc", "stroke-width": 2, "stroke-dasharray": "6 6" }, map);
 const boatText = el("text", { x: 600, y: 225, fill: "#93a8bc", "font-size": 12 }, map); boatText.textContent = "data boat route";
+// School sprites (PixelLab, by Ton): rich = town, medium = income 1, poor = income 0.
+// Full color when the village scores 100; greyer and darker as the score drops (0 = black and white, dark).
+const SPRITE = ["sprites/school-poor.png", "sprites/school-mid.png", "sprites/school-rich.png"];
+const SPR = [88, 116, 160]; // sizes in proportion: hut < barangay school < town campus (bottoms line up)
 const nodes = SCHOOLS.map(s => {
   const grp = el("g", { class: "school", tabindex: 0, role: "button", "aria-label": s.name }, map);
-  const glow = el("circle", { cx: s.x, cy: s.y, r: 40, fill: "url(#glow)" }, grp);
-  el("circle", { class: "ring", cx: s.x, cy: s.y, r: 9, fill: "#13283d", stroke: "#24405c", "stroke-width": 2 }, grp);
-  const dot = el("circle", { cx: s.x, cy: s.y, r: 5, fill: "#ffd166" }, grp);
-  const label = el("text", { x: s.x, y: s.y + 28, "text-anchor": "middle", fill: "#e8eef4", "font-size": 14, "font-weight": 600 }, grp);
+  const size = SPR[s.income], cy = s.y + 34 - size / 2;
+  const glow = el("circle", { cx: s.x, cy, r: 40, fill: "url(#glow)" }, grp);
+  const img = el("image", { class: "sprite", href: SPRITE[s.income], x: s.x - size / 2, y: cy - size / 2, width: size, height: size }, grp);
+  const dot = el("circle", { cx: s.x, cy, r: 0, fill: "none" }, grp);
+  const label = el("text", { class: "lbl", x: s.x, y: s.y + 50, "text-anchor": "middle", fill: "#e8eef4", "font-size": 14, "font-weight": 600, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke" }, grp);
   label.textContent = s.name;
-  const sc = el("text", { x: s.x, y: s.y + 45, "text-anchor": "middle", fill: "#93a8bc", "font-size": 13 }, grp);
+  const sc = el("text", { x: s.x, y: s.y + 66, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke", "text-anchor": "middle", fill: "#93a8bc", "font-size": 13 }, grp);
   const show = () => { selected = s.id; render(); };
   const hide = () => { if (selected === s.id) { selected = null; render(); } };
   grp.addEventListener("mouseenter", show);
@@ -469,7 +472,7 @@ const nodes = SCHOOLS.map(s => {
   grp.addEventListener("focus", show);
   grp.addEventListener("blur", hide);
   grp.addEventListener("click", show);
-  return { grp, glow, dot, sc };
+  return { grp, glow, img, dot, sc };
 });
 
 // Decisions side nav
@@ -557,7 +560,7 @@ function barsTable() {
   const what = {
     inclusion: "village value = Rollout + Sync + Devices + Power + Data (0 to 100), averaged over 6 villages",
     availability: "village value = (Sync + Power + Devices) ÷ 60 × 100, or 0 if any of them is 0; averaged",
-    confidentiality: "village value from Student data × privacy officer (see Student data); averaged",
+    confidentiality: "village value from Student data × privacy officer (see Student data); averaged over the villages that use the platform only (no platform, no data)",
     accountability: "sum of the Accountability effects",
     environment: "sum of the Environment effects",
     economic: "total cost (cheaper is better)",
@@ -608,12 +611,12 @@ function villageView(d) {
     ? `<tr class="tot"><td>Rollout points that count</td><td></td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totAfter[i]} / 120${totAfter[i] !== totBefore[i] ? `<small>${totBefore[i]} before the check</small>` : ""}</td>`).join("")}</tr>`
     : `<tr class="tot"><td>Points that count</td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totAfter[i]} / 120${totAfter[i] !== totBefore[i] ? `<small>${totBefore[i]} before the check</small>` : ""}</td>`).join("")}</tr>`;
   const ks = INDICATORS.map(i => i.id).filter(k => AFFECTS[d.id][k]);
-  const HOW = { inclusion: "village points ÷ 6", availability: "(points ÷ 60 × 100) ÷ 6, villages that work", confidentiality: "per village, ÷ 6", accountability: "whole province", environment: "whole province", economic: "cost" };
+  const HOW = { inclusion: "village points ÷ 6", availability: "(points ÷ 60 × 100) ÷ 6, villages that work", confidentiality: "per village, ÷ villages that use it", accountability: "whole province", environment: "whole province", economic: "cost" };
   const provHead = `<tr><th>Option</th>${ks.map(k => `<th>${icon(IND_ICON[k])} ${IND_SHORT[k]}<small>${HOW[k]}</small></th>`).join("")}</tr>`;
   const prov = provHead + d.options.map((o, oi) => { const st = { ...state, [d.id]: o.id }, { C, combos } = contributions(st), me = state[d.id] === o.id;
     return `<tr class="${me ? "cur" : ""}"><td><b>${o.label}</b>${me ? `<span class="ptag">Your pick</span>` : ""}</td>${ks.map(k => { const v = C[d.id][k] || 0, cb = combos.filter(c => c.bar === k && (c.label.toLowerCase().includes(o.label.toLowerCase())));
       const tot = v + cb.reduce((a, c) => a + c.value, 0);
-      const tip = dvTip(`${o.label} → ${IND_SHORT[k]} ${fmtC(k, tot)}`, `Derived from: ${derive(d.id, k, st)}${cb.length ? `. Plus the pairing ${cb[0].label} ${fmtC(k, cb[0].value)}, because ${cb[0].why}` : ""}`);
+      const tip = dvTip(`${o.label} → ${IND_SHORT[k]} ${fmtC(k, tot)}`, `Derived from: ${derive(d.id, k, st)}${cb.length ? `. Plus the pairing ${cb[0].label} ${fmtC(k, cb[0].value)}` : ""}`, whyFor(d.id, k, st) + (cb.length ? ` Pairing: ${cb[0].why}.` : ""));
       return `<td class="${k === "economic" ? "" : tot > 0 ? "pos" : tot < 0 ? "neg" : ""}"><b class="dvt" ${tip}>${fmtC(k, tot)}</b>${k === "inclusion" ? `<small>${totAfter[oi]} ÷ 6</small>` : ""}${cb.length ? `<small>${fmtC(k, v)} plus ${fmtC(k, cb[0].value)} pairing</small>` : ""}</td>`; }).join("")}</tr>`; }).join("");
   const lead = ro
     ? `Each cell is the Rollout points that village gets. A village only keeps its points if it can use the platform (it has a connection, power and a device with your other picks); otherwise they are crossed out and become 0. These points go into <b>Inclusion</b> only.`
@@ -711,9 +714,9 @@ function contributions(st = state) {
     VARS.forEach(v => add(v, "inclusion", x.pts[v] / n));
     ["sync", "power", "devices"].forEach(v => add(v, "availability", x.works ? x.pts[v] / 60 * 100 / n : 0));
     if (x.works && st.rollout === "all") add("rollout", "availability", ALL_AT_ONCE_AVAIL / n); else add("rollout", "availability", 0);
-    const base = CONF[st.data][SCHOOLS[i].privacy];
-    add("data", "confidentiality", base / n);
-    if (st.sync === "carried") add("sync", "confidentiality", -Math.min(50, base) / n); else add("sync", "confidentiality", 0);
+    const base = CONF[st.data][SCHOOLS[i].privacy], nw = xs.filter(y => y.works).length;
+    add("data", "confidentiality", x.works ? base / nw : 0);
+    if (st.sync === "carried" && x.works) add("sync", "confidentiality", -Math.min(50, base) / nw); else add("sync", "confidentiality", 0);
   });
   ["accountability", "environment"].forEach(k => Object.keys(EFFECTS[k]).forEach(dec => add(dec, k, EFFECTS[k][dec][st[dec]] || 0)));
   VARS.forEach(v => add(v, "economic", COST[v][st[v]]));
@@ -731,22 +734,46 @@ function derive(dec, k, st = state) {
     return st.rollout === "all" ? `All at once takes 10 from each village that works: ${w} × −10 = ${-10 * w}, then ÷ 6` : `Only All at once changes Availability (−10 per village), so ${opt} adds 0`; }
   if (k === "availability") { const a = xs.map(x => x.works ? x.pts[dec] / 60 * 100 : 0);
     return `${opt} points ÷ 60 × 100 in each village that works: ${a.map(r1).join(" + ")} = ${sum(a)}, then ÷ 6${deadNote}`; }
-  if (k === "confidentiality" && dec === "data") { const a = SCHOOLS.map(sc => CONF[st.data][sc.privacy]);
-    return `${opt} by each village's privacy officer: ${a.join(" + ")} = ${sum(a)}, then ÷ 6`; }
+  const use = SCHOOLS.filter((sc, i) => xs[i].works), nw = use.length, onlyNote = nw < 6 ? ` (only the ${nw > 1 ? `${nw} villages that use the platform count` : "1 village that uses the platform counts"}: no platform, no data)` : "";
+  if (k === "confidentiality" && dec === "data") { const a = use.map(sc => CONF[st.data][sc.privacy]);
+    return `${opt} by each village's privacy officer: ${a.join(" + ")} = ${sum(a)}, then ÷ ${nw}${onlyNote}`; }
   if (k === "confidentiality") { if (st.sync !== "carried") return `Only Carried sync changes Confidentiality, so ${opt} adds 0`;
-    const a = SCHOOLS.map(sc => -Math.min(50, CONF[st.data][sc.privacy])); return `Carried sync drops each village one level (−50, or less if already below 50): ${a.join(" + ")} = ${sum(a)}, then ÷ 6`; }
+    const a = use.map(sc => -Math.min(50, CONF[st.data][sc.privacy])); return `Carried sync drops each village one level (−50, or less if already below 50): ${a.join(" + ")} = ${sum(a)}, then ÷ ${nw}${onlyNote}`; }
   if (k === "accountability" || k === "environment") { const v = (EFFECTS[k][dec] || {})[st[dec]] || 0, w = ((WHY_EFFECT[k] || {})[dec] || {})[st[dec]];
-    return `Whole-province rule: ${opt} = ${sgn(v)}${w ? `, because ${w}` : ""}`; }
+    return `Whole-province rule: ${opt} = ${sgn(v)}`; }
   if (k === "economic") return `Cost of ${opt}${dec === "power" && st.power === "generator" ? " (includes ₱1M fuel)" : ""}`;
   return "";
 }
-const dvTip = (title, text) => { TIPS.push(`<b>${title}</b><p>${text}</p>`); return `tabindex="0" data-mm="${TIPS.length - 1}"`; };
+const dvTip = (title, text, why) => { TIPS.push(`<b>${title}</b><p>${text}</p>${why ? `<div class="whyb"><b>Why</b><p>${why}</p></div>` : ""}`); return `tabindex="0" data-mm="${TIPS.length - 1}"`; };
+// Plain-language reason behind each number (hypothetical until each rule is backed by a source)
+const COST_WHY = {
+  rollout: { poorest: "reaching the remote, poorest villages first means more boat and travel costs", easiest: "starting where travel is cheapest keeps setup costs low", all: "setting up every village at the same time needs the most staff and travel" },
+  sync: { online: "only needs hosting and internet subscriptions", signal: "hosting plus offline caching on each device", carried: "local servers in each school plus the data boat route" },
+  devices: { byod: "families use their own phones, so the project buys nothing", shared: "the school buys a class set of tablets", new: "one new device for every learner" },
+  power: { grid: "uses the existing grid, only wiring is needed", solar: "panels and batteries for every school", generator: "₱1.5M generator plus ₱1M of fuel shipped in" },
+  data: { minimal: "little storage needed", full: "storage and analytics for everything tracked" },
+};
+function whyFor(dec, k, st = state) {
+  const o = st[dec], r = VILLAGE[dec] && VILLAGE[dec][o];
+  if (k === "inclusion") return dec === "rollout" ? `${optLabel(dec, o)}: ${r.why}. A village only keeps these points if it can use the platform.` : `${optLabel(dec, o)}: ${r.why}.`;
+  if (k === "availability") {
+    if (dec === "rollout") return o === "all" ? "Support staff are spread across every village at once, so repairs are slower." : "Only All at once spreads support staff thin; this option leaves Availability alone.";
+    return `Learners can only reach lessons when they have a connection, power and a device. ${optLabel(dec, o)}: ${r.why}.`;
+  }
+  if (k === "confidentiality") {
+    if (dec === "data") return o === "minimal" ? "Basic records still hold names and IDs that point to a student, so a weak privacy officer can still leak them. Less data means less to lose." : "The more data is tracked, the more it depends on someone protecting it: only as safe as the village privacy officer.";
+    return o === "carried" ? "Records travel on devices and USB drives that can be lost or stolen." : "Records stay on the server; nothing is carried around.";
+  }
+  if (k === "accountability" || k === "environment") return (((WHY_EFFECT[k] || {})[dec] || {})[o] || "No effect.").replace(/^./, c => c.toUpperCase()) + ".";
+  if (k === "economic") return COST_WHY[dec][o].replace(/^./, c => c.toUpperCase()) + ".";
+  return "";
+}
 const fmtC = (k, v) => k === "economic" ? `₱${n1g(v)}M` : (v > 0 ? "+" : v < 0 ? "−" : "") + n1g(Math.abs(v));
 function overviewPane() {
   const r = runModel(state), { C, combos } = contributions();
   const cards = DECISIONS.map(d => `<article class="ov"><header>${icon(d.id)}<h4>${d.label}</h4><span class="ovp">${optLabel(d.id, state[d.id])}</span></header>
-    <ul class="ovl">${INDICATORS.filter(i => AFFECTS[d.id][i.id]).map(i => { const v = C[d.id][i.id] || 0; return `<li>${icon(IND_ICON[i.id])}<span>${IND_SHORT[i.id]}</span><b class="dvt ${i.id === "economic" ? "" : v > 0 ? "pos" : v < 0 ? "neg" : ""}" ${dvTip(`${d.label} → ${IND_SHORT[i.id]} ${fmtC(i.id, v)}`, `Derived from: ${derive(d.id, i.id)}`)}>${fmtC(i.id, v)}</b></li>`; }).join("")}</ul></article>`).join("");
-  const comboCard = combos.length ? `<article class="ov"><header>${icon("combo")}<h4>Pairings</h4></header><ul class="ovl">${combos.map(c => `<li>${icon(IND_ICON[c.bar])}<span>${c.label} → ${IND_SHORT[c.bar]}</span><b class="dvt neg" ${dvTip(`${c.label} → ${IND_SHORT[c.bar]} ${fmtC(c.bar, c.value)}`, `Derived from: pairing rule, because ${c.why}`)}>${fmtC(c.bar, c.value)}</b></li>`).join("")}</ul></article>` : "";
+    <ul class="ovl">${INDICATORS.filter(i => AFFECTS[d.id][i.id]).map(i => { const v = C[d.id][i.id] || 0; return `<li>${icon(IND_ICON[i.id])}<span>${IND_SHORT[i.id]}</span><b class="dvt ${i.id === "economic" ? "" : v > 0 ? "pos" : v < 0 ? "neg" : ""}" ${dvTip(`${d.label} → ${IND_SHORT[i.id]} ${fmtC(i.id, v)}`, `Derived from: ${derive(d.id, i.id)}`, whyFor(d.id, i.id))}>${fmtC(i.id, v)}</b></li>`; }).join("")}</ul></article>`).join("");
+  const comboCard = combos.length ? `<article class="ov"><header>${icon("combo")}<h4>Pairings</h4></header><ul class="ovl">${combos.map(c => `<li>${icon(IND_ICON[c.bar])}<span>${c.label} → ${IND_SHORT[c.bar]}</span><b class="dvt neg" ${dvTip(`${c.label} → ${IND_SHORT[c.bar]} ${fmtC(c.bar, c.value)}`, `Derived from: pairing rule, ${fmtC(c.bar, c.value)} when both are picked`, `${c.why.replace(/^./, x => x.toUpperCase())}.`)}>${fmtC(c.bar, c.value)}</b></li>`).join("")}</ul></article>` : "";
   const rows = INDICATORS.map(i => {
     const id = i.id, c = r.calc[id];
     const parts = DECISIONS.filter(d => AFFECTS[d.id][id]).map(d => fmtC(id, C[d.id][id] || 0)).concat(combos.filter(x => x.bar === id).map(x => fmtC(id, x.value)));
@@ -784,10 +811,9 @@ function renderGuide() {
   });
   re("data-tab", v => guide.tab = v); re("data-view", v => guide.view = v); re("data-style", v => guide.style = v);
 }
+// The header has a backdrop blur, which traps fixed-position children under the guide overlay; keep the tooltip at body level.
+document.body.appendChild($("mmTip"));
 const openGuide = () => { renderGuide(); $("guide").hidden = false; $("guideClose").focus(); };
-// "Why this score?" pop-over on each consequence: opens the Scoring guide at the Overview
-const whyPop = (tab, note) => `<div class="whypop" role="note"><button type="button" data-why="${tab}">Why this score? →</button><small>${note}</small></div>`;
-$("inds").addEventListener("click", e => { const b = e.target.closest("[data-why]"); if (b) { guide.tab = b.dataset.why; openGuide(); } });
 const closeGuide = () => { $("guide").hidden = true; $("guideBtn").focus(); };
 $("guideBtn").addEventListener("click", openGuide);
 $("guideClose").addEventListener("click", closeGuide);
@@ -800,9 +826,9 @@ function render() {
 
   r.schools.forEach((s, i) => {
     const n = nodes[i], v = s.inclusion;
-    n.glow.setAttribute("r", 12 + v * 0.45);
-    n.glow.setAttribute("opacity", (0.1 + v / 110).toFixed(2));
-    n.dot.setAttribute("fill", v < 20 ? "#24405c" : "#ffd166");
+    n.glow.setAttribute("r", (30 + v * 0.5) * SPR[SCHOOLS[i].income] / 116);
+    n.glow.setAttribute("opacity", (v / 130).toFixed(2));
+    n.img.style.filter = `grayscale(${(1 - v / 100).toFixed(2)}) brightness(${(0.35 + 0.65 * v / 100).toFixed(2)})`;
     n.sc.textContent = `Score ${v}`;
     n.grp.classList.toggle("sel", s.id === selected);
   });
@@ -810,12 +836,10 @@ function render() {
   boatText.setAttribute("opacity", state.sync === "carried" ? 1 : 0);
 
   const n = r.schools.length;
-  $("inds").innerHTML = `<div class="ind overall"><div class="row"><span>Overall</span><span class="v">${r.overall}%</span></div><div class="bar"><i style="width:${r.overall}%;background:${col(r.overall)}"></i></div>${whyPop("overview", "The average of the 6 scores below.")}</div>` + INDICATORS.map(i => {
+  $("inds").innerHTML = `<div class="ind overall"><div class="row"><span>Overall</span><span class="v">${r.overall}%</span></div><div class="bar"><i style="width:${r.overall}%;background:${col(r.overall)}"></i></div></div>` + INDICATORS.map(i => {
     const v = r.scores[i.id];
-    const bar = r.calc[i.id].perVillage
-      ? `<div class="bar stack">${r.schools.map(s => `<i class="seg${s.id === selected ? " on" : ""}" style="width:${v / n}%;background:${col(v)}" title="${s.name}: ${Math.round(s[i.id])}"></i>`).join("")}</div>`
-      : `<div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div>`;
-    return `<div class="ind"><div class="row"><span>${i.label}</span><span class="v">${v}%</span></div>${bar}${whyPop("overview", `Course basis: ${i.source}.`)}</div>`;
+    const bar = `<div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div>`;
+    return `<div class="ind" title="${i.source}"><div class="row"><span>${i.label}</span><span class="v">${v}%</span></div>${bar}</div>`;
   }).join("");
 
   const b = $("budget");
@@ -831,17 +855,18 @@ function render() {
   if (!s) { tip.hidden = true; return; }
   tip.innerHTML = `<strong>${s.name}</strong>
     <div class="sec"><span>Village</span></div><div class="rows">${profileRows(s)}</div>
-    <div class="sec"><span>Your decisions</span><span>Points</span></div>
+    <div class="sec"><span>Your decisions</span><span>Points (max 20 each)</span></div>
     <div class="rows">${VARS.map(v => `<div class="r pts">${icon(v)}<span class="lbl">${DECISIONS.find(x => x.id === v).label}<br><small>${optLabel(v, state[v])}</small><span class="why">${why(v, s, s)}</span></span><span class="num ${ptsCls(s.pts[v])}">${!s.works && s.raw[v] ? `<s style="opacity:.6">${s.raw[v]}</s> ` : ""}${s.pts[v]}</span></div>`).join("")}</div>${s.notes.map(x => `<div class="gate">${x}</div>`).join("")}
-    <div class="total"><span>Village score</span><b style="color:${col(s.inclusion)}">${s.inclusion}</b></div>
-    <small class="cap">Availability ${Math.round(s.availability)} · Confidentiality ${s.confidentiality}<br><b class="neg">● 0</b> doesn't work · <b class="mid">● 10</b> works, not well · <b class="pos">● 20</b> works</small>`;
+    <div class="total"><span>Village score</span><span><b style="color:${col(s.inclusion)}">${s.inclusion}</b><small class="of"> / 100</small></span></div>
+    <small class="cap">Availability ${Math.round(s.availability)} · Confidentiality ${s.confidentiality === null ? "none (no data)" : s.confidentiality}<br><b class="neg">● 0</b> doesn't work · <b class="mid">● 10</b> works, not well · <b class="pos">● 20</b> works</small>`;
   tip.hidden = false;
   const box = $("mapBox").getBoundingClientRect();
-  const pt = nodes[SCHOOLS.findIndex(x => x.id === s.id)].dot.getBoundingClientRect();
-  const cx = pt.left + pt.width / 2 - box.left, cy = pt.top + pt.height / 2 - box.top;
+  // Measure the sprite (a 0-size dot reads as 0,0 in some browsers, which pinned the flyout top-left).
+  const pt = nodes[SCHOOLS.findIndex(x => x.id === s.id)].img.getBoundingClientRect();
+  const cy = pt.top + pt.height / 2 - box.top;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
-  let left = cx + 18, top = cy - th / 2;
-  if (left + tw > box.width) left = cx - tw - 18;
+  let left = pt.right - box.left + 4, top = cy - th / 2;
+  if (left + tw > box.width) left = pt.left - box.left - tw - 4;
   top = Math.max(4, Math.min(top, box.height - th - 4));
   left = Math.max(4, left);
   tip.style.left = left + "px"; tip.style.top = top + "px";
