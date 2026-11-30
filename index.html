@@ -377,6 +377,13 @@ body { background: #18181b; color: var(--text); font: 13px/1.5 var(--body); -web
 .mm { color: var(--blue); border-bottom: 1px dashed var(--blue); }
 .dvt { border-bottom: 1px dashed currentColor; }
 .chip, .em, .eb .ebt, .ovbar { background: #2a2a2f; }
+.ind { position: relative; }
+.whypop { display: none; position: absolute; z-index: 30; right: 0; top: calc(100% + 2px); width: min(260px, 100%); padding: 10px 12px; background: #26262b; border: 1px solid #44444b; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+.whypop::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.ind:hover .whypop, .ind:focus-within .whypop { display: block; }
+.whypop button { background: #fff; color: #000; border: 0; border-radius: 999px; padding: 5px 12px; font: 500 12.5px var(--body); cursor: pointer; }
+.whypop button:hover { background: #ccc; }
+.whypop small { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.4; white-space: normal !important; overflow: visible !important; }
 </style>
 </head><body>
 
@@ -778,6 +785,9 @@ function renderGuide() {
   re("data-tab", v => guide.tab = v); re("data-view", v => guide.view = v); re("data-style", v => guide.style = v);
 }
 const openGuide = () => { renderGuide(); $("guide").hidden = false; $("guideClose").focus(); };
+// "Why this score?" pop-over on each consequence: opens the Scoring guide at the Overview
+const whyPop = (tab, note) => `<div class="whypop" role="note"><button type="button" data-why="${tab}">Why this score? →</button><small>${note}</small></div>`;
+$("inds").addEventListener("click", e => { const b = e.target.closest("[data-why]"); if (b) { guide.tab = b.dataset.why; openGuide(); } });
 const closeGuide = () => { $("guide").hidden = true; $("guideBtn").focus(); };
 $("guideBtn").addEventListener("click", openGuide);
 $("guideClose").addEventListener("click", closeGuide);
@@ -800,12 +810,12 @@ function render() {
   boatText.setAttribute("opacity", state.sync === "carried" ? 1 : 0);
 
   const n = r.schools.length;
-  $("inds").innerHTML = `<div class="ind overall"><div class="row"><span>Overall</span><span class="v">${r.overall}%</span></div><div class="bar"><i style="width:${r.overall}%;background:${col(r.overall)}"></i></div></div>` + INDICATORS.map(i => {
+  $("inds").innerHTML = `<div class="ind overall"><div class="row"><span>Overall</span><span class="v">${r.overall}%</span></div><div class="bar"><i style="width:${r.overall}%;background:${col(r.overall)}"></i></div>${whyPop("overview", "The average of the 6 scores below.")}</div>` + INDICATORS.map(i => {
     const v = r.scores[i.id];
     const bar = r.calc[i.id].perVillage
       ? `<div class="bar stack">${r.schools.map(s => `<i class="seg${s.id === selected ? " on" : ""}" style="width:${v / n}%;background:${col(v)}" title="${s.name}: ${Math.round(s[i.id])}"></i>`).join("")}</div>`
       : `<div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div>`;
-    return `<div class="ind" title="${i.source}"><div class="row"><span>${i.label}</span><span class="v">${v}%</span></div>${bar}</div>`;
+    return `<div class="ind"><div class="row"><span>${i.label}</span><span class="v">${v}%</span></div>${bar}${whyPop("overview", `Course basis: ${i.source}.`)}</div>`;
   }).join("");
 
   const b = $("budget");
