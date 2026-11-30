@@ -224,6 +224,13 @@ svg { width: 100%; height: 100%; display: block; }
 .emnone .ic { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; margin-right: 3px; }
 .gdiv { margin: 18px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); font: 700 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 @media (max-width: 760px) { .emap { grid-template-columns: 1fr; } }
+.ebs { display: grid; gap: 4px; margin-top: 8px; }
+.eb { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.eb .ebt { height: 8px; border-radius: 4px; background: rgba(255,255,255,.06); overflow: hidden; }
+.eb .ebt i { display: block; height: 100%; border-radius: 4px; }
+.eb b { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.eb.me { color: var(--light); } .eb.me b { color: var(--light); }
+.eb em { font-style: normal; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; background: var(--light); color: #1a1a10; padding: 0 5px; border-radius: 999px; margin-left: 4px; font-weight: 700; }
 .gstyle button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
 .gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
 .gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -528,16 +535,15 @@ const DIRECT = { rollout: ["inclusion"], sync: ["inclusion", "availability"], de
 function effectMap(d) {
   const res = d.options.map(o => ({ o, sc: runModel({ ...state, [d.id]: o.id }).scores }));
   const card = (id, main) => {
-    const vals = res.map(r => r.sc[id]), lo = Math.min(...vals), hi = Math.max(...vals), cur = res.find(r => r.o.id === state[d.id]).sc[id];
-    const dots = res.map(r => `<i class="dt${r.o.id === state[d.id] ? " cur" : ""}" style="left:${r.sc[id]}%" title="${r.o.label}: ${r.sc[id]}%"></i>`).join("");
-    const list = res.map(r => `<span class="${r.o.id === state[d.id] ? "me" : ""}">${r.o.label} <b>${r.sc[id]}%</b></span>`).join("");
-    return `<div class="em${main ? " main" : ""}"><div class="emh">${icon(IND_ICON[id])}<b>${IND_SHORT[id]}</b><span class="how">${AFFECTS[d.id][id]}</span><span class="sw">${hi - lo ? `moves up to ${hi - lo} pts` : "no change with your other picks"}</span></div><div class="trk">${dots}</div><div class="opts2">${list}</div></div>`;
+    const bars = res.map(r => { const v = r.sc[id], me = r.o.id === state[d.id];
+      return `<div class="eb${me ? " me" : ""}"><span class="ebl">${r.o.label}${me ? ` <em>your pick</em>` : ""}</span><span class="ebt"><i style="width:${Math.max(v, 1)}%;background:${col(v)}"></i></span><b>${v}%</b></div>`; }).join("");
+    return `<div class="em${main ? " main" : ""}"><div class="emh">${icon(IND_ICON[id])}<b>${IND_SHORT[id]}</b><span class="how">${AFFECTS[d.id][id]}</span></div><div class="ebs">${bars}</div></div>`;
   };
   const direct = DIRECT[d.id], side = INDICATORS.map(i => i.id).filter(id => AFFECTS[d.id][id] && !direct.includes(id)), none = INDICATORS.map(i => i.id).filter(id => !AFFECTS[d.id][id]);
   return `<div class="emap">
     <div class="emcol"><div class="eml">Main effect<small>the village points below feed straight into</small></div>${direct.map(id => card(id, true)).join("")}</div>
     <div class="emcol"><div class="eml">Side effects<small>whole-province rules that come with the choice</small></div>${side.map(id => card(id, false)).join("")}${none.length ? `<div class="emnone">Not affected: ${none.map(id => `${icon(IND_ICON[id])}${IND_SHORT[id]}`).join(" ")}</div>` : ""}</div>
-  </div><p class="gn">Each line runs from 0% to 100%. The dots show the score each option would give with your other picks; the gold dot is your pick.</p>`;
+  </div><p class="gn">Each bar is the score that consequence would get if you picked that option, keeping your other picks the same. Compare the bars to see what this decision changes.</p>`;
 }
 function renderGuide() {
   const tabs = DECISIONS.map(d => [d.id, d.label, `You chose: ${optLabel(d.id, state[d.id])}`]).concat([["bars", "How scores become %", "One formula for all 6"]]);
