@@ -231,6 +231,11 @@ svg { width: 100%; height: 100%; display: block; }
 .eb b { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
 .eb.me { color: var(--light); } .eb.me b { color: var(--light); }
 .eb em { font-style: normal; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; background: var(--light); color: #1a1a10; padding: 0 5px; border-radius: 999px; margin-left: 4px; font-weight: 700; }
+.aff2 { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; margin: 2px 0 12px; align-items: start; }
+.aff2 > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.aff2 .affl { flex-basis: 100%; }
+.affc.main { background: var(--light); border-color: var(--light); color: #1a1a10; } .affc.main .ic { color: #1a1a10; } .affc.main small { color: #3d3a20; }
+@media (max-width: 760px) { .aff2 { grid-template-columns: 1fr; } }
 .gstyle button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
 .gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
 .gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -545,6 +550,12 @@ function effectMap(d) {
     <div class="emcol"><div class="eml">Side effects<small>whole-province rules that come with the choice</small></div>${side.map(id => card(id, false)).join("")}${none.length ? `<div class="emnone">Not affected: ${none.map(id => `${icon(IND_ICON[id])}${IND_SHORT[id]}`).join(" ")}</div>` : ""}</div>
   </div><p class="gn">Each bar is the score that consequence would get if you picked that option, keeping your other picks the same. Compare the bars to see what this decision changes.</p>`;
 }
+// Main effect (village points feed it directly) vs side effects (whole-province rules), no numbers
+function affectsStrip2(id) {
+  const chip = (k, cls) => `<span class="affc ${cls}" title="${INDICATORS.find(i => i.id === k).label}: ${AFFECTS[id][k] || "not affected"}">${icon(IND_ICON[k])}${IND_SHORT[k]}${AFFECTS[id][k] ? `<small>${AFFECTS[id][k]}</small>` : ""}</span>`;
+  const all = INDICATORS.map(i => i.id), main = DIRECT[id], side = all.filter(k => AFFECTS[id][k] && !main.includes(k)), none = all.filter(k => !AFFECTS[id][k]);
+  return `<div class="aff2"><div><span class="affl">Main effect</span>${main.map(k => chip(k, "on main")).join("")}</div><div><span class="affl">Side effects</span>${side.map(k => chip(k, "on")).join("")}</div>${none.length ? `<div><span class="affl">Not affected</span>${none.map(k => chip(k, "")).join("")}</div>` : ""}</div>`;
+}
 function renderGuide() {
   const tabs = DECISIONS.map(d => [d.id, d.label, `You chose: ${optLabel(d.id, state[d.id])}`]).concat([["bars", "How scores become %", "One formula for all 6"]]);
   const nav = `<div class="gside" role="tablist">${tabs.map(([id, label, sub]) => `<button type="button" role="tab" aria-selected="${guide.tab === id}" data-tab="${id}"><b>${label}</b><small>${sub}</small></button>`).join("")}</div>`;
@@ -561,7 +572,7 @@ function renderGuide() {
       const lead = guide.view === "village" ? "Each village gets 0, 10 or 20 points from this decision, depending on the village trait shown." : "These apply once to the whole province, whatever the village.";
       body = `${seg}<p class="gn">${lead} Your current pick is marked.</p><div class="gtw">${t[guide.view]}</div>`;
     }
-    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${effectMap(d)}<div class="gdiv">How the village points are given</div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
+    pane = `<div class="gtop"><h3>${d.label}</h3>${styles}</div>${affectsStrip2(d.id)}${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
   }
   $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
   const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
