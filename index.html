@@ -451,7 +451,7 @@ el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#14202c", stroke
   el("ellipse", { cx: i.cx, cy: i.cy, rx: i.rx, ry: i.ry, fill: "#2c4a3a", transform: `rotate(${i.r} ${i.cx} ${i.cy})` }, map);
 });
 const route = el("path", { d: "M170 330 Q 380 260 575 290 Q 650 220 700 160 M 300 165 Q 380 120 455 110", fill: "none", stroke: "#93a8bc", "stroke-width": 2, "stroke-dasharray": "6 6" }, map);
-const boatText = el("text", { x: 600, y: 225, fill: "#93a8bc", "font-size": 12 }, map); boatText.textContent = "data boat route";
+const boatText = el("text", { x: 630, y: 262, fill: "#93a8bc", "font-size": 12, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke" }, map); boatText.textContent = "data boat route";
 // School sprites (PixelLab, by Ton): rich = town, medium = income 1, poor = income 0.
 // Full color when the village scores 100; greyer and darker as the score drops (0 = black and white, dark).
 const SPRITE = ["sprites/school-poor.png", "sprites/school-mid.png", "sprites/school-rich.png"];
