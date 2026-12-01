@@ -381,6 +381,22 @@ body { background: #18181b; color: var(--text); font: 13px/1.5 var(--body); -web
 .dvt { border-bottom: 1px dashed currentColor; }
 .chip, .em, .eb .ebt, .ovbar { background: #2a2a2f; }
 .tip .total .of { color: var(--muted); font-size: 13px; font-weight: 500; }
+.mm.you { cursor: pointer; color: var(--text); border-bottom-color: var(--text); } .mm.on { background: rgba(106,168,255,.16); border-radius: 3px; }
+.gtab tr.shrow > td { padding: 0 0 12px; background: transparent; max-width: 0; }
+.showhow .shs > li, .showhow .shs li { white-space: normal; overflow-wrap: anywhere; }
+.showhow { border: 1px solid var(--line); border-radius: 12px; background: #1c1c20; padding: 12px 14px; font-size: 12.5px; color: var(--text); text-align: left; font-family: var(--body, inherit); }
+.showhow .shh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.showhow .shh b { font-size: 14px; }
+.showhow .shx { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; width: 26px; height: 26px; cursor: pointer; font-size: 15px; line-height: 1; }
+.showhow .shs { margin: 8px 0 0; display: grid; gap: 6px; } .showhow .shs p { margin: 0; white-space: normal; } .showhow .shplan { background: rgba(240,180,76,.10); border: 1px solid rgba(240,180,76,.35); border-radius: 8px; padding: 7px 10px; }
+.showhow .shs > li { line-height: 1.5; } .showhow .shs ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
+.showhow .shn { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+.showhow .shtab { font-size: 12px; margin-top: 4px; } .showhow .shtab th small { display: block; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.showhow .shtab td { font-family: var(--mono); } .showhow .shtab td:first-child { font-family: inherit; text-align: left; }
+.showhow .shtab td.neg { color: var(--bad); } .showhow s { color: var(--muted); } .showhow td.neg s { color: var(--bad); text-decoration: none; font-weight: 700; }
+.showhow .ok { color: var(--good); } .showhow .no { color: var(--bad); }
+.showhow .shtry { border: 0; background: #fff; color: #000; font-weight: 600; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 12.5px; }
+.showhow small.shn { display: inline; }
 .mmtip .whyb { margin-top: 8px; padding-top: 8px; border-top: 1px solid #44444b; } .mmtip .whyb p { margin: 2px 0 0; color: var(--text); }
 </style>
 </head><body>
@@ -439,26 +455,30 @@ const defs = el("defs", {}, map);
 const g = el("radialGradient", { id: "glow" }, defs);
 el("stop", { offset: "0%", "stop-color": "#ffd166", "stop-opacity": "0.95" }, g);
 el("stop", { offset: "100%", "stop-color": "#ffd166", "stop-opacity": "0" }, g);
-el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#14202c", stroke: "#34343a" }, map);
-[
-  { cx: 230, cy: 280, rx: 190, ry: 150, r: -15 },
-  { cx: 420, cy: 395, rx: 60, ry: 35, r: 10 },
-  { cx: 580, cy: 300, rx: 70, ry: 45, r: -20 },
-  { cx: 455, cy: 120, rx: 90, ry: 60, r: 15 },
-  { cx: 705, cy: 165, rx: 60, ry: 42, r: 5 },
-].forEach(i => {
-  el("ellipse", { cx: i.cx, cy: i.cy, rx: i.rx + 8, ry: i.ry + 8, fill: "#4b6a52", opacity: .5, transform: `rotate(${i.r} ${i.cx} ${i.cy})` }, map);
-  el("ellipse", { cx: i.cx, cy: i.cy, rx: i.rx, ry: i.ry, fill: "#2c4a3a", transform: `rotate(${i.r} ${i.cx} ${i.cy})` }, map);
+// Sea: seamless ocean tile (PixelLab, by Ton), repeated, with a dark wash so the islands stand out.
+const sea = el("pattern", { id: "sea", width: 128, height: 128, patternUnits: "userSpaceOnUse" }, defs);
+el("image", { href: "sprites/ocean.png", x: 0, y: 0, width: 128, height: 128, style: "image-rendering: pixelated" }, sea);
+el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "url(#sea)" }, map);
+el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#0b1520", opacity: 0.45, stroke: "#34343a" }, map);
+// One generic island (PixelLab, by Ton) under every school, scaled to the school's size and
+// placed so the school sits in the middle of the grass. Every other island is mirrored for variety.
+const ISLAND_SCHOOL = [88, 116, 160]; // same sizes as the school sprites
+SCHOOLS.forEach((s, i) => {
+  const size = ISLAND_SCHOOL[s.income], W = size * 1.7;
+  const gx = s.x, gy = s.y + 34 - size * 0.38; // centre of the grass top
+  const x = gx - W * 128 / 256, y = gy - W * 118 / 256;
+  el("image", { class: "island", href: "sprites/island.png", x, y, width: W, height: W, style: "image-rendering: pixelated",
+    transform: i % 2 ? `translate(${2 * gx} 0) scale(-1 1)` : "" }, map);
 });
 const route = el("path", { d: "M170 330 Q 380 260 575 290 Q 650 220 700 160 M 300 165 Q 380 120 455 110", fill: "none", stroke: "#93a8bc", "stroke-width": 2, "stroke-dasharray": "6 6" }, map);
 const boatText = el("text", { x: 630, y: 262, fill: "#93a8bc", "font-size": 12, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke" }, map); boatText.textContent = "data boat route";
 // School sprites (PixelLab, by Ton): rich = town, medium = income 1, poor = income 0.
 // Full color when the village scores 100; greyer and darker as the score drops (0 = black and white, dark).
 const SPRITE = ["sprites/school-poor.png", "sprites/school-mid.png", "sprites/school-rich.png"];
-const SPR = [88, 116, 160]; // sizes in proportion: hut < barangay school < town campus (bottoms line up)
+const SPR = [62, 82, 112]; // school sizes in proportion (hut < barangay school < town campus), about 70% of the island grass
 const nodes = SCHOOLS.map(s => {
   const grp = el("g", { class: "school", tabindex: 0, role: "button", "aria-label": s.name }, map);
-  const size = SPR[s.income], cy = s.y + 34 - size / 2;
+  const size = SPR[s.income], cy = s.y + 34 - ISLAND_SCHOOL[s.income] * 0.38 - size * 0.12; // centred on the island grass
   const glow = el("circle", { cx: s.x, cy, r: 40, fill: "url(#glow)" }, grp);
   const img = el("image", { class: "sprite", href: SPRITE[s.income], x: s.x - size / 2, y: cy - size / 2, width: size, height: size }, grp);
   const dot = el("circle", { cx: s.x, cy, r: 0, fill: "none" }, grp);
@@ -570,7 +590,7 @@ function barsTable() {
     <table class="gtab"><tr><th>Consequence</th><th>Your value is</th><th>Worst</th><th>Best</th></tr>${INDICATORS.map(i => `<tr><td>${i.label}</td><td class="why">${what[i.id]}</td><td>${f(i.id, RANGE[i.id].worst)}</td><td>${f(i.id, RANGE[i.id].best)}</td></tr>`).join("")}</table>`;
 }
 // Interactive guide: one topic at a time, chosen from the side list
-const guide = { tab: "overview", view: "village" };
+const guide = { tab: "overview", view: "village", show: null }; // show = "inclusion:lo" opens the Show how panel
 const GVIEWS = [["village", "Points for each village"], ["province", "Whole-province effects"]];
 const GSTYLES = [["table", "Table"], ["villages", "By village"], ["game", "Game cards"]];
 guide.style = "table";
@@ -692,12 +712,107 @@ function mmTip(id, which) {
   const e = extremes(id)[which], worst = which === "lo", eco = id === "economic";
   const val = v => eco ? `₱${n1g(Math.abs(v))}M` : n1g(v);
   const rows = partsFor(id, e.p).map(([l, v]) => `<tr><td>${l}${DECISIONS.find(d => d.label === l) ? `: <i>${optLabel(DECISIONS.find(d => d.label === l).id, e.p[DECISIONS.find(d => d.label === l).id])}</i>` : ""}</td><td>${fmtC(id, v)}</td></tr>`).join("");
+  const { tied, fixed, any } = tiedPlans(id, which);
   const html = `<b>${worst ? "Worst" : "Best"} ${IND_SHORT[id]} = ${val(e.v)}</b>
-    <p>The simulator tried all ${ALL_PLANS.length} possible plans and kept the ${eco ? (worst ? "most expensive" : "cheapest") : (worst ? "lowest" : "highest")} ${eco ? "total cost" : "value"}. ${e.n === 1 ? "Only one plan gets it:" : `${e.n} plans tie on it. One of them:`}</p>
-    <table>${rows}<tr class="t"><td>Total</td><td>${val(e.v)}</td></tr></table>
-    <p class="pl">Plan: ${DECISIONS.map(d => optLabel(d.id, e.p[d.id])).join(" + ")}</p>`;
+    <p>The ${eco ? (worst ? "most expensive" : "cheapest") : (worst ? "lowest" : "highest")} ${eco ? "total cost" : "value"} any of the ${ALL_PLANS.length} possible plans can get. It is a fixed end of the scale, the same for every plan.</p>
+    <p>Reached by ${tied.length > 1 ? `${tied.length} plans` : "one plan"}: <b>${fixed.join(" + ")}</b>${any.length ? `, with any ${any.map(d => d.label).join(" and any ")}` : ""}.</p>
+    <p>${guide.show === `${id}:${which}` ? "Click to hide the table." : "Click to see how it adds up. Your picks stay as they are."}</p>`;
   TIPS.push(html);
-  return `<span class="mm" tabindex="0" data-mm="${TIPS.length - 1}">${val(worst ? RANGE[id].worst : RANGE[id].best)}</span>`;
+  const open = guide.show === `${id}:${which}`;
+  return `<span class="mm${open ? " on" : ""}" role="button" tabindex="0" aria-expanded="${open}" data-show="${id}:${which}" data-mm="${TIPS.length - 1}">${val(worst ? RANGE[id].worst : RANGE[id].best)}</span>`;
+}
+// ---------- "Show how": the full trail behind one worst or best value ----------
+// Hand-written reasons why no plan can go past each extreme (checked against all 162 plans).
+const SHORT_DEC = { rollout: "Rollout", sync: "Sync", devices: "Devices", power: "Power", data: "Data" };
+const EXT_WHY = {
+  inclusion: {
+    lo: ["Makiling always counts. It has strong internet, grid power and High income, so every Sync, Power and Devices option gives it 20 and it never fails the Works check.",
+         "Makiling can't go below 80: 20 + 20 + 20 from Sync, Devices and Power, plus its lowest Rollout (Poorest first, 10, because it is High income) and its lowest Student data (Basic records, 10).",
+         "Online only shuts the other 5 villages out, and 0 is the lowest a village can get. Letting any of them in only adds points, because a village that works gets at least 10 on each of Sync, Power and Devices."],
+    hi: ["Every village has to work and get 20 on Sync, Devices and Power: Carried sync (the only option that reaches villages with no internet), a device the school provides, and Solar kit (Diesel gives the hard-to-reach villages only 10).",
+         "All at once gives every village 20 on Rollout. Poorest first and Easiest first give some villages only 10.",
+         "Student data can't give everyone 20. Track everything gives 20 / 10 / 10 / 0 / 0 / 0 by privacy officer (average 6.7); Basic records gives 10 each (average 10). So the best is 20 + 20 + 20 + 20 + 10 = 90."],
+  },
+  availability: {
+    lo: ["Makiling always works and always gets 20 on Sync, Power and Devices, so its Availability is 100, or 90 with All at once (support staff spread thin).",
+         "Online only shuts the other 5 villages out, so they are 0. Any other village that works would add more than 0.",
+         "So the lowest is (90 + 0 + 0 + 0 + 0 + 0) ÷ 6 = 15."],
+    hi: ["Every village needs 20 on Sync, Power and Devices, so (20 + 20 + 20) ÷ 60 × 100 = 100 in each.",
+         "That takes Carried sync, Solar kit, and Shared tablets or New device each. Sync when signal and Diesel give some villages only 10; Online only and Grid only shut villages out.",
+         "It also can't be All at once, which takes 10 from every village."],
+  },
+  confidentiality: {
+    lo: ["Track everything gives 0 where the privacy officer is Poor and 50 where Mid. Carried sync then takes 50 more from every village (never below 0).",
+         "That leaves only Makiling (High officer) above 0: 100 − 50 = 50.",
+         "Carried sync also lets all 6 villages in, so the average is over 6: 50 ÷ 6 = 8.3. Only villages that use the platform count, so with fewer villages online the same 50 would be divided by fewer, which is higher."],
+    hi: ["100 means every village that uses the platform is at 100, and no Carried sync (which takes 50 from each).",
+         "Basic records gives 100 only where the privacy officer is Mid or High, and Track everything only where it is High. Every village below that must be unable to use the platform, for example because Online only or Sync when signal with Grid only shuts it out.",
+         "Villages that can't use the platform hold no data, so they are left out of the average instead of pulling it down."],
+  },
+  accountability: {
+    lo: ["Only Rollout, Power and Student data change Accountability, and each is added once for the whole province.", "Taking the lowest of each: Easiest first −20, Diesel generator −10, Track everything −10 = −40.", "No pairing changes Accountability."],
+    hi: ["Only Rollout, Power and Student data change Accountability.", "Taking the highest of each: Poorest first +20, Solar kit +10, Basic records +10 = +40.", "No pairing changes Accountability."],
+  },
+  environment: {
+    lo: ["Taking the lowest of each: New device each −20, Diesel generator −20, Carried sync −10, Track everything −10.", "New device each + Carried sync together add −10 more (charging a device for every learner offline).", "−20 − 20 − 10 − 10 − 10 = −70."],
+    hi: ["Taking the highest of each: Shared tablets +20, Solar kit +10.", "Online only or Sync when signal give 0 (Carried sync is −10), and Basic records gives 0 (Track everything is −10).", "+20 + 10 + 0 + 0 = +30. No pairing adds anything positive."],
+  },
+  economic: {
+    lo: ["Worst here means the most expensive plan, because cheaper is better.", "The dearest option in each decision: All at once ₱2M, Carried sync ₱2.5M, New device each ₱9M, Solar kit ₱3M, Track everything ₱1.5M.", "₱2M + ₱2.5M + ₱9M + ₱3M + ₱1.5M = ₱18M."],
+    hi: ["Best here means the cheapest plan.", "The cheapest option in each decision: Easiest first ₱0.5M, Online only ₱1M, Own phones ₱0, Grid only ₱0.5M, Basic records ₱0.5M.", "₱0.5M + ₱1M + ₱0 + ₱0.5M + ₱0.5M = ₱2.5M."],
+  },
+};
+// Which options the tied plans use: a decision with every option among the ties is "any".
+function tiedPlans(id, which) {
+  const e = extremes(id)[which];
+  const tied = ALL_PLANS.filter(p => rawValues(p).raw[id] === e.v);
+  const fixed = [], any = [];
+  DECISIONS.forEach(d => { const used = d.options.filter(o => tied.some(p => p[d.id] === o.id));
+    if (used.length === d.options.length) any.push(d); else fixed.push(used.length > 1 ? `(${used.map(o => o.label).join(" or ")})` : used[0].label); });
+  return { e, tied, fixed, any };
+}
+function showHow(id, which) {
+  const you = which === "you";
+  const { e, tied } = you ? { e: { v: rawValues(state).raw[id], p: { ...state } }, tied: [] } : tiedPlans(id, which);
+  const worst = which === "lo", eco = id === "economic", p = e.p;
+  const val = v => eco ? `₱${n1g(Math.abs(v))}M` : n1g(v);
+  const word = eco ? (worst ? "most expensive" : "cheapest") : (worst ? "lowest" : "highest");
+  const xs = SCHOOLS.map(sc => ({ sc, ...scoreSchool(sc, p) }));
+  const can = x => x.works ? `<span class="ok">✓ Yes</span>` : `<span class="no">✕ No</span>`;
+  const cell = (x, v) => x.works ? v : `<s>${v}</s>`;
+  let detail = "", sum = "";
+  if (id === "inclusion") {
+    const ds = ["rollout", "sync", "devices", "power", "data"];
+    detail = `<tr><th>Village</th>${ds.map(k => `<th>${SHORT_DEC[k]}<small>${optLabel(k, p[k])}</small></th>`).join("")}<th>Can use it?</th><th>Counts</th></tr>` +
+      xs.map(x => `<tr><td>${x.sc.name}</td>${ds.map(k => `<td class="${x.raw[k] === 0 ? "neg" : ""}">${cell(x, x.raw[k])}</td>`).join("")}<td>${can(x)}</td><td><b>${x.inclusion}</b></td></tr>`).join("");
+    sum = `(${xs.map(x => x.inclusion).join(" + ")}) ÷ 6 = <b>${val(e.v)}</b>`;
+  } else if (id === "availability") {
+    const ds = ["sync", "power", "devices"];
+    detail = `<tr><th>Village</th>${ds.map(k => `<th>${SHORT_DEC[k]}<small>${optLabel(k, p[k])}</small></th>`).join("")}<th>Can use it?</th><th>Points ÷ 60 × 100</th>${p.rollout === "all" ? "<th>All at once</th>" : ""}<th>Counts</th></tr>` +
+      xs.map(x => { const base = x.works ? n1g((x.raw.sync + x.raw.power + x.raw.devices) / 60 * 100) : 0;
+        return `<tr><td>${x.sc.name}</td>${ds.map(k => `<td class="${x.raw[k] === 0 ? "neg" : ""}">${cell(x, x.raw[k])}</td>`).join("")}<td>${can(x)}</td><td>${base}</td>${p.rollout === "all" ? `<td>${x.works ? "−10" : "0"}</td>` : ""}<td><b>${n1g(x.availability)}</b></td></tr>`; }).join("");
+    sum = `(${xs.map(x => n1g(x.availability)).join(" + ")}) ÷ 6 = <b>${val(e.v)}</b>`;
+  } else if (id === "confidentiality") {
+    const use = xs.filter(x => x.works);
+    detail = `<tr><th>Village</th><th>Privacy officer</th><th>Can use it?</th><th>${optLabel("data", p.data)}</th><th>Carried sync</th><th>Counts</th></tr>` +
+      xs.map(x => { const base = CONF[p.data][x.sc.privacy], cut = p.sync === "carried" ? -Math.min(50, base) : 0;
+        return `<tr><td>${x.sc.name}</td><td>${traitName("privacy", x.sc)}</td><td>${can(x)}</td><td>${x.works ? base : "—"}</td><td>${x.works ? (p.sync === "carried" ? (cut < 0 ? `−${-cut}` : "0") : "0") : "—"}</td><td><b>${x.works ? x.confidentiality : "left out"}</b></td></tr>`; }).join("");
+    sum = `(${use.map(x => x.confidentiality).join(" + ")}) ÷ ${use.length} village${use.length > 1 ? "s that use" : " that uses"} the platform = <b>${val(e.v)}</b>`;
+  } else {
+    const parts = partsFor(id, p);
+    detail = `<tr><th>Decision</th><th>Pick</th><th>${eco ? "Cost" : IND_SHORT[id]}</th></tr>` +
+      parts.map(([l, v]) => { const d = DECISIONS.find(x => x.label === l); return `<tr><td>${d ? l : "Pairing"}</td><td>${d ? optLabel(d.id, p[d.id]) : l}</td><td><b>${fmtC(id, v)}</b></td></tr>`; }).join("");
+    sum = `${parts.map(([, v]) => fmtC(id, v)).join(" + ").replace(/\+ −/g, "− ").replace(/\+ \+/g, "+ ")} = <b>${eco ? val(e.v) : fmtC(id, e.v)}</b>`;
+  }
+  return `<div class="showhow">
+    <div class="shh"><b>${you ? `How your ${IND_SHORT[id]}` : `This is the ${worst ? "worst" : "best"} possible plan for ${IND_SHORT[id]}`} (${eco ? val(e.v) : PROVINCE_BARS.includes(id) ? fmtC(id, e.v) : n1g(e.v)})${you ? " was worked out" : ""}</b><button type="button" class="shx" data-show="${id}:${which}" aria-label="Close">×</button></div>
+    <div class="shs">
+      ${you ? `<p class="shn">Your plan: ${DECISIONS.map(d => optLabel(d.id, p[d.id])).join(" + ")}</p>` : ""}
+      <p><b>${VILLAGE_BARS.includes(id) ? "Each village" : eco ? "Each cost" : "Each effect"}.</b>${id === "confidentiality" ? " Each village's value from Student data and its privacy officer, minus 50 with Carried sync (never below 0). A village that can't use the platform holds no data, so it is left out." : VILLAGE_BARS.includes(id) ? " Points before the Works check; a village that can't use the platform counts 0." : ""}</p>
+      <div class="gtw"><table class="gtab shtab">${detail}</table></div>
+      <p><b>${VILLAGE_BARS.includes(id) ? "The average" : "The total"}.</b> ${sum}</p>
+    </div>
+  </div>`;
 }
 function minmaxLine(id, c) {
   const W = mmTip(id, "lo"), B = mmTip(id, "hi");
@@ -774,16 +889,21 @@ function overviewPane() {
   const cards = DECISIONS.map(d => `<article class="ov"><header>${icon(d.id)}<h4>${d.label}</h4><span class="ovp">${optLabel(d.id, state[d.id])}</span></header>
     <ul class="ovl">${INDICATORS.filter(i => AFFECTS[d.id][i.id]).map(i => { const v = C[d.id][i.id] || 0; return `<li>${icon(IND_ICON[i.id])}<span>${IND_SHORT[i.id]}</span><b class="dvt ${i.id === "economic" ? "" : v > 0 ? "pos" : v < 0 ? "neg" : ""}" ${dvTip(`${d.label} → ${IND_SHORT[i.id]} ${fmtC(i.id, v)}`, `Derived from: ${derive(d.id, i.id)}`, whyFor(d.id, i.id))}>${fmtC(i.id, v)}</b></li>`; }).join("")}</ul></article>`).join("");
   const comboCard = combos.length ? `<article class="ov"><header>${icon("combo")}<h4>Pairings</h4></header><ul class="ovl">${combos.map(c => `<li>${icon(IND_ICON[c.bar])}<span>${c.label} → ${IND_SHORT[c.bar]}</span><b class="dvt neg" ${dvTip(`${c.label} → ${IND_SHORT[c.bar]} ${fmtC(c.bar, c.value)}`, `Derived from: pairing rule, ${fmtC(c.bar, c.value)} when both are picked`, `${c.why.replace(/^./, x => x.toUpperCase())}.`)}>${fmtC(c.bar, c.value)}</b></li>`).join("")}</ul></article>` : "";
+  const eco = k => k === "economic";
   const rows = INDICATORS.map(i => {
     const id = i.id, c = r.calc[id];
     const parts = DECISIONS.filter(d => AFFECTS[d.id][id]).map(d => fmtC(id, C[d.id][id] || 0)).concat(combos.filter(x => x.bar === id).map(x => fmtC(id, x.value)));
     const sum = id === "economic" ? `₱${n1g(-c.raw)}M` : n1g(c.raw);
-    return `<tr><td>${icon(IND_ICON[id])} ${IND_SHORT[id]}</td><td class="why">${parts.join(" + ").replace(/\+ −/g, "− ")} = <b>${sum}</b></td><td class="why">${minmaxLine(id, c)}</td><td><b style="color:${col(r.scores[id])}">${r.scores[id]}%</b></td></tr>`;
+    const sh = guide.show && guide.show.split(":")[0] === id ? `<tr class="shrow"><td colspan="4">${showHow(id, guide.show.split(":")[1])}</td></tr>` : "";
+    const key = `${id}:you`, open = guide.show === key;
+    TIPS.push(`<b>Your ${IND_SHORT[id]} = ${sum}</b><p>${open ? "Click to hide the table." : `Click to see ${VILLAGE_BARS.includes(id) ? "each village's points" : eco(id) ? "each cost" : "each effect"} for your picks.`}</p>`);
+    const you = `<span class="mm you${open ? " on" : ""}" role="button" tabindex="0" aria-expanded="${open}" data-show="${key}" data-mm="${TIPS.length - 1}">${sum}</span>`;
+    return `<tr><td>${icon(IND_ICON[id])} ${IND_SHORT[id]}</td><td class="why">${parts.join(" + ").replace(/\+ −/g, "− ").replace(/\+ \+/g, "+ ")} = <b>${you}</b></td><td class="why">${minmaxLine(id, c)}</td><td><b style="color:${col(r.scores[id])}">${r.scores[id]}%</b></td></tr>${sh}`;
   }).join("");
   return `<div class="gtop"><h3>Overview</h3><span class="ovall">Overall <b style="color:${col(r.overall)}">${r.overall}%</b></span></div>
     <p class="gn"><b>Step 1.</b> What each of your picks adds to each consequence. Village-based numbers are averages over the 6 villages. Hover over (or tap) a number to see how it was worked out.</p>
     <div class="ovg">${cards}${comboCard}</div>
-    <p class="gn" style="margin-top:16px"><b>Step 2.</b> Add each column up, then turn it into a % with (your value − worst) ÷ (best − worst) × 100. Hover over (or tap) an underlined worst or best number to see the plan that gets it.</p>
+    <p class="gn" style="margin-top:16px"><b>Step 2.</b> Add each column up, then turn it into a % with (your value − worst) ÷ (best − worst) × 100. Click your value (the bold number in "Add up") to see each village’s points for your picks. Click a worst or best number to see how that end of the scale adds up (your picks stay as they are).</p>
     <div class="gtw"><table class="gtab"><tr><th>Consequence</th><th>Add up</th><th>Turn into %</th><th>Score</th></tr>${rows}<tr class="tot"><td>Overall</td><td class="why" colspan="2">average of the 6: (${INDICATORS.map(i => r.scores[i.id]).join(" + ")}) ÷ 6</td><td><b style="color:${col(r.overall)}">${r.overall}%</b></td></tr></table></div>`;
 }
 function renderGuide() {
@@ -809,6 +929,15 @@ function renderGuide() {
     el.addEventListener("mouseenter", show); el.addEventListener("focus", show);
     el.addEventListener("mouseleave", hide); el.addEventListener("blur", hide);
   });
+  $("guideBody").querySelectorAll("[data-show]").forEach(b => {
+    const go = () => { const k = b.dataset.show; guide.show = guide.show === k ? null : k; $("mmTip").hidden = true; renderGuide();
+      const back = $("guideBody").querySelector(`.mm[data-show="${k}"]`); back && back.focus(); $("mmTip").hidden = true; };
+    b.addEventListener("click", go);
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
+  });
+  $("guideBody").querySelectorAll("[data-try]").forEach(b => b.addEventListener("click", () => {
+    const [id, w] = b.dataset.try.split(":"); Object.assign(state, extremes(id)[w].p); render(); renderGuide();
+    const t = $("guideBody").querySelector(".shtry"); t && t.focus(); }));
   re("data-tab", v => guide.tab = v); re("data-view", v => guide.view = v); re("data-style", v => guide.style = v);
 }
 // The header has a backdrop blur, which traps fixed-position children under the guide overlay; keep the tooltip at body level.
@@ -826,7 +955,7 @@ function render() {
 
   r.schools.forEach((s, i) => {
     const n = nodes[i], v = s.inclusion;
-    n.glow.setAttribute("r", (30 + v * 0.5) * SPR[SCHOOLS[i].income] / 116);
+    n.glow.setAttribute("r", (30 + v * 0.5) * SPR[SCHOOLS[i].income] / 82);
     n.glow.setAttribute("opacity", (v / 130).toFixed(2));
     n.img.style.filter = `grayscale(${(1 - v / 100).toFixed(2)}) brightness(${(0.35 + 0.65 * v / 100).toFixed(2)})`;
     n.sc.textContent = `Score ${v}`;
