@@ -115,6 +115,7 @@ const ALL_AT_ONCE_AVAIL = -10; // percentage points of Availability per village
 const EFFECTS = {
   accountability: {
     rollout: { poorest: 20, all: 0, easiest: -20 },
+    devices: { shared: 10, new: 0, byod: -10 }, // added 2026-12-02 (Ton): who answers for the device
     power:   { solar: 10, grid: 0, generator: -10 },
     data:    { minimal: 10, full: -10 },
   },
@@ -128,6 +129,7 @@ const EFFECTS = {
 const WHY_EFFECT = {
   accountability: {
     rollout: { poorest: "a clear public rule, easy to check", all: "simple to explain, but no one is put first", easiest: "favors the convenient, hard to justify" },
+    devices: { shared: "the school owns the tablets, keeps a register and answers for repairs and lost units", new: "the province owns them, but thousands of units in learners' homes are hard to track", byod: "no one is responsible for the device; if it breaks or is sold, the learner just drops out" },
     power: { solar: "the school owns and runs it", grid: "the power company answers for outages, not the school", generator: "the school relies on outside fuel deliveries it does not control" },
     data: { minimal: "little data, little to answer for", full: "more data, harder for parents to question" },
   },
