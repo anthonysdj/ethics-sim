@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator · Para Sa Lahat</title>
+<meta name="description" content="Change ten technology decisions and watch eight consequence indicators update from a transparent rule table.">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/sirmam.css">
+</head>
+<body data-page="simulator">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">✳</span>
+      <span>Para Sa Lahat<small>Digital learning ethics simulator · Philippines</small></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a data-nav="home" href="index.html"><span class="navnum">01</span>Home</a>
+      <a data-nav="simulator" href="simulator.html"><span class="navnum">02</span>Simulator</a>
+      <a data-nav="model" href="model.html"><span class="navnum">03</span>How the Model Works</a>
+      <a data-nav="references" href="references.html"><span class="navnum">04</span>References &amp; AI Use</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hypo-strip">
+  <div class="wrap">
+    <strong>Hypothetical values</strong>
+    <span>All scores below are illustrative 0–100 index points starting at a neutral 50. They illustrate ethical trade-offs; they do not predict real outcomes.</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="sim-top">
+    <div>
+      <span class="eyebrow">Page 02 · Simulator</span>
+      <h1 style="font-size:clamp(2rem,4vw,2.8rem)">Make the decisions</h1>
+      <p class="lead" style="max-width:70ch;margin:0">Ten decisions feed a fixed rule table. Eight indicators update automatically. Eight interactions fire only when two decisions line up. Nothing is pre-written and no AI is consulted at run time.</p>
+    </div>
+    <div class="badge"><span class="dot"></span>Rule-based, deterministic</div>
+  </div>
+
+  <div id="simulator-root"></div>
+
+  <section class="tight">
+    <div class="notice">
+      <span class="badge"><span class="dot"></span>Read the numbers carefully</span>
+      <p>A bar to the right of the centre line means an improvement over the neutral baseline; a bar to the left means a loss. <b>Environmental Stewardship is deliberately inverted in meaning</b>: a higher score means a <i>lower</i> environmental burden. If you see "capped", the raw sum went outside 0–100 and was clamped — the arithmetic section shows the uncapped value.</p>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div><b style="color:#fff">Para Sa Lahat</b> · Decisions → rules → indicators → trade-offs.</div>
+    <div><a href="model.html">See the full rule table</a> · <a href="references.html">Sources &amp; AI use</a></div>
+  </div>
+</footer>
+
+<script src="assets/model.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/sirmam.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research brief · Para Sa Lahat simulator</title>
+<meta name="description" content="Group briefing on the evidence base behind the rule-based technology and society ethics simulator for Philippine public-school digital learning.">
+<style>
+:root{
+  --paper:#f7f3ea;--card:#fffdf8;--ink:#17233c;--ink2:#33415f;--muted:#69748c;
+  --line:#ded7c7;--soft:#ebe5d8;--navy:#14264a;--gold:#e0a020;--goldsoft:#fbf0d5;
+  --teal:#0c7a73;--indigo:#4f5aa8;--moss:#4e7a47;--coral:#c0523b;--coralsoft:#f8e6df;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;letter-spacing:-.01em;margin:0 0 .5em}
+h1{font-size:clamp(2rem,5vw,3rem)}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);margin-top:0}
+h3{font-size:1.12rem;margin-top:0}
+h4{font-size:.98rem;font-family:var(--sans);font-weight:700;margin:0 0 .35em}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:20px}
+li{margin-bottom:5px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 26px}
+.topbar{background:var(--navy);color:#eef2fb;padding:26px 0}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:1.3rem;color:#fff}
+.brand small{display:block;font-family:var(--sans);font-size:.72rem;color:#aebbda;font-weight:400;letter-spacing:.04em}
+.navlinks{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem}
+.navlinks a{color:var(--gold);text-decoration:none}
+.hero{padding:44px 0 30px}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}
+.lead{font-size:1.06rem;color:var(--ink2);max-width:78ch}
+.strip{background:var(--goldsoft);border-top:1px solid #eddcae;border-bottom:1px solid #eddcae;padding:12px 0;font-size:.88rem}
+.strip strong{color:#8a5c00}
+section{padding:32px 0;border-bottom:1px solid var(--soft)}
+section:last-of-type{border-bottom:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(23,35,60,.04),0 8px 24px rgba(23,35,60,.05)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--soft);vertical-align:top}
+th{background:#f1ebdd;font-weight:700;font-size:.76rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.id{font-family:var(--mono);font-weight:700;white-space:nowrap;color:var(--navy)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--goldsoft);color:#8a5c00;white-space:nowrap}
+.tag.teal{background:#e3f2f0;color:var(--teal)}
+.tag.indigo{background:#ebecf8;color:var(--indigo)}
+.tag.moss{background:#e9f1e7;color:var(--moss)}
+.tag.coral{background:var(--coralsoft);color:var(--coral)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.stat .num{font-family:var(--serif);font-size:1.75rem;line-height:1.1;color:var(--navy);margin-bottom:6px}
+.stat .lbl{font-size:.84rem;color:var(--ink2);margin-bottom:8px}
+.stat .src{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.branch{background:#f1f5f4;border-left:3px solid var(--teal);padding:12px 16px;border-radius:0 8px 8px 0;font-size:.9rem}
+.callout{background:var(--goldsoft);border:1px solid #eddcae;border-radius:10px;padding:14px 18px;margin-top:16px}
+.warn{background:var(--coralsoft);border:1px solid #edc8bb;border-radius:10px;padding:14px 18px;margin-top:16px}
+.mono{font-family:var(--mono)}
+.tiny{font-size:.78rem;color:var(--muted)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{position:relative;padding-left:40px;margin-bottom:14px}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:.76rem;font-weight:700}
+footer{background:var(--navy);color:#aebbda;padding:24px 0;font-size:.82rem;margin-top:30px}
+footer b{color:#fff}
+.printonly{display:none}
+@media print{
+  body{background:#fff;font-size:11px}
+  .topbar{background:#fff;color:var(--ink);border-bottom:2px solid var(--navy)}
+  .brand{color:var(--ink)}.brand small,.navlinks{color:var(--muted)}
+  .navlinks a{color:var(--navy)}
+  section{padding:14px 0;break-inside:avoid}
+  .card,.stat,.table-scroll{box-shadow:none;break-inside:avoid}
+  .wrap{max-width:none;padding:0}
+  a{color:var(--navy);text-decoration:none}
+  footer{background:#fff;color:var(--muted);border-top:1px solid var(--line)}
+  footer b{color:var(--ink)}
+  .printonly{display:block}
+}
+</style>
+<link rel="stylesheet" href="assets/sirmam.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">Para Sa Lahat <small>Research brief · technology &amp; society ethics simulator</small></div>
+    <div class="navlinks">
+      <a href="index.html">Home</a>
+      <a href="simulator.html">Simulator</a>
+      <a href="model.html">Rule ledger</a>
+      <a href="references.html">Full sources</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap hero">
+  <span class="eyebrow">Briefing for groupmates · 9 December 2026</span>
+  <h1>What evidence we used to build the model</h1>
+  <p class="lead">This is the research behind the simulator: <span class="sm sm-sir" data-src="sir">the 28 sources we considered (20 in the first draft, 8 added from the group's planning document)</span>, the documented facts we took from them, and exactly how they became rules. Nothing here predicts an outcome. The scores are hypothetical index points; the laws, policies, reports and documented cases are real.</p>
+</div>
+
+<div class="strip"><div class="wrap"><strong>The one-minute version.</strong> We kept all eight of the group's original variables, renamed two for precision and added two (AI and governance) because the brief required them to be decisions, not mentions. Ten decisions feed eight indicators through a fixed rule table and eight two-variable interactions. The evidence came from Philippine law and DepEd policy, UNESCO and SEAMEO reports, UNICEF field cases, NPC guidance and the ACM code.</div></div>
+
+<div class="wrap">
+
+<section>
+  <h2>1 · Why these ten decisions</h2>
+  <p class="lead">A variable earned its place only if it (a) changed at least one indicator, (b) could be defended with a source, and (c) carried a genuine loss as well as a gain.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Rule</th><th>Decision</th><th>Why it is in the model</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td class="id">V1</td><td>Connectivity &amp; sync</td><td>Unified in code is not unified in use; offline-first, cloud-only and community hubs have different equity consequences.</td><td>R9 R10 R11 R18 R19</td></tr>
+        <tr><td class="id">V2</td><td>Device model</td><td>BYOD is an invisible fee on families; 1:1 carries equity and e-waste costs.</td><td>R2 R10 R11 R13</td></tr>
+        <tr><td class="id">V3</td><td>Power source</td><td>DepEd defines a last-mile school partly by having no electricity. Power is a precondition, not a background assumption.</td><td>R1 R2 R3 R4 R10</td></tr>
+        <tr><td class="id">V4</td><td>Language, accessibility &amp; content</td><td>Where a real policy tension lives: national language default versus IPEd community co-design and mother-tongue materials.</td><td>R10 R14 R15 R16 R17</td></tr>
+        <tr><td class="id">V5</td><td>Teacher training &amp; support</td><td>Best-evidenced variable: hardware without pedagogy produces no learning gain.</td><td>R10 R11 R16 R19</td></tr>
+        <tr><td class="id">V6</td><td>Student data &amp; consent</td><td>Learner records are sensitive personal information; collection is a rights decision before an analytics decision.</td><td>R5 R6 R7 R8 R9 R20</td></tr>
+        <tr><td class="id">V7</td><td>Automated decisions &amp; AI <span class="tag indigo">added</span></td><td>Changes who decides placement, grading and proctoring — not a decorative "AI-enabled" label.</td><td>R10 R12 R13</td></tr>
+        <tr><td class="id">V8</td><td>Governance, transparency &amp; redress <span class="tag indigo">added</span></td><td>Published rules, audit and a real appeal route had to be choosable, otherwise governance could only be measured.</td><td>R5 R6 R9 R10 R13 R16</td></tr>
+        <tr><td class="id">V9</td><td>Maintenance, security &amp; ownership</td><td>Expanded from "platform maintenance" to carry patching, MFA, encryption, open standards, repair and total cost of ownership.</td><td>R2 R6 R8 R9 R10 R11 R13</td></tr>
+        <tr><td class="id">V10</td><td>Rollout priority</td><td>The same technology sequenced differently benefits different children first. ACM 1.1 makes this the ethical centre.</td><td>R1 R3 R4 R11 R13</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout"><strong>Deliberately left out:</strong> a separate budget variable (duplicates V9/V10), connectivity reach (duplicates V1), gender and disability as token variables (handled inside V4's accessibility options), and disaster resilience (handled through solar, offline sync and V9 assumptions). Ten variables already produce 59,049 combinations.</div>
+</section>
+
+<section>
+  <h2>2 · The documented data points we actually used</h2>
+  <p class="lead">These are figures from the sources, not numbers invented by the model. Each card names the source that supports it.</p>
+  <div class="grid g4">
+    <div class="stat"><div class="num">7,144</div><div class="lbl">Schools DepEd identified as needing immediate support; last-mile means no electricity, over an hour from town and more than 75% IP learners.</div><div class="src">R1 · DepEd 2019</div></div>
+    <div class="stat"><div class="num">40% / 72%</div><div class="lbl">Only 40% of primary schools worldwide are connected; remote schooling failed to reach 72% of the poorest learners.</div><div class="src">R10 · UNESCO GEM 2023</div></div>
+    <div class="stat"><div class="num">~8×</div><div class="lbl">Richest students almost eight times more likely to be connected at home; only half of rural primary schools connected.</div><div class="src">R11 · UNESCO/SEAMEO 2023</div></div>
+    <div class="stat"><div class="num">89% of 163</div><div class="lbl">Edtech products recommended during COVID-19 could survey children; only 16% of countries guarantee education data privacy in law.</div><div class="src">R10 · UNESCO GEM 2023</div></div>
+    <div class="stat"><div class="num">2.53 million</div><div class="lbl">IP learners in 42,176 public schools served by DepEd's Indigenous Peoples Education programme.</div><div class="src">R17 · DepEd 2021</div></div>
+    <div class="stat"><div class="num">77 hubs</div><div class="lbl">Philippine offline Learning Passport hubs; 345 teachers and 37 division staff trained — proof that training is part of deployment.</div><div class="src">R19 · UNICEF 2023</div></div>
+    <div class="stat"><div class="num">~30%</div><div class="lbl">Devices broken in Thailand's tablet programme with an unfulfilled maintenance contract; the repair-capacity warning.</div><div class="src">R11 · UNESCO/SEAMEO 2023</div></div>
+    <div class="stat"><div class="num">36 months</div><div class="lbl">Average edtech product change cycle; two-thirds of US education software licences were never used. Also: 5% of ransomware attacks target education.</div><div class="src">R10 · UNESCO GEM 2023</div></div>
+  </div>
+  <p class="tiny" style="margin-top:14px">Also used: UNESCO's age-13 floor and Global North bias in GenAI training data (R12); 92% of the OER Commons library in English (R10); RA 10929's ban on even anonymous traffic-data collection on free public Wi-Fi (R9); NPC's "Do Not Over-Collect" and AES-256/MFA guidance (R7, R8).</p>
+</section>
+
+<section>
+  <h2>3 · The <span class="sm sm-sir" data-src="sir">28</span> sources, grouped by what they justified</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3><span class="tag teal">Context &amp; equity</span></h3>
+      <ul>
+        <li><b>R1</b> DepEd, Last Mile Schools Program press release (2019) — definition of last-mile schools; ~7,144 schools.</li>
+        <li><b>R2</b> DepEd, Major Projects profile FY 2024 — solar for off-grid schools; device programmes.</li>
+        <li><b>R3–R4</b> PIA (2025) — NEA electrification, DICT free Wi-Fi, solar battery pilots; solar + connectivity + devices in 11 schools.</li>
+        <li><b>R17</b> DepEd (2021) — 2.529 million IP learners.</li>
+        <li><b>R18–R19</b> UNICEF Learning Passport — offline LAN hub with zero internet; 77 hubs, 345 teachers trained.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag">Law, privacy &amp; digital rights</span></h3>
+      <ul>
+        <li><b>R5</b> RA 10173, Data Privacy Act (2012) — transparency, legitimate purpose, proportionality, data-subject rights.</li>
+        <li><b>R6</b> NPC IRR (2016) — organisational, physical and technical safeguards; breach notification.</li>
+        <li><b>R7</b> NPC Advisory 2024-03 — child-oriented transparency, child privacy impact assessment.</li>
+        <li><b>R8</b> DepEd Caraga / NPC briefing (2026) — "Do Not Over-Collect", MFA, AES-256, penetration testing.</li>
+        <li><b>R9</b> RA 10929 (2017) — public schools as covered sites; no exclusivity; no traffic-data collection.</li>
+        <li><b>R20</b> NPC Advisory Opinion 2025-017 — school records are sensitive; minors act through guardians.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag indigo">Learning, language &amp; AI</span></h3>
+      <ul>
+        <li><b>R10</b> UNESCO GEM Report 2023 — the central report: connectivity gaps, pedagogy over hardware, long-term costs, edtech data risks.</li>
+        <li><b>R11</b> UNESCO/SEAMEO Southeast Asia Report 2023 — regional inequality, breakage, total cost of ownership, e-waste gap.</li>
+        <li><b>R12</b> UNESCO GenAI guidance (2023) — human-centred use, age 13, teacher training, bias.</li>
+        <li><b>R14</b> RA 12027 (2024) — Filipino and English as the default K–3 medium; regional languages auxiliary.</li>
+        <li><b>R15</b> DepEd MATATAG FAQ (2024) — first language remains a teaching support in K–3.</li>
+        <li><b>R16</b> DepEd Order 32 s. 2015 — IPEd: community partnership, culture-responsive and mother-tongue materials.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag moss">Professional responsibility</span></h3>
+      <ul>
+        <li><b>R13</b> ACM Code of Ethics (2018), principles 1.1, 1.2, 1.3, 3.7 — public good, priority to the least advantaged, avoid harm, full disclosure, special care for public infrastructure.</li>
+      </ul>
+      <p class="tiny" style="margin-top:12px">R13 is doing structural work, not serving as a citation: it is why there is no overall "ethics score" and why C3 is a non-compensatory floor on Reach Equity.</p>
+      <p class="sm sm-sir" data-src="sir" style="margin-top:10px"><b>R21–R28</b> were added from the group's planning document: DepEd QBEDP 2025–2035 and DO 024 s. 2022, UNESCO GEM recommendations and ICT Competency Framework for Teachers, two NPC education guidances, WCAG 2.2 and the Global E-waste Monitor 2024. Not yet checked.</p>
+    </div>
+  </div>
+  <p class="tiny" style="margin-top:14px">Full citation text and live URLs: <a href="references.html">page 4 of the simulator</a>. The evidence-to-rule map there is generated from the same rule file the engine uses, so a source cannot be listed while the model quietly uses a different one.</p>
+</section>
+
+<section>
+  <h2>4 · How evidence became numbers</h2>
+  <div class="grid g2">
+    <div>
+      <h3>One rule, in full</h3>
+      <div class="branch"><b>IF</b> Student Data = full telemetry <b>THEN</b> Privacy &amp; Digital Rights <b>−22</b> <b>BECAUSE</b> RA 10173 requires proportionality and NPC guidance requires child-oriented transparency; UNESCO found 89% of 163 products could survey children.</div>
+      <p style="margin-top:14px">Every one of the 30 options has this same structure: fixed effect, plain-language reasoning, who gains, who loses, sources, and an assumption. Eight interactions add a second condition — for example, the same telemetry is far more dangerous under closed vendor rules (X3), and unpatched systems magnify the harm (X5).</p>
+    </div>
+    <div class="card">
+      <h3>How the weights were set</h3>
+      <p>Weights are <b>ordinal judgements, not measured effects</b>. No Philippine dataset calibrates eight consequences at once, so decimal precision would be dishonest.</p>
+      <ul>
+        <li><b>±2 to ±6</b> — indirect or secondary consequence; one source or analogy.</li>
+        <li><b>±8 to ±12</b> — direct, well-documented mechanism; at least one primary source.</li>
+        <li><b>±14 to ±22</b> — explicit legal requirement or several converging sources. Used sparingly.</li>
+      </ul>
+      <p class="tiny" style="margin-bottom:0">A validator rejects any option with only gains or only losses, any option that dominates another on all eight indicators, and any arithmetic that fails to reconcile. All 59,049 configurations were tested.</p>
+    </div>
+  </div>
+  <div class="callout"><strong>The strongest trade-off result to quote:</strong> the best achievable worst-case indicator across all 59,049 combinations is <b>54</b>. Nothing scores 60 or above on all eight indicators. Trade-offs survive every configuration.</div>
+</section>
+
+<section>
+  <h2>5 · The three mandated areas and the five applied topics</h2>
+  <div class="grid g3">
+    <div class="card"><h3><span class="tag teal">Equity &amp; social justice</span></h3><p>I1 Reach Equity, I2 Learning Inclusion. All ten decisions feed them; four interactions. C3 is a non-compensatory floor at Reach Equity &lt; 40, following ACM 1.1.</p></div>
+    <div class="card"><h3><span class="tag indigo">Governance &amp; responsible innovation</span></h3><p>I3 Accountability &amp; Redress, I4 Privacy &amp; Digital Rights, I5 Algorithmic Fairness. Governance is also decision V8. C1 and C2 are rights floors.</p></div>
+    <div class="card"><h3><span class="tag moss">Computing &amp; sustainability</span></h3><p>I6 Environmental Stewardship, I7 <span class="sm sm-mam" data-src="mam">Financial &amp; Operational Sustainability</span>. V9 carries repair, patching, open standards and total cost of ownership; X1 and X6 handle power and repair capacity.</p></div>
+  </div>
+  <div class="table-scroll" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Applied topic (brief asks for 2; we have 5)</th><th>Where it changes a score</th></tr></thead>
+      <tbody>
+        <tr><td>Ethical frameworks &amp; professional responsibility</td><td>C1–C3 rights floors; no overall score; five lenses; ACM 1.1/1.2/1.3/3.7 in V8, V10, X2, X3, X7</td></tr>
+        <tr><td>Privacy, data &amp; digital rights</td><td>V6, I4, X3, X5, C1; RA 10173, NPC advisories, RA 10929 §9</td></tr>
+        <tr><td>Cybersecurity</td><td>V9 (MFA, encryption, patching, logs), X5 amplifies harm on unpatched systems</td></tr>
+        <tr><td>AI</td><td>V7 (who decides), I5 contestability, X4 teacher override, X7 governance, C2</td></tr>
+        <tr><td>Software development</td><td>V1 offline-first vs cloud-only, V9 open standards and technical debt, I7 <span class="sm sm-mam" data-src="mam">Financial &amp; Operational Sustainability</span>, X1/X6</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>6 · Verification status — be honest about this</h2>
+  <div class="warn"><strong>One correction to make before submitting.</strong> R14 still describes RA 12027's implementing rules as a "draft" and V4 still cites DO 010 s. 2024. The IRR was published 27 January 2025 and took effect 26 February 2025; <b>DepEd Order 020 s. 2025</b> now operationalises the law. It also explicitly allows IP and monolingual classes to continue mother-tongue instruction. So the genuine trade-off in V4 is <b>implementation cost</b> (language mapping, published orthography, trained teachers), not a direct legal contradiction. Update the wording — it makes the argument stronger, not weaker.</div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Verified during this brief</h3><ul>
+      <li><b>R8</b> is real: DepEd Caraga, published 9 Feb 2026, with the note that the "2025" conference was postponed.</li>
+      <li><b>R20</b> NPC Advisory Opinion 2025-017 is real and says school records are sensitive personal information.</li>
+      <li><b>R1</b>'s odd-looking URL is genuinely DepEd's slug, not a truncation.</li>
+      <li>R10, R11, R12, R18 and R19 resolve directly.</li>
+    </ul></div>
+    <div class="card"><h3>Still the group's job</h3><ul>
+      <li>Open all 20 links in a browser. Fourteen returned HTTP 403 to automated checks, which is almost certainly bot protection, not a dead link.</li>
+      <li>Confirm each quoted claim against the primary document and record an access date.</li>
+      <li>Approve or change the weights; argue the sign and size of at least three.</li>
+      <li>Replace the AI-use disclosure and contribution placeholders with real names, tools and dates.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>7 · A five-minute way to present this</h2>
+  <div class="grid g2">
+    <ol class="steps">
+      <li><b>0:00–0:45 · The problem.</b> Open the home page. Ask who a "unified platform" actually serves when DepEd defines last-mile schools as having no electricity.</li>
+      <li><b>0:45–1:30 · The evidence.</b> Show the 7,144 and 89%-of-163 cards. Say plainly: the laws and reports are real, the scores are invented index points.</li>
+      <li><b>1:30–3:00 · Live model.</b> Load preset P2, then switch power to diesel. Watch environmental stewardship and reach move. Open the arithmetic panel and read one line aloud.</li>
+      <li><b>3:00–4:00 · Interactions.</b> Show X1 (charging is a precondition for syncing) and X5 (unpatched systems magnify data harm). Emphasise that these only fire when two decisions line up.</li>
+      <li><b>4:00–4:45 · Ethics made structural.</b> Show C1, C2, C3. State that no total score exists so reach can never pay for a rights breach.</li>
+      <li><b>4:45–5:00 · Limits.</b> No community was consulted; weights are ordinal; the model does not predict outcomes. Then invite the group to challenge a weight.</li>
+    </ol>
+    <div class="card">
+      <h3>Say this, not that</h3>
+      <p><b>Say:</b> "We applied all five topics — frameworks, privacy, cybersecurity, AI and software development — as rules that move scores."</p>
+      <p><b>Not:</b> "We covered ethics and AI."</p>
+      <p><b>Say:</b> "We tested all 59,049 combinations; the best possible worst-case indicator is 54."</p>
+      <p><b>Not:</b> "The simulator shows the correct policy."</p>
+      <p><b>Say:</b> "These are hypothetical values chosen to make trade-offs visible."</p>
+      <p><b>Not:</b> "Our model predicts learning gains."</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer><div class="wrap"><b>Para Sa Lahat</b> · Research brief · illustrative teaching model, not a forecast. <span class="printonly">Printed from the offline package, 9 December 2026.</span></div></footer>
+<script src="assets/sirmam.js"></script>
+</body>
+</html>

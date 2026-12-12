@@ -1,0 +1,23 @@
+/* sir (Google Doc) and mam (Google Sheet) changes, highlighted for review. Remove this file and sirmam.js to hide the colours. */
+.sm { position: relative; }
+.sm-sir { background: rgba(37,99,235,.07) !important; box-shadow: inset 4px 0 0 #2563eb, 0 0 0 1px rgba(37,99,235,.45); }
+.sm-mam { background: rgba(219,39,119,.07) !important; box-shadow: inset 4px 0 0 #db2777, 0 0 0 1px rgba(219,39,119,.45); }
+span.sm { padding: 0 4px; border-radius: 4px; }
+.sm::after { content: attr(data-src); position: absolute; top: -9px; right: 8px; font: 700 10px/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .05em; padding: 3px 6px; border-radius: 999px; color: #fff; }
+.sm-sir::after { background: #2563eb; } .sm-mam::after { background: #db2777; }
+span.sm::after, td.sm::after { top: -8px; right: -4px; font-size: 8.5px; padding: 2px 4px; }
+.src-tags a.sm-sirtag { background: rgba(37,99,235,.15); color: #1d4ed8; outline: 1px solid rgba(37,99,235,.5); }
+.sm-off .sm { background: none !important; box-shadow: none; } .sm-off .sm::after { display: none; }
+.sm-off .src-tags a.sm-sirtag { background: var(--chip); color: var(--ink-2); outline: 0; }
+details.sir-led { background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 10px; overflow: hidden; }
+details.sir-led > summary { cursor: pointer; padding: 13px 18px; font-weight: 700; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.sir-led > summary::-webkit-details-marker { display: none; }
+details.sir-led > summary::after { content: "+"; margin-left: auto; color: var(--teal); font-family: var(--mono); }
+details.sir-led[open] > summary::after { content: "−"; }
+details.sir-led > summary small { color: var(--muted); font-weight: 400; }
+details.sir-led .body { padding: 0 18px 14px; border-top: 1px solid var(--line-soft); font-size: .9rem; }
+.smbar { position: fixed; z-index: 100; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; background: #fffdf8; border: 1px solid #ded7c7; border-radius: 999px; padding: 6px 8px 6px 16px; font: 600 12px -apple-system, "Segoe UI", sans-serif; color: #33415f; box-shadow: 0 8px 28px rgba(23,35,60,.15); }
+.smbar i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.smbar button { background: #14264a; color: #fff; border: 0; border-radius: 999px; padding: 5px 12px; font: inherit; cursor: pointer; }
+@media (max-width: 700px) { .smbar { left: 8px; right: 8px; transform: none; border-radius: 12px; font-size: 11px; white-space: nowrap; overflow-x: auto; } }
+@media print { .smbar { display: none; } }

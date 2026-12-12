@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>References, AI Use and Contributions · Para Sa Lahat</title>
+<meta name="description" content="Sources, evidence-to-rule mapping, generative AI disclosure, group contributions and verification log.">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/sirmam.css">
+</head>
+<body data-page="references">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">✳</span>
+      <span>Para Sa Lahat<small>Digital learning ethics simulator · Philippines</small></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a data-nav="home" href="index.html"><span class="navnum">01</span>Home</a>
+      <a data-nav="simulator" href="simulator.html"><span class="navnum">02</span>Simulator</a>
+      <a data-nav="model" href="model.html"><span class="navnum">03</span>How the Model Works</a>
+      <a data-nav="references" href="references.html"><span class="navnum">04</span>References &amp; AI Use</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div style="padding:38px 0 12px;max-width:820px">
+    <span class="eyebrow">Page 04 · References, AI use and contributions</span>
+    <h1>Where the reasoning comes from</h1>
+    <p class="lead">Every key relationship in the model points to a law, regulator guidance, departmental policy, professional code, documented field case or international report. This page records those sources, what the generative AI actually did, what the group must still verify, and who owns each part of the work.</p>
+  </div>
+
+  <!-- REFERENCES -->
+  <section class="tight">
+    <h2>1 · References</h2>
+    <div class="callout">
+      <strong>Before submitting:</strong> open each link, confirm the quoted claim against the primary document, and update the access date. Two items are flagged below because their policy status or publication date needs checking (RA 12027 and its implementing rules; the DepEd Caraga / NPC briefing). Secondary summaries were not used as evidence. All sources were retrieved on 7 December 2026 for this draft.
+    </div>
+    <div class="callout sm sm-sir" data-src="sir" style="margin-top:12px"><strong>New:</strong> R21 to R28 come from the group's planning document and have not been checked yet. Open each one and confirm the claim before submitting.</div>
+    <div class="ref-list" id="reference-list" style="margin-top:20px"></div>
+  </section>
+
+  <!-- EVIDENCE MAP -->
+  <section class="tight">
+    <h2>2 · Evidence-to-rule map</h2>
+    <p class="lead" style="max-width:78ch">Generated automatically from the rule table, so a source cannot be listed here while the engine quietly uses a different one. Rule IDs V1–V10 are base decisions, X1–X8 are interactions, I1–I8 are indicator definitions, C1–C3 are non-compensatory constraints.</p>
+    <div id="evidence-map"></div>
+  </section>
+
+  <!-- AI USE -->
+  <section class="tight">
+    <h2>3 · Generative AI use disclosure</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3>What generative AI was used for</h3>
+        <ul>
+          <li>Literature discovery: finding candidate primary sources (statutes, DepEd orders, NPC advisories, UNESCO and UNICEF reports) and summarising what each appears to say.</li>
+          <li>Drafting plain-language explanations of rules, stakeholder gains and losses, and the assumptions and limitations text on page 3.</li>
+          <li>Scaffolding the HTML, CSS and JavaScript, including the rule-engine structure, the live arithmetic trace and the four-page layout.</li>
+          <li>Writing the validation harness (<span class="mono">assets/validate.mjs</span>) and the brute-force check that tests all 59,049 decision combinations.</li>
+          <li>Debugging: fixing three design flaws the validator found — two options with no loss, and one option that dominated another on every indicator.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What it was not used for</h3>
+        <ul>
+          <li><b>No AI produces the scores.</b> The site ships with a fixed, human-readable rule table. It runs entirely in the browser with no network calls, no model inference and no randomness. AI-generated ethical judgements do not replace the rule-based model.</li>
+          <li><b>No invented Philippine statistics.</b> Every factual claim in a rule is tied to a numbered source. Where the model needed a number, it is explicitly an illustrative index point, never a reported measurement.</li>
+          <li><b>No final ethical authority.</b> The rights floors, weights and trade-offs are proposals for the group to accept, reject or re-argue. The professor's requirement that the group justify and validate the model is not delegated to the tool.</li>
+        </ul>
+        <p class="tiny muted" style="margin-bottom:0"><b>Group action required:</b> replace this paragraph with the group's own verification statement once each member has checked their assigned sources. Suggested wording: "We opened every cited source, confirmed the quoted claim against the primary document, reviewed and approved all weights and interactions, and re-ran the validator after our edits."</p>
+      </div>
+    </div>
+    <div class="notice" style="margin-top:20px">
+      <span class="badge"><span class="dot"></span>Draft disclosure</span>
+      <p>This section was drafted with AI assistance and is written honestly as a draft. <b>[GROUP TO CONFIRM]</b> which tools and models were used, on which dates, and which member reviewed each output. If your course requires a specific disclosure format or a signed declaration, add it here rather than deleting this text.</p>
+    </div>
+  </section>
+
+  <!-- CONTRIBUTIONS -->
+  <section class="tight">
+    <h2>4 · Group contributions</h2>
+    <p class="lead" style="max-width:78ch">Replace the placeholders with real names and a short, specific account of what each person owned. "Research" alone is too vague — name the rules, sources and pages.</p>
+    <div class="table-scroll">
+      <table class="contrib">
+        <thead><tr><th>Member</th><th>Role</th><th>Decisions / rules owned</th><th>Sources verified</th><th>Pages &amp; tasks</th><th>Reviewed by</th></tr></thead>
+        <tbody>
+          <tr><td>[Name 1]</td><td>[Lead / model design]</td><td>[e.g. V1–V3, X1, X6]</td><td>[e.g. R1–R4, R18]</td><td>[Page 3 rule ledger]</td><td>[Name 2]</td></tr>
+          <tr><td>[Name 2]</td><td>[Evidence &amp; law]</td><td>[e.g. V6, V8, X3, X7]</td><td>[e.g. R5–R9, R20]</td><td>[Page 4 references]</td><td>[Name 3]</td></tr>
+          <tr><td>[Name 3]</td><td>[Ethics frameworks]</td><td>[e.g. V7, X4, C1–C3, lenses]</td><td>[e.g. R12, R13]</td><td>[Page 3 frameworks]</td><td>[Name 1]</td></tr>
+          <tr><td>[Name 4]</td><td>[Website &amp; validation]</td><td>[e.g. X2, X5, X8]</td><td>[e.g. R10, R11, R16]</td><td>[Pages 1–2, validate.mjs]</td><td>[Name 2]</td></tr>
+          <tr><td>[Name 5]</td><td>[Review &amp; presentation]</td><td>[Full-table sign-off]</td><td>[Cross-check all]</td><td>[In-class demonstration]</td><td>[All]</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny muted">If the group has fewer members, delete rows rather than leaving blanks. If someone joined later or used a different tool, say so — an accurate, uneven contribution table is better than a tidy fiction.</p>
+  </section>
+
+  <!-- VERIFICATION LOG -->
+  <section class="tight">
+    <h2>5 · Verification checklist and log</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3>Checklist</h3>
+        <ul class="checklist">
+          <li><span class="box"></span><span>Every source opened and the quoted claim confirmed against the primary document.</span></li>
+          <li><span class="box"></span><span>Current status of RA 12027 and its IRR re-checked; V4 wording updated if needed.</span></li>
+          <li><span class="box"></span><span>Publication date of the NPC / DepEd Caraga briefing (R8) confirmed.</span></li>
+          <li><span class="box"></span><span>All 10 variables, 8 indicators, 8 interactions and 3 constraints reviewed and approved by the group.</span></li>
+          <li><span class="box"></span><span>At least one weight changed and re-tested to confirm the model responds as expected.</span></li>
+          <li><span class="box"></span><span><span class="mono">node assets/validate.mjs</span> re-run after the final edit; output saved with the submission.</span></li>
+          <li><span class="box"></span><span>All four pages tested in a browser, including copy-link, presets, lenses and the arithmetic panel.</span></li>
+          <li><span class="box"></span><span>"Hypothetical / not a prediction" label visible on the simulator and model pages.</span></li>
+          <li><span class="box"></span><span>AI-use disclosure and contribution table completed with real names and tools.</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Change log (fill in as you work)</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Date</th><th>What changed</th><th>Who</th><th>Checked</th></tr></thead>
+            <tbody>
+              <tr><td>7 Dec 2026</td><td>First complete draft: 10 variables, 8 indicators, 8 interactions, 20 sources, validator passing.</td><td>[Draft]</td><td>[Pending group review]</td></tr>
+              <tr><td>[Date]</td><td>[e.g. reduced V9 weight from −16 to −12 after discussion]</td><td>[Name]</td><td>[Name]</td></tr>
+              <tr><td>[Date]</td><td>[e.g. replaced R8 with a primary NPC circular]</td><td>[Name]</td><td>[Name]</td></tr>
+              <tr><td>[Date]</td><td>[Final sign-off]</td><td>[All]</td><td>[All]</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tiny muted" style="margin:14px 0 0">The validator's current output is on page 3 under "Live structural checks" and can be regenerated at any time. Keeping this log is the simplest evidence that the group, not the tool, justified and validated the model.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="notice">
+      <span class="badge"><span class="dot"></span>One last label</span>
+      <p>The simulator illustrates ethical trade-offs. It does not predict real outcomes. All scores, weights and thresholds on this site are <b>hypothetical illustrative values</b>, clearly labelled on the home, simulator and model pages. Please keep those labels in the version you submit.</p>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div><b style="color:#fff">Para Sa Lahat</b> · Sources, disclosure and contributions.</div>
+    <div><a href="model.html">Back to the rules</a> · <a href="simulator.html">Simulator</a></div>
+  </div>
+</footer>
+
+<script src="assets/model.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/sirmam.js"></script>
+</body>
+</html>
