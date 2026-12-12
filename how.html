@@ -1,0 +1,437 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilaw · How the Model Works</title>
+<meta name="claude:search" content="How the Ilaw model works: 50 baseline plus effects, weight tiers, eight indicators, ten decisions, rule ledger, eight interactions, rights floors, lenses, applied topics, assumptions, validation">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+details.led { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin: 0 0 10px; }
+details.led > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: #fff; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.led > summary::before { content: "+"; font-family: var(--mono); color: var(--muted); width: 12px; }
+details.led[open] > summary::before { content: "−"; }
+details.led > summary small { color: var(--muted); font-weight: 400; }
+details.led .body { padding: 0 16px 14px; }
+.opt { border-top: 1px solid #2e2e34; padding: 10px 0; }
+.opt h4 { margin: 0 0 4px; color: #fff; font-size: 14px; }
+.fx { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+.srcs { font: 500 11px var(--mono); color: var(--muted); }
+.chk li { list-style: none; margin-left: -20px; } .chk .ok { color: var(--good); } .chk .no { color: var(--bad); }
+</style>
+</head><body>
+<header class="top">
+  <a class="brand" href="index.html">Ilaw</a>
+  <span class="tag">Para Sa Lahat · digital learning ethics simulator</span>
+  <nav class="sitenav" aria-label="Site">
+    <a href="index.html">Home</a>
+    <a href="simulator.html">Simulator</a>
+    <a href="how.html" aria-current="page">How the Model Works</a>
+    <a href="references.html">References &amp; AI Use</a>
+  </nav>
+</header>
+
+<main class="mpage">
+<div class="hypo-strip">
+  <div class="wrap">
+    <strong>Hypothetical values</strong>
+    <span>Weights and scores are illustrative index points chosen for transparency and teachability. They are not measured effect sizes and must not be read as a forecast.</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div style="padding:38px 0 12px;max-width:820px">
+    <span class="eyebrow">Page 03 · How the model works</span>
+    <h1>Every number has a reason you can check</h1>
+    <p class="lead">This page is the audit trail. It defines what a rule is, lists the complete rule table, explains how the weights were set, states the assumptions and limitations of each relationship, and shows how the ethical frameworks and applied topics are built into the model rather than merely named.</p>
+  </div>
+
+  <!-- 1. THE FORMULA -->
+  <section class="tight">
+    <h2>1 · What a rule is, and the formula</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3>A rule is a fixed, traceable relationship</h3>
+        <p><b>IF</b> a decision takes some value, <b>THEN</b> an indicator changes, <b>BECAUSE</b> of this evidence or reasoning. For example:</p>
+        <div class="branch" style="background:var(--paper);border-radius:8px;padding:12px 14px;font-size:.88rem">
+          <b>IF</b> Student Data = full telemetry <b>THEN</b> Privacy &amp; Digital Rights <b style="color:var(--coral)">−22</b>, <b>BECAUSE</b> RA 10173 requires proportionality and NPC guidance requires child-oriented transparency and a privacy impact assessment; UNESCO found 89% of 163 pandemic-era edtech products could survey children.
+        </div>
+        <p class="tiny muted" style="margin-top:12px">Not a rule: a pre-written ending, a score that appears without a listed contribution, or an AI-generated judgement. There is no AI in the run-time loop.</p>
+      </div>
+      <div class="card">
+        <h3>The whole engine</h3>
+        <div class="formula">
+score(<span class="k">indicator</span>) =<br>
+&nbsp;&nbsp;clamp( <span class="k">50</span> + Σ base effects<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ Σ interaction effects,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">0</span>, <span class="k">100</span> )
+        </div>
+        <ul class="tiny" style="margin-top:14px">
+          <li><b>50</b> = neutral baseline: no evidence of improvement.</li>
+          <li>Each of the <b>10</b> selected options contributes its fixed effects to several indicators.</li>
+          <li>Each of the <b>8</b> interactions contributes only when its two-variable condition is met.</li>
+          <li>Results are clamped to 0–100; the uncapped raw value is always shown.</li>
+          <li>No random numbers, no network calls, no model inference. Identical decisions always give identical scores.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. WEIGHTS -->
+  <section class="tight">
+    <h2>2 · How we set the weights</h2>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <p>Weights are <b>ordinal judgements, not measured effects</b>. No Philippine dataset calibrates all eight consequences at once, so pretending to have decimal precision would be dishonest. We used three sizes:</p>
+        <div id="weight-tiers"></div>
+      </div>
+      <div class="card">
+        <h3>Calibration decisions, stated plainly</h3>
+        <ul>
+          <li><b>No single option fixes everything.</b> Most weights sit between 2 and 12, so shifting an indicator by more than 25 points requires several decisions to move together.</li>
+          <li><b>Every option has a gain and a loss.</b> We wrote a validator that rejects any option whose effects are all positive or all negative, and rejects any option that dominates another on all eight indicators.</li>
+          <li><b>Legal requirements are heavier.</b> Only relationships backed by a statute, a regulator advisory or several converging sources receive ±14 or more.</li>
+          <li><b>The scale is capped.</b> Clamping prevents an extreme combination from implying a certainty the evidence does not support, and the raw value keeps the arithmetic honest.</li>
+          <li><b>We refuse one overall score.</b> A single "ethics total" would let a high Reach Equity score compensate for a rights breach. The descriptive mean appears only under the utilitarian lens, explicitly labelled as context, never as a verdict.</li>
+        </ul>
+        <p class="tiny muted" style="margin-bottom:0">If the group disagrees with a weight, change the integer in <span class="mono">assets/model.js</span> and re-run <span class="mono">node assets/validate.mjs</span>. The simulator, this page and the reference mapping all read the same file, so nothing can go out of sync.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. INDICATORS -->
+  <section class="tight">
+    <h2>3 · The eight consequence indicators</h2>
+    <p class="lead" style="max-width:78ch">Each measures a distinct consequence. All use the same 0–100 hypothetical index so they can be compared visually, but they are not commensurable in reality — which is exactly why we do not add them into a verdict.</p>
+    <div id="indicator-definitions"></div>
+    <p class="tiny muted">Environmental Stewardship is inverted in meaning: a higher score means a lower lifecycle burden. This is stated in the indicator definition and repeated on the simulator so the direction is never ambiguous.</p>
+<div class="hl hl-sir" data-src="sir">
+  <h3 id="groupnotes">How the decisions affect each consequence: the group's notes</h3>
+  <p class="muted">From the group's planning document. Each consequence is mapped to the indicator that measures it here.</p>
+  <details class="led"><summary>Educational Equity and Inclusion <small>in the model: Reach Equity, Learning Inclusion</small></summary><div class="body"><ul><li><b>Rollout priority, access, and devices.</b> If a unified platform is rolled out first to easier-to-reach or better-resourced schools, learners in isolated communities may wait longer and existing access gaps may widen. DepEd identifies connectivity, devices, electricity, and remote-school conditions as important considerations for digital education. A fair rollout should account for need, not only ease of deployment.</li><li><b>Devices.</b> Providing suitable devices can reduce the access gap for students who do not have a usable device at home. Device distribution should consider household circumstances, shared-device arrangements, maintenance, and whether students can actually use the devices when needed.</li><li><b>Power and connectivity.</b> Devices alone do not ensure access. Without reliable electricity and internet connectivity, students and teachers may not be able to use the platform consistently. Offline access and later synchronization can reduce—but not eliminate—this barrier.</li><li><b>Platform design and language.</b> Low-bandwidth pages, downloadable lessons, clear navigation, and language options can make the platform more usable in communities with limited connectivity or different language needs. Accessibility features can also reduce barriers for learners with disabilities.</li><li><b>Teacher training and support.</b> Training and support can help teachers use the platform and provide learning assistance. If training and support are available only to well-resourced schools, the platform may reproduce existing inequalities.</li></ul></div></details><details class="led"><summary>Learning Effectiveness <small>in the model: Learning Inclusion (closest match)</small></summary><div class="body"><ul><li><b>How technology is used.</b> The presence of a digital platform does not automatically improve learning. UNESCO&#x27;s 2023 Global Education Monitoring Report finds that evidence of the impact of education technology is mixed and that outcomes depend on context, implementation, and appropriate use.</li><li><b>Teacher training and support.</b> Teachers need more than a one-time demonstration of platform features. Continuing professional development can help them integrate digital materials into lessons, guide learners, assess work, and respond to technical or instructional problems.</li><li><b>Learning content and platform design.</b> Clear, relevant, curriculum-aligned, age-appropriate, and accessible materials can support learning. Confusing navigation, unsuitable content, or materials that require high bandwidth may prevent learners from using resources effectively.</li><li><b>Access, power, and synchronization.</b> Interrupted access can prevent students from downloading lessons, submitting activities, or receiving feedback on time. Offline access and synchronization may support continuity, provided that students can periodically connect and that the platform handles delayed updates correctly.</li><li><b>Student participation and support.</b> Learning effectiveness depends on meaningful participation, teacher feedback, and opportunities to ask questions—not simply the number of logins or time spent on the platform.</li></ul></div></details><details class="led"><summary>Data Privacy and Digital Rights <small>in the model: Privacy &amp; Digital Rights</small></summary><div class="body"><ul><li><b>Student data collection.</b> The platform should collect only information needed for clearly defined educational purposes. Collecting more data than necessary can increase exposure and create risks if information is misused, shared improperly, or accessed without authorization.</li><li><b>Access and accountability.</b> Schools remain responsible for personal data processed through learning platforms, including when a third-party provider is involved. Access should be limited to authorized people who need the information for their duties.</li><li><b>Transparency and rights.</b> Students and, where appropriate, their parents or guardians should receive understandable information about what data is collected, why it is used, who receives it, and how it is protected. Applicable data-subject rights and lawful processing requirements should be respected.</li><li><b>Security and retention.</b> Appropriate safeguards should protect student records, grades, submissions, and account information. Data should not be kept indefinitely or downloaded and shared without a legitimate educational need and suitable protection.</li><li><b>Fairness in digital access.</b> Schools should consider fair alternatives when students experience poor connectivity, device malfunction, or platform problems. NPC guidance specifically calls attention to equality and fairness when learners encounter technical difficulties.</li></ul></div></details><details class="led"><summary>Technology Governance and Accountability <small>in the model: Accountability &amp; Redress</small></summary><div class="body"><ul><li><b>Policies and responsibilities.</b> The school or responsible education authority should define who manages the platform, approves access, maintains systems, responds to incidents, and handles complaints. Unclear roles make it difficult to identify who is accountable when problems occur.</li><li><b>Rollout and monitoring.</b> Deployment decisions should be guided by the needs and conditions of schools, including isolated communities. Monitoring should assess access, service reliability, user experience, and whether intended groups are being reached.</li><li><b>Platform and provider decisions.</b> Selecting or maintaining a platform should consider security, privacy, accessibility, interoperability, support, and long-term costs—not only the initial price or convenience.</li><li><b>Transparency and participation.</b> Teachers, learners, parents, and school administrators should have appropriate opportunities to provide feedback about the platform. UNESCO recommends designing, monitoring, and evaluating education technology policies with teacher and learner participation.</li><li><b>Maintenance and incident response.</b> Documented maintenance schedules, update responsibilities, technical support procedures, and incident-response processes help ensure that platform operation is supervised and accountable.</li></ul></div></details><details class="led"><summary>Financial and Operational Sustainability <small>in the model: Financial &amp; Operational Sustainability</small></summary><div class="body"><ul><li><b>Initial and recurring costs.</b> The total cost of a unified platform includes more than the initial development or purchase. It may include connectivity, devices, electricity, hosting, licenses, technical staff, training, repairs, security, and replacement.</li><li><b>Device management.</b> A device program needs a plan for distribution, repair, replacement, and support. Shared devices may reduce initial costs but can limit availability if the number of devices or access schedule is insufficient.</li><li><b>Connectivity and power.</b> Schools in isolated communities may face additional costs to maintain internet access and reliable electricity. A design that can operate with low bandwidth or offline access may reduce dependence on continuous connectivity, although it still requires support and periodic synchronization.</li><li><b>Platform maintenance.</b> Regular updates and maintenance require budget, staff, and technical capacity. Neglecting maintenance may lead to outages, security weaknesses, and more expensive repairs later.</li><li><b>Long-term planning.</b> A platform is operationally sustainable only if the institution can continue funding, staffing, maintaining, and improving it after the initial rollout. Budgeting should consider the full lifecycle rather than one-time acquisition.</li></ul></div></details><details class="led"><summary>Environmental Sustainability <small>in the model: Environmental Stewardship</small></summary><div class="body"><ul><li><b>Power consumption and source.</b> Devices, networking equipment, and platform infrastructure use electricity. Energy-efficient devices and more sustainable electricity sources can reduce the environmental burden of digital learning.</li><li><b>Device lifespan and replacement.</b> Frequent device replacement increases demand for materials and contributes to electronic waste. Repair, reuse, responsible procurement, and longer device lifespans can reduce waste.</li><li><b>Procurement and maintenance.</b> Choosing durable, repairable, and energy-efficient equipment can support resource efficiency. Maintenance may extend equipment life, although repairs also require parts and resources.</li><li><b>Electronic waste.</b> Unserviceable devices should be managed through safe collection, reuse, recycling, or disposal channels. The Global E-waste Monitor 2024 documents the growing global e-waste problem and the gap between waste generated and formally collected and recycled.</li><li><b>Digital infrastructure.</b> Cloud hosting, networks, and connected devices also consume energy and materials. The group should discuss these impacts qualitatively unless it has credible data to estimate the platform&#x27;s actual energy use or emissions.</li></ul></div></details>
+</div>
+  </section>
+
+  <!-- 4. WHY THESE DECISIONS -->
+  <section class="tight">
+    <h2>4 · Why these ten decisions</h2>
+    <p class="lead" style="max-width:80ch">The group's original eight variables were a strong starting set. We kept all eight, clarified two names that were hiding two decisions inside one label, and added two that the professor's governance requirement and the AI requirement demanded.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Original variable</th><th>Verdict</th><th>What we did and why</th></tr></thead>
+        <tbody>
+          <tr><td><b>Access and sync</b></td><td><span class="tag teal">Keep + rename</span></td><td>Renamed <b>Connectivity &amp; Sync Architecture</b>. "Access" (who can connect) and "sync" (what happens offline) are different mechanisms with different consequences; we made the architecture itself the decision so offline-first can be compared with cloud-only and community hubs.</td></tr>
+          <tr><td><b>Devices</b></td><td><span class="tag teal">Keep</span></td><td>Essential: who owns the screen decides whether the platform is a public good or a hidden family fee. Three options (BYOD / shared / 1:1) create a genuine equity-versus-e-waste tension.</td></tr>
+          <tr><td><b>Power Source</b></td><td><span class="tag teal">Keep</span></td><td>Non-negotiable in this context: DepEd's own definition of a last-mile school includes having no electricity. Grid / diesel / solar produces the model's clearest sustainability trade-off and interacts with connectivity (X1).</td></tr>
+          <tr><td><b>Student Data</b></td><td><span class="tag teal">Keep</span></td><td>Carries privacy, data and digital rights directly, grounded in the Data Privacy Act, NPC child-oriented transparency guidance and RA 10929 §9. Interacts with governance (X3) and security (X5).</td></tr>
+          <tr><td><b>Teacher Training and Support</b></td><td><span class="tag teal">Keep</span></td><td>The single best-evidenced variable: UNESCO's central finding is that hardware without trained teachers produces no learning gain. It also determines whether human oversight of AI is real (X4) and whether localised content works (X8).</td></tr>
+          <tr><td><b>Platform Design and Language</b></td><td><span class="tag teal">Keep + rename</span></td><td>Renamed <b>Language, Accessibility &amp; Content</b> and split accessibility into the options. This is where a real policy conflict lives: RA 12027 (2024) now defaults K–3 instruction to Filipino and English, while DepEd's IPEd framework requires community co-designed, mother-tongue materials.</td></tr>
+          <tr><td><b>Platform Maintenance</b></td><td><span class="tag teal">Keep + expand</span></td><td>Renamed <b>Maintenance, Security &amp; Ownership</b> so it carries software development and cybersecurity: patching, MFA, encryption, open standards, repairability and total cost of ownership. Without this expansion, cybersecurity and software development would only have been mentioned, not applied.</td></tr>
+          <tr><td><b>Rollout priority</b></td><td><span class="tag teal">Keep</span></td><td>The most ethically decisive variable and the easiest to defend with ACM 1.1's priority to the least advantaged. It interacts with devices (X2) to show cumulative disadvantage.</td></tr>
+          <tr><td><i>(new)</i></td><td><span class="tag indigo">Add</span></td><td><b>Automated Decisions &amp; AI (V7)</b> — the AI requirement needed to change who decides placement, grading and proctoring. It has its own indicator, two interactions and UNESCO's GenAI guidance behind it.</td></tr>
+          <tr><td><i>(new)</i></td><td><span class="tag indigo">Add</span></td><td><b>Governance, Transparency &amp; Redress (V8)</b> — "Technology Governance and Responsible Innovation" had to be a decision, not only an indicator. It changes whether rules are published, whether an audit exists and whether a family can appeal.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <strong>Factors we considered and deliberately left out.</strong> A separate "budget" variable would duplicate V9 and V10; a separate "connectivity reach" variable would duplicate V1; gender and disability are handled inside the language/accessibility options rather than as a token variable; disaster resilience is handled through solar, offline sync and typhoon-hardening assumptions. Ten variables already produce 59,049 combinations — more would make the rule table harder to audit without adding ethical insight. If the group prefers a leaner set, V7 and V9 are the two to merge last, not first.
+    </div>
+<div class="hl hl-sir" data-src="sir">
+  <h3>The group's original seven variables</h3>
+  <p class="muted">From the group's planning document, with the two illustrative options for each. In this model each has three options; the matching decision is in the first column.</p>
+  <div class="tblwrap"><table class="tbl"><tr><th>Here</th><th>Group variable</th><th>What it covers</th><th>Illustrative options</th></tr><tr><td class="n">V1</td><td><b>Access and Data Synchronization</b></td><td>How users connect to the platform and whether materials can be used offline and synchronized when a connection becomes available.</td><td>Online-only access<br>/ Online access plus offline downloads and later synchronization</td></tr><tr><td class="n">V2</td><td><b>Devices</b></td><td>Availability, suitability, sharing arrangements, and condition of devices for students and teachers.</td><td>Bring-your-own-device<br>/ School-provided or shared devices with repair and support</td></tr><tr><td class="n">V3</td><td><b>Power Source</b></td><td>Availability and reliability of electricity for devices, network equipment, and school connectivity.</td><td>Unreliable or conventional supply<br>/ More reliable, energy-efficient, or renewable power options</td></tr><tr><td class="n">V6</td><td><b>Student Data</b></td><td>What student information is collected, why it is needed, who can access it, how it is protected, and how long it is retained.</td><td>Minimum necessary data with safeguards<br>/ Broader collection subject to defined purposes and safeguards</td></tr><tr><td class="n">V5</td><td><b>Teacher Training and Support</b></td><td>The level of preparation and continuing assistance teachers receive to use digital tools for teaching and learning.</td><td>Basic one-time orientation<br>/ Regular professional development and continuing support</td></tr><tr><td class="n">V4</td><td><b>Platform Design and Language</b></td><td>Whether the platform is easy to use, works on low bandwidth, supports offline access, and accommodates local languages and different learner needs.</td><td>Basic single-language, online-focused design<br>/ Low-bandwidth, offline-capable, multilingual and accessible design</td></tr><tr><td class="n">V9</td><td><b>Platform Maintenance</b></td><td>How the platform is updated, monitored, repaired, secured, and supported over time.</td><td>Reactive maintenance<br>/ Planned maintenance, updates, and technical support</td></tr></table></div>
+  <p class="muted">Rollout priority (V10), Automated decisions &amp; AI (V7) and Governance, transparency &amp; redress (V8) are not in the group's list of seven.</p>
+</div>
+  </section>
+
+  <!-- 5. BASE RULES -->
+  <section class="tight">
+    <h2>5 · Complete base rule ledger</h2>
+    <p class="lead" style="max-width:80ch">Expand any variable to see all its option effects, the reasoning for each option, who gains and loses, the sources, and the assumption or limitation. These tables are generated from the same data the simulator uses.</p>
+    <div id="base-rules"></div>
+  </section>
+
+  <!-- 6. INTERACTIONS -->
+  <section class="tight">
+    <h2>6 · Variable interactions</h2>
+    <p class="lead" style="max-width:80ch">An interaction means one variable's effect depends on another's value. Each of the eight below uses a <b>different pair of variables</b>. Several have two branches so you can see both a harm and a mitigation from the same relationship.</p>
+    <div class="grid" style="gap:16px" id="interactions"></div>
+  </section>
+
+  <!-- 7. FRAMEWORKS -->
+  <section class="tight">
+    <h2>7 · Ethical frameworks that shape the model</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3>Four frameworks, four consequences</h3>
+        <ul>
+          <li><b>Utilitarianism</b> — we show the mean of all eight indices, but only as a labelled descriptive statistic. This is the lens we deliberately <i>refuse</i> to let dominate, because aggregation hides who loses.</li>
+          <li><b>Rights / deontology</b> — C1 and C2 are non-compensatory constraints. If Privacy &amp; Digital Rights falls below 35 or Algorithmic Fairness below 30, the configuration is flagged regardless of how high the other scores are. Some wrongs cannot be traded away.</li>
+          <li><b>Justice as fairness</b> — C3 flags Reach Equity below 40, following ACM 1.1's instruction to give increased attention and priority to the least advantaged. V10 (rollout priority) and X2 (BYOD compounding disadvantage) encode the same idea in the numbers.</li>
+          <li><b>Professional responsibility</b> — ACM 1.2 (avoid harm, analyse emergent properties of data aggregation), 1.3 (full disclosure of system limitations) and 3.7 (special care for systems that become public infrastructure) justify V9, X3, X5, X7 and the decision to publish this entire rule table.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Non-compensatory constraints (flags, not scores)</h3>
+        <div id="constraints-body"></div>
+        <p class="tiny muted" style="margin:14px 0 0">These flags do not change any indicator. They exist because a purely additive model would quietly let a good outcome compensate for a rights violation. That would be an ethical judgement smuggled into the arithmetic — so we made it explicit instead.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:26px">Display-only lenses in the simulator</h3>
+    <p class="muted">Selecting a lens changes which indicators are emphasised, never their values. This keeps interpretation plural while keeping the engine deterministic.</p>
+    <div id="lenses-body"></div>
+  </section>
+
+  <!-- 8. APPLIED TOPICS -->
+  <section class="tight">
+    <h2>8 · Applied topics: where they actually do work</h2>
+    <p class="lead" style="max-width:80ch">The brief requires at least two of five topics. All five are implemented here, each with decision variables, indicators, interactions and sources. This is the "just mentioning them does not count" check.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Topic</th><th>Where it changes the model</th><th>Concrete rules / indicators</th><th>Evidence</th></tr></thead>
+        <tbody>
+          <tr><td><b>Ethical frameworks &amp; professional responsibility</b></td><td>Determines the model's architecture: no single total score, three non-compensatory rights floors, four interpretation lenses, published rule table, and "who gains / who loses" for every decision.</td><td>C1–C3, all lenses, V8, V10, X2, X3, X7; ACM 1.1 / 1.2 / 1.3 / 3.7</td><td><a href="references.html#R13">R13</a>, <a href="references.html#R5">R5</a></td></tr>
+          <tr><td><b>Privacy, data &amp; digital rights</b></td><td>V6 sets collection intensity; I4 measures control over data; X3 makes the harm depend on oversight; X5 makes it depend on security. Consent, retention, proportionality and the right to object are modelled as consequences, not footnotes.</td><td>V6 (minimal / analytics / telemetry), I4, X3, X5, C1</td><td><a href="references.html#R5">R5</a>, <a href="references.html#R6">R6</a>, <a href="references.html#R7">R7</a>, <a href="references.html#R9">R9</a>, <a href="references.html#R20">R20</a></td></tr>
+          <tr><td><b>Cybersecurity</b></td><td>V9's open / locked / unfunded options encode MFA, encryption, patching, log monitoring and breach accountability as a <i>maintenance property</i>. X5 explicitly multiplies data risk when systems are unpatched.</td><td>V9, I4, X5, I7</td><td><a href="references.html#R6">R6</a>, <a href="references.html#R8">R8</a>, <a href="references.html#R10">R10</a></td></tr>
+          <tr><td><b>AI</b></td><td>V7 decides whether a human or a model makes high-stakes decisions; I5 measures contestability; X4 and X7 make fairness depend on teacher capacity and governance. UNESCO's human-centred guidance and age-13 constraint are design assumptions, not decoration.</td><td>V7, I5, X4, X7, C2</td><td><a href="references.html#R12">R12</a>, <a href="references.html#R10">R10</a></td></tr>
+          <tr><td><b>Software development</b></td><td>Offline-first vs cloud-only architecture (V1), open standards and interoperability (V9), patching and technical debt, total cost of ownership and the 36-month product cycle, and X1/X6 where architecture and repair capacity change outcomes.</td><td>V1, V9, I6, I7, X1, X6</td><td><a href="references.html#R18">R18</a>, <a href="references.html#R19">R19</a>, <a href="references.html#R10">R10</a>, <a href="references.html#R11">R11</a>, <a href="references.html#R9">R9</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 9. ASSUMPTIONS -->
+  <section class="tight">
+    <h2>9 · Assumptions and limitations</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3>What the model assumes</h3>
+        <ul>
+          <li>A five-year horizon with a fixed first-year budget; no new national backbone is built inside the simulated period.</li>
+          <li>Each option is implemented as described. "Published rules" means an actually published rulebook; "appeals" means a body with authority.</li>
+          <li>Parental consent is obtainable; camera-based monitoring means automated attention signals, not indefinite raw-video retention.</li>
+          <li>No AI model has been validated on Philippine indigenous-language learners, so automated high-stakes decisions carry a fairness penalty.</li>
+          <li>Solar is sized for charging but batteries need replacement after typhoons; local mentors are salaried, hence a longevity risk.</li>
+          <li>Per-variable and per-interaction assumptions are also stated in sections 5 and 6, next to the rules they qualify.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What the model cannot do</h3>
+        <ul>
+          <li><b>It does not predict</b> learning outcomes, enrolment, budgets, emissions or breach probability. Every number is hypothetical.</li>
+          <li><b>Weights are ordinal.</b> A −12 is not "twice as bad" as a −6 in any real unit; it encodes a stronger, better-supported mechanism.</li>
+          <li><b>Additivity is a simplification.</b> We mitigate it with eight interactions, but real systems have feedback loops, time delays and politics this cannot capture.</li>
+          <li><b>Indicators are not commensurable.</b> Comparing a privacy score with an environmental score is a teaching device, not a real exchange rate.</li>
+          <li><b>Sources are mostly national or global.</b> School-level Philippine data on all eight outcomes simultaneously does not exist in the sources we verified; the SEA regional GEM report is our closest context-specific evidence.</li>
+          <li><b>Policy moves.</b> RA 12027 and its IRR, and the DepEd/NPC guidance cited here, should be re-checked immediately before submission.</li>
+          <li><b>No affected community was consulted</b> for this student project. A real deployment would require IP community partnership under DepEd Order 32 s. 2015, not just a co-governance option in a simulator.</li>
+          <li class="hl hl-new" data-src="new">The village map is illustrative and does not feed the scores. Its six villages and traits are made up.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+<div class="hl hl-new" data-src="new">
+  <h2 id="map">The village map</h2>
+  <p class="sub">The map is a picture of who is left in the dark. It never changes the eight scores.</p>
+  <p>Six made-up villages have traits for internet, grid power, income and access. Each village gets three checks from your picks: <b>Connection</b> (V1), <b>Power</b> (V3) and <b>Devices</b> (V2). Each check is Yes, Partly or No, and the village's light is the weakest of the three. Rollout (V10) only marks which villages are served first.</p>
+  <div class="tblwrap"><table class="tbl">
+    <tr><th>Check</th><th>Option 1</th><th>Option 2</th><th>Option 3</th></tr>
+    <tr><td>Connection</td><td>Cloud-only: Yes with strong internet, otherwise No</td><td>Offline-first: Yes with any signal, Partly with none</td><td>Community hub: Yes everywhere</td></tr>
+    <tr><td>Devices</td><td>BYOD: Yes for high income, Partly for mid, No for poor</td><td>Shared sets: Yes everywhere</td><td>1:1 devices: Yes everywhere</td></tr>
+    <tr><td>Power</td><td>Grid: Yes on the grid, No off it</td><td>Diesel: Yes, Partly where fuel comes by boat</td><td>Solar: Yes everywhere</td></tr>
+  </table></div>
+  <div class="tblwrap"><table class="tbl">
+    <tr><th>Village</th><th>Internet</th><th>Grid power</th><th>Income</th><th>Access</th></tr>
+    <tr><td>Makiling</td><td class="pos">Strong</td><td class="pos">On</td><td class="pos">High</td><td class="pos">High</td></tr>
+    <tr><td>Pulag</td><td class="mid">Weak</td><td class="pos">On</td><td class="mid">Mid</td><td class="mid">Mid</td></tr>
+    <tr><td>Mayon</td><td class="mid">Weak</td><td class="pos">On</td><td class="mid">Mid</td><td class="mid">Mid</td></tr>
+    <tr><td>Halcon</td><td class="mid">Weak</td><td class="neg">Off</td><td class="neg">Poor</td><td class="neg">Poor</td></tr>
+    <tr><td>Kitanglad</td><td class="neg">None</td><td class="neg">Off</td><td class="neg">Poor</td><td class="neg">Poor</td></tr>
+    <tr><td>Iraya</td><td class="neg">None</td><td class="neg">Off</td><td class="neg">Poor</td><td class="neg">Poor</td></tr>
+  </table></div>
+</div>
+  </section>
+
+  <!-- 10. VALIDATION -->
+  <section class="tight">
+    <h2>10 · Validation</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3>Live structural checks</h3>
+        <p class="tiny muted">These are computed in your browser right now from <span class="mono">assets/model.js</span>, not typed in by hand.</p>
+        <div id="live-validation"></div>
+      </div>
+      <div class="card">
+        <h3>What the group should still check by hand</h3>
+        <ol>
+          <li>Open every source in page 4, confirm the quoted claim and the current policy status, and record the access date.</li>
+          <li>Pick three rules and argue the sign and size of the weight. Change one and see whether the trade-off still holds.</li>
+          <li>Try to build a configuration with all eight indicators above 70. The validator says none exists; verify that you agree with <i>why</i>.</li>
+          <li>Confirm that the "Who gains, who loses" text matches the stakeholders you would name in class.</li>
+          <li>Run <span class="mono">node assets/validate.mjs</span> after any edit, and paste the output into the project log.</li>
+        </ol>
+        <p class="tiny muted" style="margin-bottom:0">The validator also checks that no option dominates another on every indicator, that every indicator has three or more contributing variables, that the arithmetic trace reconciles with the raw score, and that all 59,049 configurations are deterministic and inside 0–100.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="notice">
+      <span class="badge"><span class="dot"></span>Editable by design</span>
+      <p>The whole model lives in one commented file: <span class="mono">assets/model.js</span>. Change a decision, a weight, an interaction or a source there; the simulator, this page and the evidence map on page 4 all update together. That is a deliberate software-development choice: a rule table that can drift away from the explanation would not be auditable.</p>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="foot"><b style="color:#fff">Para Sa Lahat</b> · The rule table is the argument. · <a href="simulator.html">Back to the simulator</a> · <a href="references.html">Sources &amp; AI use</a></footer>
+<script src="assets/model.js"></script>
+<script>
+/* Madam's renderModel() from her assets/app.js, unchanged except: sir sources (R21-R28) tagged blue, mam's consequence column and I7 name tagged pink. */
+(function () {
+  "use strict";
+  var M = globalThis.MODEL;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+  var num = function (n) { return n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "0"; };
+  var idOf = function (s) { return M.INDICATORS.filter(function (i) { return i.id === s; })[0]; };
+  var srcTags = function (ids) {
+    if (!ids || !ids.length) return "";
+    return '<span class="src-tags">' + ids.map(function (r) {
+      return '<a href="references.html#' + r + '" title="See source ' + r + '"' + (/^R2[1-8]$/.test(r) ? ' class="hl hl-sir" data-src="sir" style="padding:0 3px"' : "") + '>' + r + "</a>";
+    }).join("") + "</span>";
+  };
+  var areaTag = function (a) {
+    var cls = a === "equity" ? "teal" : a === "governance" ? "indigo" : a === "sustainability" ? "moss" : "clay";
+    return '<span class="tag ' + cls + '">' + esc(M.AREAS[a].label) + "</span>";
+  };
+  function renderModel() {
+    var el = $("#indicator-definitions");
+    if (!el) return;
+
+    el.innerHTML = '<div class="table-scroll"><table><thead><tr><th>ID</th><th>Indicator</th><th>Area</th><th>What it measures</th><th>High score means</th><th>Low score means</th><th>Group\'s consequence</th><th>Evidence</th></tr></thead><tbody>' +
+      M.INDICATORS.map(function (i) {
+        return "<tr><td class='num'>" + i.ruleId + "</td><td><b" + (i.id === "durability" ? ' class="hl hl-mam" data-src="mam"' : "") + ">" + esc(i.label) + "</b></td><td>" + areaTag(i.area) + "</td>" +
+          "<td>" + esc(i.short) + "</td><td>" + esc(i.high) + "</td><td>" + esc(i.low) + "</td>" + (i.mam ? '<td class="hl hl-mam" data-src="mam">' + esc(i.mam) + "</td>" : "<td></td>") + "<td>" + srcTags(i.sources) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+
+    var wt = $("#weight-tiers");
+    if (wt) wt.innerHTML = '<div class="table-scroll"><table><thead><tr><th>Weight size</th><th>What it means</th></tr></thead><tbody>' +
+      M.WEIGHT_TIERS.map(function (t) { return "<tr><td class='num'><b>" + esc(t.size) + "</b></td><td>" + esc(t.meaning) + "</td></tr>"; }).join("") +
+      "</tbody></table></div>";
+
+    /* complete base rule ledger, one expandable table per variable */
+    var rules = $("#base-rules");
+    if (rules) {
+      rules.innerHTML = '<div class="accordion">' + M.VARIABLES.map(function (v) {
+        var active = M.INDICATORS.filter(function (i) { return v.options.some(function (o) { return o.effects[i.id]; }); });
+        return '<details id="rule-' + v.ruleId + '" class="anchor"><summary><span>' + v.ruleId + " · " + esc(v.label) +
+          ' <span class="muted tiny">(' + v.cluster + ")</span></span></summary>" +
+          '<div class="body">' +
+            "<p><b>Decision:</b> " + esc(v.question) + "</p>" +
+            "<p><b>Why this variable exists:</b> " + esc(v.why) + "</p>" +
+            '<div class="table-scroll"><table><thead><tr><th>Option</th>' + active.map(function (i) {
+              return '<th class="num" title="' + esc(i.label) + '">' + i.ruleId + " · " + esc(i.label) + "</th>";
+            }).join("") + "</tr></thead><tbody>" +
+            v.options.map(function (o) {
+              return "<tr><td><b>" + esc(o.label) + "</b><br><span class='muted tiny'>" + esc(o.hint) + "</span></td>" +
+                active.map(function (i) {
+                  var d = o.effects[i.id] || 0;
+                  return '<td class="num">' + (d ? "<b style='color:" + (d > 0 ? "var(--teal)" : "var(--coral)") + "'>" + num(d) + "</b>" : "·") + "</td>";
+                }).join("") + "</tr>";
+            }).join("") + "</tbody></table></div>" +
+            v.options.map(function (o) {
+              return '<div class="branch"><b>' + esc(o.label) + ":</b> " + esc(o.why) +
+                "<br><span class='muted'>Gains: " + esc(o.gains) + " | Loses: " + esc(o.loses) + "</span>" + srcTags(o.sources || v.sources) + "</div>";
+            }).join("") +
+            "<p class='tiny muted'><b>Assumption / limitation:</b> " + esc(v.assumption) + " &nbsp; Variable evidence: " + srcTags(v.sources) + "</p>" +
+          "</div></details>";
+      }).join("") + "</div>";
+    }
+
+    /* interactions */
+    var ints = $("#interactions");
+    if (ints) {
+      ints.innerHTML = M.INTERACTIONS.map(function (x) {
+        var pairNames = x.pair.map(function (p) {
+          var v = M.VARIABLES.filter(function (vv) { return vv.id === p; })[0];
+          return v ? v.ruleId + " " + v.label : p;
+        });
+        return '<div class="card interaction anchor" id="int-' + x.id + '">' +
+          '<div class="pair">' + x.id + " · PAIR: " + esc(pairNames.join("  ×  ")) + "</div>" +
+          "<h3>" + esc(x.name) + "</h3>" +
+          '<p class="why">' + esc(x.why) + "</p>" +
+          x.branches.map(function (b) {
+            var conds = Object.keys(b.match).map(function (k) {
+              var v = M.VARIABLES.filter(function (vv) { return vv.id === k; })[0];
+              return (v ? v.ruleId + " " + v.label : k) + " ∈ {" + b.match[k].join(" / ") + "}";
+            });
+            return '<div class="branch"><b>IF ' + esc(conds.join(" AND ")) + "</b> → THEN " +
+              Object.keys(b.effects).map(function (k) { return "<b>" + num(b.effects[k]) + "</b> " + esc(idOf(k).label); }).join(", ") +
+              "<br><span class='muted'>" + esc(b.label) + ": " + esc(b.reason) + "</span></div>";
+          }).join("") +
+          '<p class="assume"><b>Assumption / limitation:</b> ' + esc(x.assumption) + "</p>" +
+          "<p class='tiny'><b>Evidence:</b> " + srcTags(x.sources) + "</p>" +
+        "</div>";
+      }).join("");
+    }
+
+    /* non-compensatory constraints */
+    var cons = $("#constraints-body");
+    if (cons) cons.innerHTML = '<div class="table-scroll"><table><thead><tr><th>ID</th><th>Trigger (a rule, not a score)</th><th>What it means</th><th>Evidence</th></tr></thead><tbody>' +
+      M.CONSTRAINTS.map(function (c) {
+        return "<tr><td class='num'>" + c.id + "</td><td><b>" + esc(c.label) + "</b></td><td>" + esc(c.text) + "</td><td>" + srcTags(c.sources) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+
+    /* lenses */
+    var lenses = $("#lenses-body");
+    if (lenses) lenses.innerHTML = '<div class="table-scroll"><table><thead><tr><th>Lens</th><th>Framework</th><th>Indicators it emphasises</th><th>How this shapes interpretation</th></tr></thead><tbody>' +
+      M.LENSES.map(function (l) {
+        var fw = l.id === "utilitarian" ? "Utilitarianism" : l.id === "rights" ? "Rights / deontology" :
+          l.id === "justice" ? "Justice as fairness" : l.id === "professional" ? "Professional responsibility" : "All frameworks at once";
+        return "<tr><td><b>" + esc(l.label) + "</b></td><td>" + fw + "</td><td>" +
+          l.focus.map(function (k) { return idOf(k).ruleId; }).join(", ") + "</td><td>" + esc(l.note) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+
+    /* live validation, brute force over all configurations */
+    var lv = $("#live-validation");
+    if (lv) {
+      var sizes = M.VARIABLES.map(function (v) { return v.options.length; });
+      var total = sizes.reduce(function (a, b) { return a * b; }, 1);
+      var t0 = (typeof performance !== "undefined" ? performance.now() : Date.now());
+      var allHigh = 0, bad = 0, lo = 999, hi = -1;
+      for (var t = 0; t < total; t++) {
+        var q = t, s = sizes.map(function (sz) { var r = q % sz; q = Math.floor(q / sz); return r; });
+        var r = M.compute(s), ids = M.INDICATORS.map(function (i) { return i.id; });
+        if (ids.every(function (k) { return r.scores[k] >= 70; })) allHigh++;
+        if (ids.some(function (k) { return !Number.isFinite(r.scores[k]) || r.scores[k] < 0 || r.scores[k] > 100; })) bad++;
+        lo = Math.min(lo, r.mean); hi = Math.max(hi, r.mean);
+      }
+      var ms = Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0);
+      var problems = [];
+      M.VARIABLES.forEach(function (v) { v.options.forEach(function (o) {
+        var vals = Object.values(o.effects);
+        if (!vals.some(function (n) { return n > 0; }) || !vals.some(function (n) { return n < 0; })) problems.push(v.ruleId + "/" + o.id);
+      }); });
+      var pairs = M.INTERACTIONS.map(function (x) { return x.pair.slice().sort().join("+"); });
+      var checks = [
+        [M.VARIABLES.length >= 5, M.VARIABLES.length + " decision variables, each with " + M.VARIABLES[0].options.length + "+ options (need 5+ / 2+)"],
+        [M.INDICATORS.length >= 5, M.INDICATORS.length + " distinct consequence indicators (need 5+)"],
+        [M.INTERACTIONS.length >= 4, M.INTERACTIONS.length + " interactions (need 4+)"],
+        [new Set(pairs).size === pairs.length, "every interaction uses a different variable pair"],
+        [problems.length === 0, problems.length === 0 ? "every option carries at least one gain and one loss" : "options without a trade-off: " + problems.join(", ")],
+        [bad === 0, total.toLocaleString() + " configurations tested: all scores finite and inside 0–100"],
+        [allHigh === 0, "no configuration scores 70+ on every indicator (" + allHigh + " found) — trade-offs survive"]
+      ];
+      lv.innerHTML = checks.map(function (c) {
+        return '<div style="margin:7px 0"><span class="' + (c[0] ? "check-pass" : "check-fail") + '">' + (c[0] ? "PASS" : "FAIL") + "</span> " + esc(c[1]) + "</div>";
+      }).join("") +
+        '<p class="tiny muted" style="margin-top:14px">Computed in this browser in ' + ms + " ms from the same rule table the simulator uses. " +
+        "Mean-of-eight range across all configurations: <b>" + lo + " – " + hi + "</b>. " +
+        "The same checks, plus a dominance test and a trace-reconciliation test, run offline with <span class='mono'>node assets/validate.mjs</span>.</p>";
+    }
+  }
+  renderModel();
+})();
+</script>
+<script src="assets/review.js"></script>
+</body></html>

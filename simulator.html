@@ -1,0 +1,600 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilaw · Simulator</title>
+<meta name="claude:search" content="Ilaw simulator: ten decisions for a digital learning platform, eight consequence indicators from a 50 baseline, rights floors, ethical lenses, village map">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+body { font-size: 13px; line-height: 1.45; }
+.guideBtn { background: transparent; color: #fff; border: 1px solid #44444b; border-radius: 999px; padding: 6px 14px; font: 500 13px var(--body); cursor: pointer; }
+.guideBtn:hover { border-color: #777; }
+.intro { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; padding: 10px max(12px, env(safe-area-inset-left, 0px)) 0; }
+.intro h1 { font: 700 1.35rem/1.1 var(--body); letter-spacing: -.035em; color: #fff; margin: 0; }
+.intro .lead { color: var(--muted); font-size: 12.5px; margin: 0; flex: 1 1 420px; }
+.intro .badge { font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.hypo-strip { margin: 8px max(12px, env(safe-area-inset-left, 0px)) 0; font-size: 12px; color: var(--warn); border: 1px dashed rgba(245,165,36,.5); border-radius: 8px; padding: 6px 10px; }
+.hypo-strip strong { margin-right: 6px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 8px max(12px, env(safe-area-inset-left, 0px)) 0; }
+.toolbar .label { font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.chip { border: 1px solid var(--line); background: #28282d; color: var(--text); border-radius: 999px; padding: 4px 10px; font: 500 11.5px var(--body); cursor: pointer; }
+.chip:hover { border-color: #66666e; }
+.chip.active { background: #fff; color: #000; border-color: #fff; }
+.app { height: calc(100vh - 150px); min-height: 640px; display: grid; gap: 10px; padding: 10px max(12px, env(safe-area-inset-left, 0px));
+  grid-template-columns: 320px minmax(0, 1fr) 320px; }
+.pane { overflow: auto; padding: 14px 16px; }
+.app main { max-width: none; margin: 0; }
+.mapPane.hl::after { top: 8px; right: 10px; }
+.pane h2 { font: 500 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+.pane .hint { display: block; color: var(--muted); font-size: 11.5px; margin: 0 0 10px; }
+
+/* Decisions */
+.cluster-title { font: 500 10.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.decision { margin-bottom: 16px; }
+.decision-label { display: flex; gap: 6px; align-items: baseline; }
+.decision-label h4 { margin: 0; font: 600 15px var(--body); color: #fff; letter-spacing: -.01em; }
+.rid { font: 500 10.5px var(--mono); background: #34343a; color: #fff; border-radius: 4px; padding: 1px 5px; }
+.decision-q { color: var(--muted); font-size: 12px; margin: 3px 0 6px; }
+.opts { display: grid; gap: 3px; }
+.opts .opt { text-align: left; background: #28282d; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; color: var(--text); font: 12.5px/1.3 var(--body); cursor: pointer; }
+.opts .opt:hover { border-color: #66666e; }
+.opts .opt.active { background: #fff; border-color: #fff; color: #000; font-weight: 600; }
+.opt-hint { color: var(--muted); font-size: 11.5px; margin: 6px 0 4px; }
+.decision .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.fx { font: 500 10.5px var(--mono); border-radius: 999px; padding: 1px 7px; border: 1px solid var(--line); background: #28282d; }
+.fx.pos { color: var(--good); } .fx.neg { color: var(--bad); } .fx.neutral { color: var(--muted); }
+.why-link { background: none; border: 0; padding: 0; margin-top: 5px; color: var(--blue); font: 11.5px var(--body); cursor: pointer; }
+.why-link:hover { text-decoration: underline; }
+.why-text { font-size: 12px; color: var(--text); background: #1b1b1f; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
+.src-tags a { font: 500 10.5px var(--mono); margin-left: 5px; }
+
+/* Middle */
+.midcol { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.mapPane { flex: 1 1 48%; min-height: 240px; display: flex; flex-direction: column; overflow: hidden; position: relative;
+  background: #1c1c20; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 32px 32px; }
+.mapPane h2 small { text-transform: none; letter-spacing: 0; font: 400 11px var(--body); }
+.mapBox { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+.mapBox svg { width: 100%; height: 100%; display: block; }
+.school { cursor: pointer; } .school:focus { outline: none; }
+.school .sprite { image-rendering: pixelated; transition: filter .5s ease; }
+.school.sel .lbl, .school:focus .lbl { text-decoration: underline; }
+.tip { position: absolute; z-index: 3; width: min(330px, 92%); background: #26262b; border: 1px solid #44444b; border-radius: 12px; padding: 10px 12px; color: var(--muted); font-size: 12px; pointer-events: none; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.tip strong { color: #fff; font-size: 14px; }
+.tip .tr { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; } .tip .tr span { font: 500 10.5px var(--mono); border: 1px solid #44444b; border-radius: 999px; padding: 1px 7px; }
+.traits { position: absolute; z-index: 4; top: 44px; right: 12px; background: #26262b; border: 1px solid #44444b; border-radius: 12px; padding: 10px 12px; box-shadow: 0 16px 40px rgba(0,0,0,.45); font-size: 12px; }
+.traits table { border-collapse: collapse; } .traits th { font: 500 10px var(--mono); text-transform: uppercase; color: var(--muted); text-align: left; padding: 3px 8px; border-bottom: 1px solid #44444b; }
+.traits td { padding: 4px 8px; border-bottom: 1px solid #333338; white-space: nowrap; } .traits tr:last-child td { border-bottom: 0; } .traits td:first-child { color: #fff; font-weight: 500; }
+.traits p { margin: 8px 0 0; color: var(--muted); font-size: 11px; max-width: 360px; }
+.tip .r { display: grid; grid-template-columns: 74px 64px minmax(0, 1fr); gap: 6px; align-items: baseline; margin-top: 5px; }
+.tip .r b { color: var(--text); font-weight: 500; }
+.lv0 { color: var(--bad); } .lv1 { color: var(--warn); } .lv2 { color: var(--good); }
+.dark-panel { flex: 1 1 52%; min-height: 0; overflow: auto; }
+.dark-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.dark-panel h3 { margin: 0 0 6px; font: 600 13px var(--body); color: #fff; }
+.dark-panel ul { margin: 0; padding-left: 16px; } .dark-panel li { margin: 0 0 6px; }
+.dark-panel .delta { font-family: var(--mono); color: #fff; }
+.dark-panel .hl-o { color: #fff; font-weight: 600; }
+.dark-panel .gain { color: var(--good); } .dark-panel .loss { color: var(--bad); }
+.tradeoff-big { font: 600 15px var(--body); color: #fff; letter-spacing: -.01em; margin-bottom: 4px; }
+
+/* Consequences */
+.scale-legend { display: flex; justify-content: space-between; font: 10.5px var(--mono); color: var(--muted); margin-bottom: 4px; }
+.ind-group h4 { font: 500 10.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+.ind { margin-bottom: 10px; border-radius: 6px; cursor: help; transition: opacity .2s; }
+.ind:hover, .ind:focus { outline: 1px solid var(--line); outline-offset: 3px; }
+.ind.dim { opacity: .35; }
+.ind-top { display: flex; justify-content: space-between; gap: 8px; }
+.ind-name { color: #fff; font-weight: 500; } .ind-name .rid { margin-right: 5px; }
+.ind-val { font: 600 12.5px var(--mono); color: #fff; } .ind-delta { font: 11px var(--mono); margin-left: 4px; } .ind-delta.up { color: var(--good); } .ind-delta.down { color: var(--bad); }
+.ind-short { color: var(--muted); font-size: 11.5px; margin: 1px 0 3px; }
+.bar { position: relative; height: 8px; background: #34343a; border-radius: 99px; }
+.bar-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #8a8a90; }
+.bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; } .bar-fill.pos { background: var(--good); } .bar-fill.neg { background: var(--bad); }
+.ind-foot { display: flex; justify-content: space-between; font: 10.5px var(--mono); color: var(--muted); margin-top: 3px; }
+.flag-strip { margin-top: 12px; }
+.flag { border: 1px solid rgba(242,85,90,.55); background: rgba(242,85,90,.08); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 12px; color: var(--text); }
+.flag strong { color: var(--bad); display: block; }
+.flag.ok { border-color: rgba(62,207,142,.45); background: rgba(62,207,142,.06); } .flag.ok strong { color: var(--good); }
+.lensbox { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.lensbox .eyebrow { display: block; margin-bottom: 6px; }
+#lens-buttons { display: flex; flex-wrap: wrap; gap: 5px; }
+.mmtip { position: fixed; z-index: 20; width: 320px; background: #26262b; border: 1px solid #44444b; border-radius: 12px; padding: 10px 12px; font-size: 12px; color: var(--muted); box-shadow: 0 16px 40px rgba(0,0,0,.45); pointer-events: none; }
+.mmtip b { color: #fff; } .mmtip table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.mmtip td { padding: 2px 0; vertical-align: top; } .mmtip td:last-child { text-align: right; font-family: var(--mono); padding-left: 8px; white-space: nowrap; }
+.mmtip tr.x td:first-child { color: var(--blue); } .mmtip tr.tot td { border-top: 1px solid #44444b; color: #fff; font-weight: 600; padding-top: 4px; }
+
+/* Below the app: rules and arithmetic, note */
+.below { margin: 0; padding: 6px max(12px, env(safe-area-inset-left, 0px)) 40px; }
+details.rules { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+details.rules > summary { cursor: pointer; padding: 12px 16px; font: 600 14px var(--body); color: #fff; }
+.rules-body { padding: 0 16px 16px; }
+.rules-body h4 { color: #fff; margin: 18px 0 6px; font-size: 13.5px; }
+table.matrix { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.matrix th { font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--muted); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.matrix td { padding: 6px 8px; border-bottom: 1px solid #2e2e34; white-space: nowrap; } table.matrix td.num { font-family: var(--mono); }
+table.matrix .sel { background: #fff; color: #000; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.branch { border-left: 2px solid var(--line); padding: 8px 12px; margin: 8px 0; background: rgba(255,255,255,.02); border-radius: 0 8px 8px 0; }
+.math { font: 12px/1.8 var(--mono); color: var(--text); } .math .plus { color: var(--good); } .math .minus { color: var(--bad); } .math .res { color: #fff; font-weight: 600; }
+.notice { margin-top: 14px; border: 1px solid var(--line); border-left: 3px solid var(--warn); background: var(--panel); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; }
+.notice .badge { font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--muted); }
+.notice p { margin: 6px 0 0; } .notice b { color: #fff; }
+.toast { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); background: #fff; color: #000; border-radius: 999px; padding: 8px 16px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
+.toast.show { opacity: 1; }
+@media (max-width: 1100px) { .app { grid-template-columns: 1fr; height: auto; } .pane { overflow: visible; } .mapPane { min-height: 360px; } .dark-panel { max-height: none; } }
+</style>
+</head><body>
+<header class="top">
+  <a class="brand" href="index.html">Ilaw</a>
+  <span class="tag">Para Sa Lahat · digital learning ethics simulator</span>
+  <nav class="sitenav" aria-label="Site">
+    <a href="index.html">Home</a>
+    <a href="simulator.html" aria-current="page">Simulator</a>
+    <a href="how.html">How the Model Works</a>
+    <a href="references.html">References &amp; AI Use</a>
+  </nav>
+  <button id="guideBtn" class="guideBtn" type="button">Show the rules</button>
+</header>
+
+<div class="intro">
+  <h1>Make the decisions</h1>
+  <p class="lead">Ten decisions feed a fixed rule table. Eight indicators update automatically. Eight interactions fire only when two decisions line up. Nothing is pre-written and no AI is consulted at run time.</p>
+  <span class="badge">Rule-based, deterministic</span>
+</div>
+<div class="hypo-strip"><strong>Hypothetical values</strong><span>All scores below are illustrative 0–100 index points starting at a neutral 50. They illustrate ethical trade-offs; they do not predict real outcomes.</span></div>
+<div class="toolbar" id="toolbar"></div>
+
+<div class="app">
+  <nav class="pane" aria-label="Decisions">
+    <h2>Decisions · <span id="nvars"></span> variables</h2>
+    <span class="hint">Each option has a gain and a loss. None is simply "right".</span>
+    <div id="decisions-body"></div>
+  </nav>
+
+  <div class="midcol">
+    <main class="hl hl-new pane mapPane" data-src="new">
+      <h2 style="display:flex;align-items:baseline;gap:8px">Who can use it <small>map does not change the scores</small><button type="button" id="traitsBtn" class="chip" style="margin-left:auto;margin-right:44px">Village traits</button></h2>
+      <div id="traits" class="traits" hidden></div>
+      <div class="mapBox" id="mapBox"><svg id="map" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of six island villages. Hover a village to see whether it can use the platform."></svg><div id="tip" class="tip" role="tooltip" hidden></div></div>
+    </main>
+    <section class="pane dark-panel" aria-label="Ethical explanation">
+      <div class="dark-cols">
+        <div><h3>Why the scores changed</h3><ul id="explain-why"></ul></div>
+        <div><h3>Who gains, who loses</h3><ul id="explain-who"></ul></div>
+        <div><h3>The trade-off</h3><div id="explain-trade"></div><p class="hl hl-new" data-src="new" id="explain-map" style="padding:6px 8px;margin-top:8px"></p></div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="pane" aria-label="Consequences">
+    <h2>Consequences · <span id="ninds"></span> indicators</h2>
+    <span class="hint">Hypothetical 0–100 index · 50 = neutral</span>
+    <div class="hl hl-new" data-src="new" id="stepbox" hidden><b style="color:#fff">Step-by-step check.</b> Every score starts at 50. Click an option to add its points; click it again to take them away. <div id="steplog" style="margin-top:6px"></div></div>
+    <div class="scale-legend"><span>0</span><span>50 · neutral baseline</span><span>100</span></div>
+    <div id="indicators-body"></div>
+    <div class="flag-strip" id="flags"></div>
+    <div class="lensbox">
+      <span class="eyebrow">Read through an ethical lens <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">(display only — never changes a number)</span></span>
+      <div id="lens-buttons"></div>
+      <p class="muted" id="lens-note" style="margin:10px 0 0;font-size:12px"></p>
+    </div>
+  </aside>
+</div>
+<div id="mmTip" class="mmtip" role="tooltip" hidden></div>
+
+<div class="below">
+  <details class="rules" id="rules-details"><summary>Show the rules and the arithmetic behind these numbers</summary>
+    <div class="rules-body">
+      <p class="muted" style="margin-top:4px">Every indicator starts at <b>50</b>. Base effects and interaction effects are added, then the result is capped between 0 and 100. Each cell below shows the three option effects in option order; the highlighted number is the option you selected. Rule IDs link to the full justifications on page 3.</p>
+      <div class="tblwrap"><table class="matrix" id="matrix"></table></div>
+      <h4>Interactions firing right now</h4><div id="fired-interactions"></div>
+      <h4>Full arithmetic, indicator by indicator</h4><div id="math-traces"></div>
+      <p class="muted" style="margin-top:18px">For the evidence, assumptions and limitations behind every rule, see <a href="how.html">How the Model Works</a> and <a href="references.html">References</a>.</p>
+    </div>
+  </details>
+  <div class="notice">
+    <span class="badge">Read the numbers carefully</span>
+    <p>A bar to the right of the centre line means an improvement over the neutral baseline; a bar to the left means a loss. <b>Environmental Stewardship is deliberately inverted in meaning</b>: a higher score means a <i>lower</i> environmental burden. If you see "capped", the raw sum went outside 0–100 and was clamped — the arithmetic section shows the uncapped value.</p>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<footer class="foot"><b style="color:#fff">Para Sa Lahat</b> · Decisions → rules → indicators → trade-offs. · <a href="how.html">See the full rule table</a> · <a href="references.html">Sources &amp; AI use</a></footer>
+
+<script src="assets/model.js"></script>
+<script src="assets/villages.js"></script>
+<script>
+/* Madam's simulator logic (her assets/app.js renderSimulator), placed in the Ilaw layout.
+   Additions, not edits: the village map, the map line under "The trade-off", and hover traces on the bars.
+   mam: the I7 name comes from the model file. */
+(function () {
+"use strict";
+var M = globalThis.MODEL, V = globalThis.VILLAGES;
+var byId = function (id) { return document.getElementById(id); };
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+var num = function (n) { return n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "0"; };
+var idOf = function (s) { return M.INDICATORS.filter(function (i) { return i.id === s; })[0]; };
+var srcTags = function (ids) {
+  if (!ids || !ids.length) return "";
+  return '<span class="src-tags">' + ids.map(function (r) {
+    return '<a href="references.html#' + r + '" title="See source ' + r + '"' + (/^R2[1-8]$/.test(r) ? ' class="hl hl-sir" data-src="sir" style="padding:0 3px"' : "") + ">" + r + "</a>";
+  }).join("") + "</span>";
+};
+var toastTimer;
+function toast(msg) { var t = byId("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200); }
+function copy(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { toast("Copy failed — select the text manually."); });
+  } else toast("Clipboard unavailable in this browser.");
+}
+function stateFromHash() {
+  var m = /(?:\?|#|&)s=([0-9,]+)/.exec(location.hash);
+  if (!m) return null;
+  var s = m[1].split(",").map(Number);
+  if (s.length !== M.VARIABLES.length) return null;
+  if (!s.every(function (x, i) { return Number.isInteger(x) && x >= 0 && x < M.VARIABLES[i].options.length; })) return null;
+  return s;
+}
+var state = stateFromHash() || M.DEFAULT_STATE.slice(), lens = "all", openWhy = {}, selected = null;
+var pick = function () { var p = {}; M.VARIABLES.forEach(function (v, i) { if (state[i] != null) p[v.id] = v.options[state[i]].id; }); return p; };
+var render = function () { update(); };
+/* Step-by-step check (Ilaw addition, display only): every score starts at 50 and only the
+   decisions you have clicked add their points. Same rule table and same steps as madam's compute(),
+   but a decision you have not picked adds nothing, and an interaction fires only when both of its decisions are picked. */
+var checkMode = false, lastStep = null;
+function calc() {
+  if (!checkMode) return M.compute(state);
+  var raw = {}, trace = {}, decisions = [], fired = [];
+  M.INDICATORS.forEach(function (i) { raw[i.id] = 50; trace[i.id] = []; });
+  M.VARIABLES.forEach(function (v, vi) {
+    if (state[vi] == null) return;
+    var o = v.options[state[vi]]; decisions.push({ variable: v, option: o });
+    Object.keys(o.effects).forEach(function (k) { var d = o.effects[k]; if (!d || raw[k] === undefined) return; raw[k] += d;
+      trace[k].push({ kind: "base", ruleId: v.ruleId, label: v.label + " → " + o.label, delta: d, sources: o.sources || v.sources }); });
+  });
+  var ids = M.VARIABLES.map(function (v) { return v.id; });
+  M.INTERACTIONS.forEach(function (x) { x.branches.forEach(function (b) {
+    var ok = Object.keys(b.match).every(function (vid) { var vi = ids.indexOf(vid);
+      return vi >= 0 && state[vi] != null && b.match[vid].indexOf(M.VARIABLES[vi].options[state[vi]].id) >= 0; });
+    if (!ok) return; fired.push({ interaction: x, branch: b });
+    Object.keys(b.effects).forEach(function (k) { var e = b.effects[k]; if (!e || raw[k] === undefined) return; raw[k] += e;
+      trace[k].push({ kind: "interaction", ruleId: x.id, label: x.id + " · " + b.label, delta: e, sources: x.sources }); });
+  }); });
+  var scores = {}, capped = {};
+  M.INDICATORS.forEach(function (i) { capped[i.id] = raw[i.id] > 100 || raw[i.id] < 0; scores[i.id] = M.clamp(raw[i.id]); });
+  var flags = M.CONSTRAINTS.filter(function (c) { return c.test(scores); });
+  var mean = Math.round(M.INDICATORS.reduce(function (a, i) { return a + scores[i.id]; }, 0) / M.INDICATORS.length);
+  return { state: state.slice(), scores: scores, raw: raw, capped: capped, trace: trace, decisions: decisions, fired: fired, flags: flags, mean: mean };
+}
+function setCheck(on) {
+  checkMode = on; lastStep = null;
+  state = on ? M.VARIABLES.map(function () { return null; }) : M.DEFAULT_STATE.slice();
+  byId("btn-check").classList.toggle("active", on);
+  byId("btn-check").textContent = on ? "Step-by-step check: on" : "Step-by-step check: off";
+  byId("stepbox").hidden = !on;
+  update();
+}
+
+/* ---------- Map (sprites by Ton, PixelLab) ---------- */
+var NS = "http://www.w3.org/2000/svg", map = byId("map");
+var el = function (tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+var defs = el("defs", {}, map), g = el("radialGradient", { id: "glow" }, defs);
+el("stop", { offset: "0%", "stop-color": "#ffd166", "stop-opacity": "0.95" }, g);
+el("stop", { offset: "100%", "stop-color": "#ffd166", "stop-opacity": "0" }, g);
+var sea = el("pattern", { id: "sea", width: 128, height: 128, patternUnits: "userSpaceOnUse" }, defs);
+el("image", { href: "sprites/ocean.png", x: 0, y: 0, width: 128, height: 128, style: "image-rendering: pixelated" }, sea);
+el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "url(#sea)" }, map);
+el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#0b1520", opacity: 0.45, stroke: "#34343a" }, map);
+var ISLAND = [88, 116, 160], SPR = [62, 82, 112], SPRITE = ["sprites/school-poor.png", "sprites/school-mid.png", "sprites/school-rich.png"];
+V.LIST.forEach(function (s, i) {
+  var size = ISLAND[s.income], W = size * 1.7, gx = s.x, gy = s.y + 34 - size * 0.38;
+  el("image", { href: "sprites/island.png", x: gx - W / 2, y: gy - W * 118 / 256, width: W, height: W, style: "image-rendering: pixelated",
+    transform: i % 2 ? "translate(" + 2 * gx + " 0) scale(-1 1)" : "" }, map);
+});
+var nodes = V.LIST.map(function (s) {
+  var grp = el("g", { class: "school", tabindex: 0, role: "button", "aria-label": s.name }, map);
+  var size = SPR[s.income], cy = s.y + 34 - ISLAND[s.income] * 0.38 - size * 0.12;
+  var glow = el("circle", { cx: s.x, cy: cy, r: 40, fill: "url(#glow)" }, grp);
+  var img = el("image", { class: "sprite", href: SPRITE[s.income], x: s.x - size / 2, y: cy - size / 2, width: size, height: size }, grp);
+  var lbl = el("text", { class: "lbl", x: s.x, y: s.y + 50, "text-anchor": "middle", fill: "#ededed", "font-size": 14, "font-weight": 600, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke" }, grp);
+  lbl.textContent = s.name;
+  var st = el("text", { x: s.x, y: s.y + 66, "text-anchor": "middle", fill: "#a1a1a1", "font-size": 12.5, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke" }, grp);
+  var show = function () { selected = s.id; render(); }, hide = function () { if (selected === s.id) { selected = null; render(); } };
+  grp.addEventListener("mouseenter", show); grp.addEventListener("mouseleave", hide);
+  grp.addEventListener("focus", show); grp.addEventListener("blur", hide); grp.addEventListener("click", show);
+  return { grp: grp, glow: glow, img: img, st: st, size: size };
+});
+
+
+/* ---------- Village traits (Ilaw addition) ---------- */
+var LV = V.LEVEL, TCOL = function (t, n) { var max = LV[t].length - 1; return n === max ? "lv2" : n === 0 ? "lv0" : "lv1"; };
+var TRAITS = [["internet", "Internet"], ["power", "Grid power"], ["income", "Income"], ["access", "Access"]];
+function traitChips(s) { return '<div class="tr">' + TRAITS.map(function (t) { return '<span class="' + TCOL(t[0], s[t[0]]) + '">' + t[1] + ": " + LV[t[0]][s[t[0]]] + "</span>"; }).join("") + "</div>"; }
+byId("traits").innerHTML = "<table><tr><th>Village</th>" + TRAITS.map(function (t) { return "<th>" + t[1] + "</th>"; }).join("") + "</tr>" +
+  V.LIST.map(function (s) { return "<tr><td>" + esc(s.name) + "</td>" + TRAITS.map(function (t) { return '<td class="' + TCOL(t[0], s[t[0]]) + '">' + LV[t[0]][s[t[0]]] + "</td>"; }).join("") + "</tr>"; }).join("") +
+  "</table><p>Made-up traits. Connection reads Internet; Power reads Grid power (and Access for diesel); Devices reads Income (BYOD only). The light is the weakest of the three.</p>";
+byId("traitsBtn").addEventListener("click", function () { var t = byId("traits"); t.hidden = !t.hidden; this.classList.toggle("active", !t.hidden); });
+
+/* ---------- Toolbar ---------- */
+byId("toolbar").innerHTML = '<span class="label">Start from</span>' +
+  M.PRESETS.map(function (p, i) { return '<button type="button" class="chip preset-btn" data-preset="' + i + '" title="' + esc(p.note) + '">' + esc(p.label) + "</button>"; }).join("") +
+  '<button type="button" class="chip" id="btn-reset">↺ Reset</button>' +
+  '<button type="button" class="chip hl hl-new" data-src="new" id="btn-check">Step-by-step check: off</button>' +
+  '<span style="flex:1"></span>' +
+  '<button type="button" class="chip" id="btn-copy-link">Copy link to these decisions</button>' +
+  '<button type="button" class="chip" id="btn-copy-summary">Copy written summary</button>';
+byId("nvars").textContent = M.VARIABLES.length; byId("ninds").textContent = M.INDICATORS.length;
+
+/* ---------- Decisions ---------- */
+var clusterOrder = [];
+M.VARIABLES.forEach(function (v) { if (clusterOrder.indexOf(v.cluster) === -1) clusterOrder.push(v.cluster); });
+byId("decisions-body").innerHTML = clusterOrder.map(function (c) {
+  return '<div class="cluster"><div class="cluster-title">' + esc(c) + "</div>" +
+    M.VARIABLES.map(function (v, vi) {
+      if (v.cluster !== c) return "";
+      return '<div class="decision" data-var="' + vi + '">' +
+        '<div class="decision-label"><span class="rid">' + v.ruleId + '</span><h4>' + esc(v.label) + "</h4></div>" +
+        '<div class="decision-q">' + esc(v.question) + "</div>" +
+        '<div class="opts">' + v.options.map(function (o, oi) {
+          return '<button type="button" class="opt" data-var="' + vi + '" data-opt="' + oi + '">' + esc(o.label) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="opt-hint"></div><div class="chips"></div>' +
+        '<button type="button" class="why-link">Why do these numbers exist?</button>' +
+        '<div class="why-text" hidden></div>' +
+      "</div>";
+    }).join("") + "</div>";
+}).join("");
+
+/* ---------- Indicators ---------- */
+var areaOrder = ["equity", "governance", "sustainability", "other"];
+byId("indicators-body").innerHTML = areaOrder.map(function (a) {
+  return '<div class="ind-group"><h4>' + esc(M.AREAS[a].label) + "</h4>" +
+    M.INDICATORS.filter(function (i) { return i.area === a; }).map(function (i) {
+      return '<div class="ind" tabindex="0" data-ind="' + i.id + '">' +
+        '<div class="ind-top"><span class="ind-name"><span class="rid">' + i.ruleId + "</span>" + (i.id === "durability" ? '<span class="hl hl-mam" data-src="mam">' + esc(i.label) + "</span>" : esc(i.label)) + "</span>" +
+        '<span><span class="ind-val">50</span><span class="ind-delta"></span></span></div>' +
+        '<div class="ind-short">' + esc(i.short) + "</div>" +
+        '<div class="bar"><div class="bar-mid"></div><div class="bar-fill"></div></div>' +
+        '<div class="ind-foot"><span>higher is better</span><span class="foot-note"></span></div>' +
+      "</div>";
+    }).join("") + "</div>";
+}).join("");
+byId("lens-buttons").innerHTML = M.LENSES.map(function (l) { return '<button type="button" class="chip" data-lens="' + l.id + '">' + esc(l.label) + "</button>"; }).join("");
+
+/* ---------- Handlers ---------- */
+byId("decisions-body").addEventListener("click", function (e) {
+  var opt = e.target.closest(".opt");
+  if (opt) {
+    var vi0 = +opt.getAttribute("data-var"), oi0 = +opt.getAttribute("data-opt"), before = calc();
+    state[vi0] = (checkMode && state[vi0] === oi0) ? null : oi0;
+    lastStep = { vi: vi0, before: before, after: calc(), removed: state[vi0] == null };
+    update(); return;
+  }
+  var why = e.target.closest(".why-link");
+  if (why) {
+    var box = why.parentNode, vi = +box.getAttribute("data-var");
+    openWhy[vi] = !openWhy[vi];
+    $(".why-text", box).hidden = !openWhy[vi];
+    why.textContent = openWhy[vi] ? "Hide the reasoning" : "Why do these numbers exist?";
+  }
+});
+$$(".preset-btn[data-preset]").forEach(function (b) {
+  b.addEventListener("click", function () { state = M.PRESETS[+b.getAttribute("data-preset")].state.slice(); update(); });
+});
+byId("btn-reset").addEventListener("click", function () { if (checkMode) { setCheck(true); return; } state = M.DEFAULT_STATE.slice(); update(); });
+byId("btn-check").addEventListener("click", function () { setCheck(!checkMode); });
+byId("btn-copy-link").addEventListener("click", function () {
+  if (location.protocol === "file:") { copy(summaryText(calc()), "Local-file links only work on this computer — copied the written summary instead."); return; }
+  copy(location.href.split("#")[0] + "#s=" + state.join(","), "Link copied — paste it to reopen these exact decisions.");
+});
+byId("btn-copy-summary").addEventListener("click", function () { copy(summaryText(calc()), "Written summary copied."); });
+byId("lens-buttons").addEventListener("click", function (e) { var b = e.target.closest("[data-lens]"); if (!b) return; lens = b.getAttribute("data-lens"); updateLens(); update(); });
+byId("guideBtn").addEventListener("click", function () { var d = byId("rules-details"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); });
+byId("explain-why").addEventListener("click", function (e) { if (e.target.id === "full-arith") byId("rules-details").open = true; });
+window.addEventListener("hashchange", function () { var s = stateFromHash(); if (s) { state = s; update(); } });
+
+/* Hover trace on each bar (Ilaw addition): 50 + every effect = score */
+function traceRows(r, id) {
+  return "<tr><td>Start</td><td>50</td></tr>" + r.trace[id].map(function (t) {
+    return '<tr class="' + (t.kind === "interaction" ? "x" : "") + '"><td>' + esc(t.label) + "</td><td>" + num(t.delta) + "</td></tr>";
+  }).join("") + '<tr class="tot"><td>Score' + (r.capped[id] ? " (raw " + r.raw[id] + " → capped)" : "") + "</td><td>" + r.scores[id] + "</td></tr>";
+}
+$$(".ind", byId("indicators-body")).forEach(function (elx) {
+  var id = elx.getAttribute("data-ind"), ind = idOf(id);
+  var show = function () { var r = calc(), t = byId("mmTip"); t.innerHTML = "<b>" + esc(ind.label) + "</b><table>" + traceRows(r, id) + "</table>"; t.hidden = false;
+    var q = elx.getBoundingClientRect(); t.style.left = Math.max(8, q.left - t.offsetWidth - 12) + "px"; t.style.top = Math.max(8, Math.min(q.top, innerHeight - t.offsetHeight - 8)) + "px"; };
+  var hide = function () { byId("mmTip").hidden = true; };
+  elx.addEventListener("mouseenter", show); elx.addEventListener("focus", show); elx.addEventListener("mouseleave", hide); elx.addEventListener("blur", hide);
+});
+
+/* ---------- Update everything ---------- */
+function update() {
+  var r = calc();
+  if (!checkMode) { try { history.replaceState(null, "", "#s=" + state.join(",")); } catch (e) {} }
+  if (checkMode) {
+    var picked = state.filter(function (x) { return x != null; }).length, log = "<div>" + picked + " of " + M.VARIABLES.length + " decisions picked.</div>";
+    if (lastStep) {
+      var vv = M.VARIABLES[lastStep.vi];
+      var rows = M.INDICATORS.filter(function (i) { return lastStep.before.raw[i.id] !== lastStep.after.raw[i.id]; }).map(function (i) {
+        var b0 = lastStep.before.raw[i.id], a0 = lastStep.after.raw[i.id];
+        return "<li>" + esc(i.label) + ": " + b0 + " " + (a0 > b0 ? "+ " : "− ") + Math.abs(a0 - b0) + " = <b style='color:#fff'>" + a0 + "</b></li>"; }).join("");
+      var on = lastStep.after.fired.filter(function (f) { return !lastStep.before.fired.some(function (g) { return g.branch === f.branch; }); });
+      var off = lastStep.before.fired.filter(function (f) { return !lastStep.after.fired.some(function (g) { return g.branch === f.branch; }); });
+      log += "<div style='margin-top:6px'>Last click: <b style='color:#fff'>" + vv.ruleId + " " + esc(vv.label) + "</b> " + (lastStep.removed ? "removed" : "→ " + esc(vv.options[state[lastStep.vi]].label)) + "</div>" +
+        (rows ? "<ul style='margin:4px 0 0;padding-left:16px'>" + rows + "</ul>" : "<div>No score changed.</div>") +
+        on.map(function (f) { return "<div style='color:var(--blue)'>Interaction now on: " + f.interaction.id + " · " + esc(f.branch.label) + "</div>"; }).join("") +
+        off.map(function (f) { return "<div style='color:var(--blue)'>Interaction now off: " + f.interaction.id + " · " + esc(f.branch.label) + "</div>"; }).join("");
+    }
+    byId("steplog").innerHTML = log;
+  }
+
+  $$(".decision", byId("decisions-body")).forEach(function (box) {
+    var vi = +box.getAttribute("data-var"), v = M.VARIABLES[vi], o = v.options[state[vi]];
+    $$(".opt", box).forEach(function (b) { b.classList.toggle("active", +b.getAttribute("data-opt") === state[vi]); });
+    if (state[vi] == null) { $(".opt-hint", box).textContent = "Not picked yet: adds nothing."; $(".chips", box).innerHTML = ""; $(".why-text", box).hidden = true; return; }
+    $(".opt-hint", box).textContent = o.hint;
+    var entries = Object.keys(o.effects).map(function (k) { return { k: k, d: o.effects[k] }; })
+      .sort(function (x, y) { return Math.abs(y.d) - Math.abs(x.d); }).slice(0, 4);
+    $(".chips", box).innerHTML = entries.map(function (x) {
+      var ind = idOf(x.k);
+      return '<span class="fx ' + (x.d > 0 ? "pos" : "neg") + '">' + num(x.d) + " " + esc(ind ? ind.label : x.k) + "</span>";
+    }).join("") + '<span class="fx neutral">' + v.ruleId + "</span>";
+    var wt = $(".why-text", box);
+    wt.innerHTML = "<b>" + esc(o.label) + ":</b> " + esc(o.why) + "<br><br>" +
+      "<b>Gains:</b> " + esc(o.gains) + "<br><b>Loses:</b> " + esc(o.loses) +
+      "<br><br><span class='muted'>Evidence " + srcTags(o.sources || v.sources) +
+      " · Design assumption: " + esc(v.assumption) + "</span>";
+    wt.hidden = !openWhy[vi];
+    $(".why-link", box).textContent = openWhy[vi] ? "Hide the reasoning" : "Why do these numbers exist?";
+  });
+
+  $$(".ind", byId("indicators-body")).forEach(function (box) {
+    var k = box.getAttribute("data-ind"), v = r.scores[k], d = v - 50;
+    $(".ind-val", box).textContent = v;
+    var de = $(".ind-delta", box);
+    de.textContent = d === 0 ? "" : num(d);
+    de.className = "ind-delta " + (d > 0 ? "up" : "down");
+    var fill = $(".bar-fill", box);
+    fill.className = "bar-fill " + (d >= 0 ? "pos" : "neg");
+    if (d >= 0) { fill.style.left = "50%"; fill.style.right = "auto"; fill.style.width = d + "%"; }
+    else { fill.style.left = "auto"; fill.style.right = "50%"; fill.style.width = Math.abs(d) + "%"; }
+    $(".foot-note", box).textContent = r.capped[k] ? "raw " + r.raw[k] + " → capped" : "raw " + r.raw[k];
+  });
+
+  byId("flags").innerHTML = r.flags.length
+    ? r.flags.map(function (f) { return '<div class="flag"><strong>' + esc(f.label) + "</strong>" + esc(f.text) + " " + srcTags(f.sources) + "</div>"; }).join("")
+    : '<div class="flag ok"><strong>No rights floor breached</strong>None of the three non-compensatory constraints fired. This is not an overall verdict: read the eight indicators separately.</div>';
+
+  var allRules = [];
+  M.INDICATORS.forEach(function (i) {
+    r.trace[i.id].forEach(function (t) { allRules.push({ label: t.label, delta: t.delta, ind: i.label, kind: t.kind }); });
+  });
+  var top = allRules.slice().sort(function (a, b) { return Math.abs(b.delta) - Math.abs(a.delta); }).slice(0, 6);
+  byId("explain-why").innerHTML = top.map(function (t) {
+    return "<li>" + esc(t.label) + " <span class='delta'>" + num(t.delta) + "</span> " + esc(t.ind) +
+      (t.kind === "interaction" ? " <span class='muted'>(interaction)</span>" : "") + "</li>";
+  }).join("") + '<li class="muted" style="list-style:none;margin-left:-16px">Showing the six largest rule effects. The <a href="#rules-details" id="full-arith">full arithmetic below</a> lists every one.</li>';
+
+  var ranked = r.decisions.slice().sort(function (a, b) {
+    var sa = Object.values(a.option.effects).reduce(function (x, y) { return x + Math.abs(y); }, 0);
+    var sb = Object.values(b.option.effects).reduce(function (x, y) { return x + Math.abs(y); }, 0);
+    return sb - sa;
+  }).slice(0, 3);
+  byId("explain-who").innerHTML = ranked.map(function (d) {
+    return '<li><span class="hl-o">' + esc(d.option.label) + "</span> · <span class='gain'>Gains:</span> " + esc(d.option.gains) +
+      " <span class='loss'>Loses:</span> " + esc(d.option.loses) + "</li>";
+  }).join("");
+
+  var sorted = M.INDICATORS.slice().sort(function (a, b) { return r.scores[b.id] - r.scores[a.id]; });
+  var hi = sorted[0], lo = sorted[sorted.length - 1], gap = r.scores[hi.id] - r.scores[lo.id];
+  byId("explain-trade").innerHTML =
+    '<div class="tradeoff-big">' + esc(hi.label) + " " + r.scores[hi.id] +
+    " <span class='muted'>vs</span> " + esc(lo.label) + " " + r.scores[lo.id] + "</div>" +
+    "<p>These are <span class='hl-o'>" + gap + " index points</span> apart. The strongest area is " + esc(hi.label) +
+    " (" + esc(hi.short) + "); the weakest is " + esc(lo.label) + " (" + esc(lo.short) + ").</p>" +
+    "<p>Raising the weak one usually means changing a decision that currently supports the strong one. That is the trade-off to argue about — not a score to maximise.</p>" +
+    (lens === "utilitarian" ? "<p>Descriptive mean of all eight indices: <span class='delta'>" + r.mean + "</span>. It is a summary, not a verdict.</p>" : "") +
+    (r.flags.length ? "<p><span class='loss'>" + r.flags.length + " non-compensatory constraint(s) fired.</span> Under a rights-based reading these cannot be offset by the other scores.</p>" : "");
+
+  // Village map (Ilaw addition)
+  var p = pick(), tip = byId("tip"); tip.hidden = true;
+  var mapReady = !!(p.connectivity && p.power && p.devices);
+  if (!mapReady) V.LIST.forEach(function (s, i) { var n = nodes[i]; n.glow.setAttribute("opacity", 0); n.img.style.filter = "grayscale(1) brightness(.35)"; n.st.textContent = "Pick V1, V2 and V3"; n.st.setAttribute("fill", "#a1a1a1"); });
+  if (mapReady) V.LIST.forEach(function (s, i) {
+    var c = V.check(s, p), n = nodes[i], v = [0, 55, 100][c.level];
+    n.glow.setAttribute("r", (30 + v * 0.5) * n.size / 82);
+    n.glow.setAttribute("opacity", (v / 130).toFixed(2));
+    n.img.style.filter = "grayscale(" + (1 - v / 100).toFixed(2) + ") brightness(" + (0.35 + 0.65 * v / 100).toFixed(2) + ")";
+    n.st.textContent = ["Can't use it", "Works, not well", "Can use it"][c.level] + (c.first && p.rollout !== "equal" ? " · first" : "");
+    n.st.setAttribute("fill", ["#f2555a", "#f5a524", "#3ecf8e"][c.level]);
+    n.grp.classList.toggle("sel", s.id === selected);
+    if (s.id === selected) {
+      tip.innerHTML = "<strong>" + esc(s.name) + "</strong><div>" + esc(s.note) + "</div>" + traitChips(s) +
+        c.rows.map(function (x) { return '<div class="r"><b>' + x.label + '</b><span class="lv' + x.level + '">' + ["No", "Partly", "Yes"][x.level] + "</span><span>" + esc(x.why) + "</span></div>"; }).join("") +
+        '<div class="r"><b>Rollout</b><span>' + (p.rollout === "equal" ? "Same round" : c.first ? "First" : "Later") + "</span><span>" + (state[9] == null ? "Not picked" : esc(M.VARIABLES[9].options[state[9]].label)) + "</span></div>" +
+        '<div style="margin-top:8px">Light = the weakest of the three checks. It shows who is left in the dark; the eight scores come from the rule table only.</div>';
+      tip.hidden = false;
+      var box = byId("mapBox").getBoundingClientRect(), q = n.img.getBoundingClientRect();
+      var left = q.right - box.left + 8, topp = q.top - box.top;
+      if (left + tip.offsetWidth > box.width) left = q.left - box.left - tip.offsetWidth - 8;
+      tip.style.left = Math.max(4, left) + "px"; tip.style.top = Math.max(4, Math.min(topp, box.height - tip.offsetHeight - 4)) + "px";
+    }
+  });
+  var lvOf = function (n) { if (!mapReady) return []; return V.LIST.filter(function (s) { return V.check(s, p).level === n; }).map(function (s) { return s.name; }); };
+  var dark = lvOf(0), dim = lvOf(1);
+  byId("explain-map").innerHTML = !mapReady ? "On the map: pick V1, V2 and V3 to light the villages." : "On the map: " + (dark.length ? "left in the dark: <b>" + dark.join(", ") + "</b>. " : "") + (dim.length ? "Works, but not well, in <b>" + dim.join(", ") + "</b>." : "") + (!dark.length && !dim.length ? "every village can use the platform." : "");
+
+  var head = "<thead><tr><th>Decision (option order 1 / 2 / 3)</th>" + M.INDICATORS.map(function (i) {
+    return '<th class="num" title="' + esc(i.label) + '">' + i.ruleId + "</th>";
+  }).join("") + "</tr></thead>";
+  var body = M.VARIABLES.map(function (v, vi) {
+    return "<tr><td><a href='how.html#rule-" + v.ruleId + "'>" + v.ruleId + " " + esc(v.label) + "</a></td>" +
+      M.INDICATORS.map(function (i) {
+        return '<td class="num">' + v.options.map(function (o, oi) {
+          var d = o.effects[i.id] || 0, s = d ? num(d) : "·";
+          return oi === state[vi] ? '<span class="sel">' + s + "</span>" : s;
+        }).join(" / ") + "</td>";
+      }).join("") + "</tr>";
+  }).join("");
+  byId("matrix").innerHTML = head + "<tbody>" + body + "</tbody>";
+
+  byId("fired-interactions").innerHTML = r.fired.length
+    ? r.fired.map(function (f) {
+        var deltas = Object.keys(f.branch.effects).map(function (k) { return num(f.branch.effects[k]) + " " + esc(idOf(k).label); }).join(", ");
+        return '<div class="branch"><b><a href="how.html#int-' + f.interaction.id + '">' + f.interaction.id + "</a> " +
+          esc(f.interaction.name) + "</b> — " + esc(f.branch.label) + "<br>" +
+          '<span class="muted">' + esc(f.branch.reason) + "</span><br>" +
+          "<b>Effects:</b> " + deltas + srcTags(f.interaction.sources) + "</div>";
+      }).join("")
+    : '<p class="muted">No interaction fires for this combination. Change two related decisions (for example Connectivity and Power) to see one activate.</p>';
+
+  byId("math-traces").innerHTML = M.INDICATORS.map(function (i) {
+    var terms = r.trace[i.id].map(function (t) {
+      return '<span class="' + (t.delta > 0 ? "plus" : "minus") + '">' + (t.delta > 0 ? "+ " : "− ") + Math.abs(t.delta) + "</span>" +
+        ' <span class="muted">(' + esc(t.label) + ")</span>";
+    }).join("  ");
+    return "<h4>" + i.ruleId + " · " + esc(i.label) + "</h4><div class='math'>50 " +
+      (terms || "<span class='muted'>(no rule affects this indicator)</span>") +
+      " = <span class='res'>" + r.raw[i.id] + "</span>" +
+      (r.capped[i.id] ? " → capped at <span class='res'>" + r.scores[i.id] + "</span>" : "") + "</div>";
+  }).join("");
+
+  $$(".preset-btn[data-preset]").forEach(function (b) {
+    var ps = M.PRESETS[+b.getAttribute("data-preset")].state;
+    b.classList.toggle("active", ps.every(function (x, k) { return x === state[k]; }));
+  });
+  updateLens();
+}
+
+function updateLens() {
+  var def = M.LENSES.filter(function (l) { return l.id === lens; })[0] || M.LENSES[0];
+  $$("#lens-buttons [data-lens]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-lens") === lens); });
+  byId("lens-note").innerHTML = "<b>" + esc(def.label) + ":</b> " + esc(def.note);
+  $$(".ind", byId("indicators-body")).forEach(function (box) {
+    box.classList.toggle("dim", def.focus.indexOf(box.getAttribute("data-ind")) === -1);
+  });
+}
+
+function summaryText(r) {
+  var lines = ["PARA SA LAHAT — decision configuration (hypothetical, not a prediction)", ""];
+  lines.push("DECISIONS");
+  r.decisions.forEach(function (d) { lines.push("  " + d.variable.ruleId + " " + d.variable.label + ": " + d.option.label); });
+  lines.push("", "INDICATORS (0-100, 50 = neutral)");
+  M.INDICATORS.forEach(function (i) { lines.push("  " + i.ruleId + " " + i.label + ": " + r.scores[i.id] + " (raw " + r.raw[i.id] + ")"); });
+  lines.push("", "INTERACTIONS THAT FIRED");
+  if (!r.fired.length) lines.push("  none");
+  r.fired.forEach(function (f) {
+    lines.push("  " + f.interaction.id + " " + f.interaction.name + " — " + f.branch.label + ": " +
+      Object.keys(f.branch.effects).map(function (k) { return num(f.branch.effects[k]) + " " + idOf(k).label; }).join(", "));
+  });
+  lines.push("", "NON-COMPENSATORY CONSTRAINTS");
+  lines.push(r.flags.length ? r.flags.map(function (f) { return "  ! " + f.label; }).join("\n") : "  none fired");
+  lines.push("", "Descriptive mean (NOT a verdict): " + r.mean);
+  lines.push("All weights are illustrative ordinal index points. See how.html for sources and assumptions.");
+  return lines.join("\n");
+}
+
+update();
+})();
+</script>
+<script src="assets/review.js"></script>
+</body></html>

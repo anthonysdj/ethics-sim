@@ -1,1047 +1,126 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ilaw Simulator</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>Ilaw · Home</title>
+<meta name="claude:search" content="Ilaw (Para Sa Lahat) digital learning ethics simulator home: the problem, three mandated areas, stakeholders, two configurations compared, group, video">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-/* Layout: one screen. Decisions in a left side nav, map in the centre, consequences on the right. Single dark night-sea theme by choice. */
-:root {
-  --sea: #0b1b2b; --sea2: #10263b; --panel: #13283d; --line: #24405c;
-  --text: #e8eef4; --muted: #93a8bc; --light: #ffd166; --sel: #2a2a1a;
-  --good: #5cc98a; --warn: #f0b44c; --bad: #ef6f6c;
-  --display: "Fraunces", Georgia, serif; --body: "Inter", system-ui, sans-serif;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { height: 100%; }
-body { margin: 0; background: var(--sea); color: var(--text); font: 13px/1.4 var(--body);
-  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
-.app { height: 100%; display: grid; gap: 10px;
-  grid-template-columns: 290px minmax(0, 1fr) 270px; grid-template-rows: auto minmax(0, 1fr); }
-header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-header h1 { font: 600 1.6rem/1 var(--display); margin: 0; color: var(--light); }
-header p { margin: 0; color: var(--muted); }
-.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; min-height: 0; overflow: auto; }
-.pane h2 { font: 600 12px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
-
-/* Side nav: decisions */
-.dec { margin-bottom: 9px; }
-.dec h3 { margin-bottom: 5px !important; }
-.dec h3 { margin: 0 0 5px; font-size: 13px; font-weight: 600; }
-.opts { display: grid; gap: 4px; }
-.opts button { text-align: left; padding: 4px 8px; border-radius: 6px; flex: 1 1 auto; font-size: 12px; border: 1px solid var(--line);
-  background: var(--sea2); color: var(--text); font: inherit; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
-.opts button[aria-pressed="true"] { border-color: var(--light); background: var(--sel); color: var(--light); font-weight: 600; }
-.opts button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
-.cost { color: var(--muted); font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.budget { position: sticky; bottom: -10px; z-index: 1; background: var(--panel); padding: 8px 0 2px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.budget b { font-size: 15px; }
-.budget.over b { color: var(--bad); }
-
-/* Map */
-.mapPane { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-.mapBox { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-svg { width: 100%; height: 100%; display: block; }
-.school { cursor: pointer; }
-.school:focus { outline: none; }
-.school:focus .ring, .school.sel .ring { stroke: var(--text); }
-.school .sprite { image-rendering: pixelated; transition: filter .5s ease; }
-.school:focus .sprite, .school.sel .sprite { outline: none; }
-.school.sel .lbl, .school:focus .lbl { text-decoration: underline; }
-.mapBox { position: relative; }
-.tip { position: absolute; z-index: 2; width: min(300px, 90%); background: var(--sea2); border: 1px solid var(--light); border-radius: 8px; padding: 8px 10px; color: var(--muted); font-size: 12px; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
-.tip { width: min(330px, 92%); }
-.tip strong { color: var(--text); font-size: 14px; }
-.tip .sec { color: var(--text); font-weight: 600; margin: 8px 0 4px; display: flex; justify-content: space-between; }
-.tip .rows { display: grid; gap: 4px; }
-.tip .r { display: grid; grid-template-columns: 18px minmax(0, 1fr) 64px 30px; gap: 6px; align-items: center; }
-.tip .r.combo .lbl { color: var(--light); }
-.tip .ic { width: 16px; height: 16px; color: var(--muted); }
-.tip .r.combo .ic { color: var(--light); }
-.tip .lbl { line-height: 1.25; }
-.tip .meter { height: 6px; background: var(--panel); border-radius: 3px; overflow: hidden; }
-.tip .meter i { display: block; height: 100%; border-radius: 3px; }
-.tip .div { position: relative; height: 6px; background: var(--panel); border-radius: 3px; }
-.tip .div::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
-.tip .div i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
-.tip .r.pts { grid-template-columns: 18px minmax(0, 1fr) 40px; }
-.tip .num.mid, .lvrow b.mid { color: var(--warn); }
-.tip .gate { margin-top: 6px; padding: 4px 6px; border: 1px solid var(--light); border-radius: 6px; color: var(--light); font-size: 11.5px; }
-.tip .r.pts small { color: var(--muted); }
-.leg { display: flex; flex-wrap: wrap; gap: 1px 10px; margin-top: 3px; font-size: 11px; color: var(--muted); }
-.leg:empty { display: none; }
-.leg b { font-variant-numeric: tabular-nums; }
-.leg .lc { color: var(--light); }
-.formula { background: var(--sea2); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
-.formula b { color: var(--light); }
-.formula span { color: var(--muted); }
-.tip .r.prof { grid-template-columns: 18px minmax(0, 1fr) 60px 48px; }
-.tip .why { display: block; color: var(--text); opacity: .85; font-size: 11.5px; margin-top: 1px; }
-.tip .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; color: var(--text); font-weight: 600; }
-.tip .total b { font-size: 22px; font-variant-numeric: tabular-nums; }
-.ind small.bd { white-space: normal; color: var(--muted); line-height: 1.35; }
-.ind small.bd b { font-weight: 600; }
-.tip .cap { color: var(--muted); font-size: 11px; }
-.tip .cap { display: block; margin-top: 4px; }
-.tip { width: min(600px, 96%) !important; }
-.tip .tcols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.tip .tcol:last-child { border-left: 1px solid var(--line); padding-left: 14px; }
-.tip .tcol:last-child .total { border-top: 0; margin-top: 8px; padding-top: 0; }
-@media (max-width: 640px) { .tip .tcols { grid-template-columns: 1fr; } .tip .tcol:last-child { border-left: 0; padding-left: 0; } } .tip .r.adds { grid-template-columns: 18px minmax(0, 1fr) auto; } .tip .r.adds .num { white-space: nowrap; color: var(--text); font-weight: 600; text-align: right; } .tip .r.adds .lbl small i { font-style: normal; opacity: .75; }
-.tip .r.adds .num .of { color: var(--muted); font-size: 10.5px; font-weight: 400; }
-.tip .cap b { font-weight: 600; } .tip .cap b.mid { color: var(--warn); }
-.tip { width: min(290px, 90%); }
-.tip .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-.combos { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
-.combos:empty::before { content: "No interactions active"; color: var(--muted); }
-.combos span { background: var(--sel); border: 1px solid var(--light); color: var(--light); border-radius: 999px; padding: 3px 10px; animation: pop .35s ease-out; }
-@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
-
-/* Consequences */
-.ind { margin-bottom: 7px; }
-.ind .row { display: flex; justify-content: space-between; gap: 8px; }
-.ind .v { font-weight: 600; font-variant-numeric: tabular-nums; }
-.ind .bar { height: 7px; background: var(--sea2); border-radius: 4px; overflow: hidden; margin-top: 3px; }
-.ind .bar i { display: block; height: 100%; border-radius: 4px; transition: width .3s; }
-.guideBtn { margin-left: auto; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--light); background: var(--sel); color: var(--light); font: 600 13px var(--body); cursor: pointer; }
-.guideBtn:focus-visible, .ghead button:focus-visible { outline: 2px solid var(--light); outline-offset: 2px; }
-.guide { position: fixed; inset: 0; z-index: 20; background: rgba(5, 12, 20, .75); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.guide[hidden] { display: none !important; }
-.gbox { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; width: min(1100px, 100%); max-height: 100%; overflow: auto; padding: 16px 20px; }
-.ghead { display: flex; justify-content: space-between; align-items: center; position: sticky; top: -16px; background: var(--panel); padding: 4px 0 8px; z-index: 1; }
-.ghead h2 { font: 600 1.3rem var(--display); color: var(--light); margin: 0; }
-.ghead button { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--sea2); color: var(--text); font: inherit; cursor: pointer; }
-.gbox section { margin-top: 14px; }
-.gbox h3 { margin: 0 0 2px; font-size: 15px; }
-.gbox section > p { margin: 0 0 8px; color: var(--muted); font-size: 12px; max-width: 80ch; }
-.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.gcard { background: var(--sea2); border-radius: 8px; padding: 8px 10px; }
-.gsub { margin: 6px 0 2px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.08); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.gtabs { display: flex; gap: 6px; margin: 2px 0 6px; flex-wrap: wrap; }
-.gtabs button { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--sea2); color: var(--muted); font: 600 12px var(--body); cursor: pointer; }
-.gtabs button.on { border-color: var(--light); color: var(--light); background: var(--sel); }
-.gdec { margin-top: 12px; } .gdec h3 { margin: 0 0 6px; font-size: 13px; color: var(--light); text-transform: uppercase; letter-spacing: .06em; }
-.gopt { font-size: 13px; color: var(--text); margin: 0 0 4px; }
-.gline { font-size: 12px; color: var(--muted); margin: 2px 0; line-height: 1.45; }
-.gline b { color: var(--text); } .gline .pos { color: var(--good); } .gline .neg { color: var(--bad); } .gline .mid { color: #f2b84b; }
-.gline.lc { color: var(--light); }
-.chips { display: grid; grid-template-columns: minmax(0,1fr) repeat(3, auto); align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin: 3px 0; }
-.chips .pl { color: var(--text); }
-.chip { display: inline-flex; gap: 4px; align-items: baseline; padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,.05); }
-.chip i { font-style: normal; font-size: 10px; text-transform: uppercase; color: var(--muted); }
-.chip b.p20 { color: var(--good); } .chip b.p10 { color: #f2b84b; } .chip b.p0 { color: var(--bad); }
-.gmx { width: 100%; border-collapse: collapse; font-size: 12px; }
-.gmx th, .gmx td { padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: center; vertical-align: top; }
-.gmx th { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
-.gmx td:first-child, .gmx th:first-child, .gmx td:last-child, .gmx th:last-child { text-align: left; }
-.gmx tr.dh td { color: var(--light); font-weight: 600; padding-top: 10px; text-transform: uppercase; font-size: 11px; letter-spacing: .05em; }
-.gmx td.p20 { color: var(--good); } .gmx td.p10 { color: #f2b84b; } .gmx td.p0 { color: var(--bad); }
-.gmx td.eff { color: var(--muted); font-size: 11px; } .gmx td.eff span { display: block; } .gmx td.eff span.lc { color: var(--light); }
-.gmx .vl small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; }
-.gt { margin-top: 18px; max-width: 640px; }
-.gtab td small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
-.gtab th.pos { color: var(--good); } .gtab th.mid { color: #f2b84b; } .gtab th.neg { color: var(--bad); }
-.gtab td.why { font-size: 11.5px; color: var(--muted); font-weight: 400; text-align: left; }
-.gtab td.pos { color: var(--good); font-weight: 600; } .gtab td.mid { color: #f2b84b; font-weight: 600; } .gtab td.neg { color: var(--bad); font-weight: 600; }
-.ind.overall { border-bottom: 1px solid var(--line); padding-bottom: 7px; } .ind.overall .row { font-weight: 600; color: var(--text); }
-.glay { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; margin-top: 8px; align-items: start; }
-.gside { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 40px; }
-.gside button { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
-.gside button small { color: var(--muted); font-size: 11.5px; }
-.gside button:hover { background: var(--sea2); }
-.gside button[aria-selected="true"] { background: var(--sel); border-color: var(--light); }
-.gside button[aria-selected="true"] b { color: var(--light); }
-.gpane { min-width: 0; }
-.gpane h3 { margin: 2px 0 0; font-size: 17px; color: var(--light); }
-.gseg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
-.gseg button { padding: 6px 12px; border: 0; background: var(--sea2); color: var(--muted); font: 600 12.5px var(--body); cursor: pointer; }
-.gseg button[aria-pressed="true"] { background: var(--sel); color: var(--light); }
-.gtw { overflow-x: auto; margin-top: 6px; }
-.gtab tr.cur td { background: var(--sel); }
-.gtab tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--light); }
-.gnotes { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; color: var(--muted); max-width: 72ch; }
-.gnotes b { color: var(--text); }
-.gnotes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
-.gside button:focus-visible, .gseg button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
-@media (max-width: 760px) { .glay { grid-template-columns: 1fr; } .gside { position: static; flex-direction: row; overflow-x: auto; } .gside button { flex: 0 0 auto; } }
-.gtop { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.gtop h3 { margin: 0; }
-.gstyle { display: inline-flex; gap: 4px; }
-.gstyle button { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 12px var(--body); cursor: pointer; }
-.gstyle button[aria-pressed="true"] { border-color: var(--light); color: var(--light); background: var(--sel); }
-.pt { display: inline-grid; place-items: center; min-width: 30px; height: 24px; border-radius: 12px; font-weight: 700; font-size: 12.5px; }
-.pt.pos { background: rgba(96, 201, 138, .18); color: var(--good); } .pt.mid { background: rgba(242, 184, 75, .18); color: #f2b84b; } .pt.neg { background: rgba(231, 111, 81, .18); color: var(--bad); }
-.gtab.vg td, .gtab.vg th { text-align: center; } .gtab.vg td:first-child, .gtab.vg th:first-child { text-align: left; }
-.gtab.vg td small { display: block; color: var(--muted); font-size: 11px; }
-.gtab.vg th small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
-.gtab .curc { background: var(--sel); } .gtab th.curc { color: var(--light); }
-.gtab tr.tot td { font-weight: 600; color: var(--text); border-top: 1px solid var(--line); }
-.gtab .ic, .stat .ic, .gc header .ic, .price .ic { width: 15px; height: 15px; vertical-align: -3px; color: var(--muted); }
-.gcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
-.gc { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: linear-gradient(180deg, var(--sea2), var(--panel)); display: flex; flex-direction: column; gap: 8px; }
-.gc.on { border-color: var(--light); box-shadow: 0 0 0 1px var(--light), 0 0 18px rgba(255, 209, 102, .18); }
-.gc .eq { position: absolute; top: -9px; right: 10px; background: var(--light); color: #1a1a10; font: 700 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; }
-.gc header { display: flex; align-items: center; gap: 6px; }
-.gc header .ic { width: 20px; height: 20px; color: var(--light); }
-.gc h4 { margin: 0; font: 600 15px var(--display); color: var(--text); flex: 1; }
-.gc .price { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--light); font-weight: 600; white-space: nowrap; }
-.gc .flav { margin: 0; font-style: italic; color: var(--muted); font-size: 12px; }
-.gc .dep { font-size: 11.5px; color: var(--muted); } .gc .dep b { color: var(--text); }
-.lamps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.lamp { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0; border-radius: 6px; background: rgba(0,0,0,.2); }
-.lamp .ic { width: 18px; height: 18px; }
-.lamp i { font-style: normal; font-size: 9.5px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.lamp b { font-size: 11px; }
-.lamp.l20 { background: rgba(255, 209, 102, .12); } .lamp.l20 .ic { color: var(--light); filter: drop-shadow(0 0 5px rgba(255, 209, 102, .9)); } .lamp.l20 b { color: var(--good); }
-.lamp.l10 .ic { color: #8c6c2a; } .lamp.l10 b { color: #f2b84b; }
-.lamp.l0 .ic { color: #3a4a5c; } .lamp.l0 b { color: var(--bad); }
-.stats { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
-.stat { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.stat b { font-variant-numeric: tabular-nums; color: var(--text); } .stat b.pos { color: var(--good); } .stat b.neg { color: var(--bad); }
-.efs { display: flex; flex-wrap: wrap; gap: 6px 16px; } .ef { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.gtab .ic, .stat .ic, .gc .ic, .ef .ic { display: inline-block; }
-.ptag { display: block; width: max-content; margin: 2px 0; background: var(--light); color: #1a1a10; font: 700 9.5px var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 999px; }
-.gtab th .ptag { margin: 0 auto 3px; }
-.aff { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 2px 0 12px; }
-.affl { align-self: center; font: 600 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 2px; }
-.affc { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; border-radius: 8px; border: 1px dashed var(--line); color: #5d7086; font-size: 12px; }
-.affc .ic { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
-.affc.on { border: 1px solid var(--light); background: var(--sel); color: var(--text); }
-.affc.on .ic { color: var(--light); }
-.affc small { color: var(--muted); font-size: 10.5px; }
-.gtab .tick { color: var(--good); font-weight: 700; } .gtab.vg td small { display: block; }
-.gtab .was { text-decoration: line-through; color: var(--muted); font-size: 12px; margin-right: 2px; }
-.gtab td.wk { text-align: left; font-size: 12px; } .gtab td.wk .ok { color: var(--good); font-weight: 600; } .gtab td.wk .no { color: var(--bad); font-weight: 600; }
-.gtab.vg th small, .gtab tr.tot td small { display: block; font-weight: 400; color: var(--muted); font-size: 10.5px; }
-.lamp b s { color: var(--muted); font-weight: 400; }
-.emap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 4px 0 6px; }
-.emcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.eml { font: 700 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--light); }
-.eml small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); font-size: 11.5px; }
-.emcol:last-child .eml { color: var(--muted); }
-.em { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: rgba(0,0,0,.15); }
-.em.main { border-color: var(--light); background: var(--sel); padding: 12px; }
-.emh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--text); }
-.emh .ic { width: 16px; height: 16px; color: var(--light); display: inline-block; }
-.em.main .emh b { font-size: 15px; }
-.emh .how { color: var(--muted); font-size: 11.5px; }
-.emh .sw { margin-left: auto; font-size: 11.5px; color: var(--light); font-weight: 600; }
-.trk { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--bad), var(--warn), var(--good)); opacity: .55; margin: 10px 6px 6px; }
-.em.main .trk { height: 8px; opacity: .7; }
-.trk .dt { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--text); border: 2px solid var(--panel); }
-.trk .dt.cur { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--light); box-shadow: 0 0 6px rgba(255,209,102,.8); }
-.opts2 { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11.5px; color: var(--muted); }
-.opts2 .me { color: var(--light); } .opts2 b { color: var(--text); } .opts2 .me b { color: var(--light); }
-.emnone { font-size: 11.5px; color: #5d7086; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
-.emnone .ic { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; margin-right: 3px; }
-.gdiv { margin: 18px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); font: 700 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-@media (max-width: 760px) { .emap { grid-template-columns: 1fr; } }
-.ebs { display: grid; gap: 4px; margin-top: 8px; }
-.eb { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
-.eb .ebt { height: 8px; border-radius: 4px; background: rgba(255,255,255,.06); overflow: hidden; }
-.eb .ebt i { display: block; height: 100%; border-radius: 4px; }
-.eb b { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
-.eb.me { color: var(--light); } .eb.me b { color: var(--light); }
-.eb em { font-style: normal; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; background: var(--light); color: #1a1a10; padding: 0 5px; border-radius: 999px; margin-left: 4px; font-weight: 700; }
-.aff2 { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; margin: 14px 0 12px; align-items: start; }
-.aff2 > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
-.aff2 .affl { flex-basis: 100%; }
-.affc strong { font: 700 18px var(--display); font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.1; }
-.affc.main strong { color: #1a1a10; }
-.affc.main { background: var(--light); border-color: var(--light); color: #1a1a10; } .affc.main .ic { color: #1a1a10; } .affc.main small { color: #3d3a20; }
-@media (max-width: 760px) { .aff2 { grid-template-columns: 1fr; } }
-.ovg { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 6px; }
-.ov { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: rgba(0,0,0,.15); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.ov header { display: flex; align-items: center; gap: 8px; }
-.ov header .ic { width: 18px; height: 18px; color: var(--light); display: inline-block; }
-.ov h4 { margin: 0; flex: 1; font: 600 14.5px var(--display); color: var(--text); }
-.ov header b { font: 700 20px var(--display); font-variant-numeric: tabular-nums; }
-.ovbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; } .ovbar i { display: block; height: 100%; }
-.ovsub { margin-top: 4px; font: 700 10.5px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.ovl { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12px; }
-.ovl li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; color: var(--muted); }
-.ovl em { font-style: normal; color: var(--text); } .ovl b { color: var(--light); font-variant-numeric: tabular-nums; text-align: right; }
-.ovm { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
-.ovm b { color: var(--light); }
-.ov .ovp { font-size: 12px; color: var(--light); }
-.ovl li .ic { width: 14px; height: 14px; display: inline-block; color: var(--muted); }
-.dvt { border-bottom: 1px dotted currentColor; cursor: help; justify-self: end; }
-.ovl li b.pos { color: var(--good); } .ovl li b.neg { color: var(--bad); }
-.ov header h4 { font-size: 13.5px; }
-.ovall { font-size: 13px; color: var(--muted); } .ovall b { font: 700 20px var(--display); margin-left: 4px; }
-.gstyle button:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
-.gt h3 { margin: 0 0 6px; font-size: 15px; color: var(--light); }
-.gtab { width: 100%; border-collapse: collapse; font-size: 13px; }
-.gtab th { text-align: left; font-weight: 600; color: var(--text); padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.gtab td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--text); font-variant-numeric: tabular-nums; }
-.gtab td:first-child { color: var(--muted); }
-.gtab tr.sub td { color: var(--text); font-weight: 600; padding-top: 10px; border-bottom: 1px solid var(--line); }
-.gtab tr.eff td:first-child { color: var(--muted); }
-.gn { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
-.gcard h4 { margin: 0 0 4px; font-size: 12px; color: var(--text); }
-.grow { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); padding: 1px 0; }
-.grow b { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
-.grow.lc span { color: var(--light); }
-.grow b.pos, .lvrow b.pos { color: var(--good); } .grow b.neg, .lvrow b.neg { color: var(--bad); }
-.lvrow { display: grid; grid-template-columns: minmax(0, 1fr) 40px 40px 40px; gap: 4px; font-size: 12px; color: var(--muted); padding: 1px 0; }
-.lvrow b { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
-.lvhead span { text-align: right; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
-.lvhead span:first-child { text-align: left; }
-.ind small { color: var(--muted); font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar.stack { display: flex; gap: 0; }
-.bar.stack i.seg { border-radius: 0; border-right: 1px solid var(--panel); opacity: .8; }
-.bar.stack i.seg.on { opacity: 1; outline: 2px solid var(--text); outline-offset: -2px; }
-.vtab { display: grid; gap: 2px; margin-top: 4px; font-size: 11px; color: var(--muted); }
-.vr { display: grid; grid-template-columns: 70px minmax(0, 1fr) 26px 40px; gap: 6px; align-items: center; padding: 0 4px; border-radius: 4px; }
-.vr.head { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
-.vr.on { background: var(--sea2); color: var(--text); }
-.vr .mini { height: 5px; background: var(--sea2); border-radius: 3px; overflow: hidden; }
-.vr .mini i { display: block; height: 100%; }
-.vr .vs, .vr .vc { text-align: right; font-variant-numeric: tabular-nums; }
-.vr .vc { color: var(--text); }
-details { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
-summary { cursor: pointer; font-weight: 600; }
-.rules h4 { margin: 8px 0 2px; font-size: 12px; }
-.rules ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
-.rules li.combo { color: var(--light); }
-.pos { color: var(--good); } .neg { color: var(--bad); }
-.note { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
-
-@media (max-width: 900px) {
-  html, body { height: auto; }
-  .app { height: auto; grid-template-columns: 1fr; grid-template-rows: auto; }
-  .mapPane { order: -1; }
-  .mapBox { height: 300px; flex: none; }
-  .budget { position: static; }
-}
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-.mm { border-bottom: 1px dotted var(--light); color: var(--light); cursor: help; }
-.mmtip { position: fixed; z-index: 100; width: min(380px, calc(100vw - 16px)); background: var(--sea2); border: 1px solid var(--light); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,.45); pointer-events: none; }
-.mmtip p { margin: 6px 0; color: var(--muted); } .mmtip table { width: 100%; border-collapse: collapse; }
-.mmtip td { padding: 2px 0; border-bottom: 1px solid var(--line); } .mmtip td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
-.mmtip i { color: var(--muted); font-style: normal; } .mmtip tr.t td { font-weight: 700; border-bottom: 0; } .mmtip .pl { font-size: 11px; }
-.gsec { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
-.gsech { margin: 0 0 4px; font: 600 15px var(--display); color: var(--light); }
-.gnotes { margin-top: 24px !important; }
-
-
-/* ===== Geist-style theme layer: black, monochrome, hairline borders, Geist / Geist Mono ===== */
-:root {
-  --sea: #18181b; --sea2: #232327; --panel: #202024; --line: #34343a;
-  --text: #ededed; --muted: #a1a1a1; --light: #fff; --sel: #1a1a1a;
-  --good: #3ecf8e; --warn: #f5a524; --bad: #f2555a; --blue: #3291ff;
-  --display: "Geist", system-ui, sans-serif; --body: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
-  color-scheme: dark;
-}
-body { background: #18181b; color: var(--text); font: 13px/1.5 var(--body); -webkit-font-smoothing: antialiased;
-  background-image: radial-gradient(800px 360px at 50% -120px, rgba(255,255,255,.07), transparent 70%); background-repeat: no-repeat; }
-.app > header { margin: -10px calc(-1 * max(12px, env(safe-area-inset-left, 0px))) 0; padding: 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); align-items: center; background: rgba(24,24,27,.8); backdrop-filter: blur(8px); }
-.app > header h1 { font: 700 1.35rem/1 var(--display); letter-spacing: -.04em; color: #fff; }
-.app > header p { color: var(--muted); }
-.guideBtn { background: #fff; color: #000; border: 1px solid #fff; border-radius: 999px; padding: 7px 16px; font: 500 13px var(--body); }
-.guideBtn:hover { background: #ccc; border-color: #ccc; }
-.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.pane h2, .gsub { font: 500 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.dec h3 { color: #fff; font-weight: 600; letter-spacing: -.01em; }
-.opts button { background: #28282d; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; color: var(--text); transition: border-color .15s, background .15s; }
-.opts button:hover { border-color: #66666e; }
-.opts button[aria-pressed="true"] { background: #fff; border-color: #fff; color: #000; }
-.opts button[aria-pressed="true"] .cost { color: #444; }
-.cost { font-family: var(--mono); font-size: 11.5px; }
-.ind .bar, .tip .meter { background: #34343a; border-radius: 99px; } .ind .bar i { border-radius: 99px; }
-.ind .v, .ovall b { font-family: var(--mono); }
-.budget { background: var(--panel); }
-.mapPane { background: #1c1c20 !important; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px) !important; background-size: 32px 32px !important; }
-.tip, .mmtip { background: #26262b !important; border: 1px solid #44444b !important; border-radius: 12px !important; box-shadow: 0 16px 40px rgba(0,0,0,.45); --light: #fff; }
-.mmtip b, .tip strong { color: #fff; } .mmtip i { color: var(--muted); }
-.mmtip td:last-child, .gtab td { font-family: var(--mono); }
-.gtab td:first-child { font-family: var(--body); white-space: nowrap; }
-/* scoring guide */
-.guide { background: rgba(10,10,12,.6); backdrop-filter: blur(4px); }
-.gbox { background: #202024; border: 1px solid #3a3a40; border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
-.ghead { background: #202024; }
-.ghead h2 { font: 700 1.6rem var(--display); letter-spacing: -.04em; color: #fff; }
-.ghead button { background: #28282d; border: 1px solid #44444b; border-radius: 999px; color: #fff; padding: 6px 14px; }
-.ghead button:hover { border-color: #777; }
-.gside button { background: transparent; border: 1px solid transparent; border-radius: 8px; color: var(--text); }
-.gside button:hover { background: #2a2a2f; }
-.gside button[aria-selected="true"] { background: #303036; border-color: #4a4a52; }
-.gside button[aria-selected="true"] b { color: #fff; }
-.gtop h3, .gpane > h3 { font: 700 22px var(--display); letter-spacing: -.03em; color: #fff; }
-.gsech { font: 600 17px var(--display); letter-spacing: -.02em; color: #fff; }
-.gsec { border-top: 1px solid var(--line); }
-.gtab th { font: 500 11px var(--mono); letter-spacing: .02em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
-.gtab th small { text-transform: none; letter-spacing: 0; font-family: var(--body); }
-.gtab td { border-bottom: 1px solid #2e2e34; }
-.gtab tr.cur, .gtab td.curc, .gtab th.curc { background: #2c2c32 !important; }
-.gtab tr.cur td:first-child { box-shadow: inset 2px 0 0 #fff; }
-.ptag, .eq { background: #fff !important; color: #000 !important; border-radius: 999px !important; }
-.ov { background: #28282d; border: 1px solid var(--line); border-radius: 12px; }
-.ov h4, .ov header h4 { font: 600 14px var(--display) !important; letter-spacing: -.01em; color: #fff; }
-.ov .ovp { color: var(--muted); font-family: var(--mono); font-size: 11px; }
-.ov header .ic { color: #fff; }
-.ovl b { font-family: var(--mono); }
-.gnotes { background: #28282d; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); }
-.gnotes b { color: #fff; }
-.gtab td.mid, .gtab th.mid, .chip b.p10, .gmx td.p10, .gline .mid, .pt.mid { color: var(--warn) !important; }
-.pt { font-family: var(--mono); }
-.mm { color: var(--blue); border-bottom: 1px dashed var(--blue); }
-.dvt { border-bottom: 1px dashed currentColor; }
-.chip, .em, .eb .ebt, .ovbar { background: #2a2a2f; }
-.tip .total .of { color: var(--muted); font-size: 13px; font-weight: 500; }
-.mm.you { cursor: pointer; color: var(--text); border-bottom-color: var(--text); } .mm.on { background: rgba(106,168,255,.16); border-radius: 3px; }
-.gtab tr.shrow > td { padding: 0 0 12px; background: transparent; max-width: 0; }
-.showhow .shs > li, .showhow .shs li { white-space: normal; overflow-wrap: anywhere; }
-.showhow { border: 1px solid var(--line); border-radius: 12px; background: #1c1c20; padding: 12px 14px; font-size: 12.5px; color: var(--text); text-align: left; font-family: var(--body, inherit); }
-.showhow .shh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.showhow .shh b { font-size: 14px; }
-.showhow .shx { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; width: 26px; height: 26px; cursor: pointer; font-size: 15px; line-height: 1; }
-.showhow .shs { margin: 8px 0 0; display: grid; gap: 6px; } .showhow .shs p { margin: 0; white-space: normal; } .showhow .shplan { background: rgba(240,180,76,.10); border: 1px solid rgba(240,180,76,.35); border-radius: 8px; padding: 7px 10px; }
-.showhow .shs > li { line-height: 1.5; } .showhow .shs ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
-.showhow .shn { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
-.showhow .shtab { font-size: 12px; margin-top: 4px; } .showhow .shtab th small { display: block; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; }
-.showhow .shtab td { font-family: var(--mono); } .showhow .shtab td:first-child { font-family: inherit; text-align: left; }
-.showhow .shtab td.neg { color: var(--bad); } .showhow s { color: var(--muted); } .showhow td.neg s { color: var(--bad); text-decoration: none; font-weight: 700; }
-.showhow .ok { color: var(--good); } .showhow .no { color: var(--bad); }
-.showhow .shtry { border: 0; background: #fff; color: #000; font-weight: 600; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 12.5px; }
-.showhow small.shn { display: inline; }
-.ind[data-bar] { cursor: help; border-radius: 6px; } .ind[data-bar]:hover, .ind[data-bar]:focus { outline: 1px solid var(--line); outline-offset: 3px; }
-.mmtip .ftx { color: var(--text); font-family: var(--mono); font-size: 11.5px; } .mmtip .src { font-size: 11px; margin-top: 8px; }
-.mmtip .whyb { margin-top: 8px; padding-top: 8px; border-top: 1px solid #44444b; } .mmtip .whyb p { margin: 2px 0 0; color: var(--text); }
+.stat .n { font: 700 1.9rem/1.1 var(--body); letter-spacing: -.04em; color: #fff; margin-bottom: 6px; }
+.stat .s { font: 500 11px var(--mono); color: var(--muted); margin-top: 8px; }
+.cmp { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: start; }
+.cmp .vs { align-self: center; color: var(--muted); font: 500 12px var(--mono); }
+.crow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #2e2e34; font-size: 14px; }
+.crow:last-child { border-bottom: 0; } .crow b { font-family: var(--mono); }
+.dmap h4 { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+.dmap li { margin-bottom: 6px; } .dmap li b { color: #fff; font-weight: 600; }
+ol.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+ol.steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0; }
+ol.steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #000; font: 600 12px var(--mono); margin-bottom: 8px; }
+ol.steps b { color: #fff; display: block; margin-bottom: 4px; }
+@media (max-width: 700px) { .cmp { grid-template-columns: 1fr; } }
 </style>
 </head><body>
-
-<div class="app">
-  <header>
-    <h1>Ilaw</h1>
-    <p>Design one learning platform for every public school in an island province. See who it lights up and who it leaves in the dark.</p>
-    <div id="mmTip" class="mmtip" role="tooltip" hidden></div>
-    <button id="guideBtn" class="guideBtn" type="button">Scoring guide</button>
-  </header>
-
-  <nav class="pane" aria-label="Platform decisions">
-    <h2>Your decisions</h2>
-    <div id="decs"></div>
-    <div id="budget" class="budget"></div>
+<header class="top">
+  <a class="brand" href="index.html">Ilaw</a>
+  <span class="tag">Para Sa Lahat · digital learning ethics simulator</span>
+  <nav class="sitenav" aria-label="Site">
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="simulator.html">Simulator</a>
+    <a href="how.html">How the Model Works</a>
+    <a href="references.html">References &amp; AI Use</a>
   </nav>
+</header>
 
-  <main class="pane mapPane">
-    <div class="mapBox" id="mapBox"><svg id="map" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the province with six schools. Hover or focus a school to see its scores."></svg><div id="tip" class="tip" role="tooltip" hidden></div></div>
-  </main>
-
-  <aside class="pane" aria-label="Consequences">
-    <h2>Consequences</h2>
-    <div id="inds"></div>
-    <details>
-      <summary>Rules behind the numbers</summary>
-      <div id="rules" class="rules"></div>
-    </details>
-    <p class="note">All values are hypothetical placeholders until each rule is backed by a source.</p>
-  </aside>
-</div>
-
-<div id="guide" class="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-  <div class="gbox">
-    <div class="ghead"><h2 id="guideTitle">Scoring guide</h2><button id="guideClose" type="button">Close</button></div>
-    <p class="note">Step 1: each decision gives every village 0, 10 or 20 points, and some also add whole-province effects. Step 2: each consequence becomes a % with one formula. All values are hypothetical placeholders until each rule is backed by a source.</p>
-    <div id="guideBody"></div>
-  </div>
-</div>
-
-<script src="model.js"></script>
-<script>
-const state = { rollout: "easiest", sync: "online", devices: "byod", power: "grid", data: "full" };
-let selected = null;
-const $ = id => document.getElementById(id);
-const sign = v => (v > 0 ? "+" : "") + Math.round(v);
-const col = v => v >= 70 ? "var(--good)" : v >= 40 ? "var(--warn)" : "var(--bad)";
-const NS = "http://www.w3.org/2000/svg";
-const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
-const fx = (x) => `<span class="${x.value >= 0 ? "pos" : "neg"}">${sign(x.value)}</span>`;
-
-// Map
-const map = $("map");
-const defs = el("defs", {}, map);
-const g = el("radialGradient", { id: "glow" }, defs);
-el("stop", { offset: "0%", "stop-color": "#ffd166", "stop-opacity": "0.95" }, g);
-el("stop", { offset: "100%", "stop-color": "#ffd166", "stop-opacity": "0" }, g);
-// Sea: seamless ocean tile (PixelLab, by Ton), repeated, with a dark wash so the islands stand out.
-const sea = el("pattern", { id: "sea", width: 128, height: 128, patternUnits: "userSpaceOnUse" }, defs);
-el("image", { href: "sprites/ocean.png", x: 0, y: 0, width: 128, height: 128, style: "image-rendering: pixelated" }, sea);
-el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "url(#sea)" }, map);
-el("rect", { x: 0, y: 0, width: 800, height: 480, rx: 8, fill: "#0b1520", opacity: 0.45, stroke: "#34343a" }, map);
-// One generic island (PixelLab, by Ton) under every school, scaled to the school's size and
-// placed so the school sits in the middle of the grass. Every other island is mirrored for variety.
-const ISLAND_SCHOOL = [88, 116, 160]; // same sizes as the school sprites
-SCHOOLS.forEach((s, i) => {
-  const size = ISLAND_SCHOOL[s.income], W = size * 1.7;
-  const gx = s.x, gy = s.y + 34 - size * 0.38; // centre of the grass top
-  const x = gx - W * 128 / 256, y = gy - W * 118 / 256;
-  el("image", { class: "island", href: "sprites/island.png", x, y, width: W, height: W, style: "image-rendering: pixelated",
-    transform: i % 2 ? `translate(${2 * gx} 0) scale(-1 1)` : "" }, map);
-});
-const route = el("path", { d: "M170 330 Q 380 260 575 290 Q 650 220 700 160 M 300 165 Q 380 120 455 110", fill: "none", stroke: "#93a8bc", "stroke-width": 2, "stroke-dasharray": "6 6" }, map);
-const boatText = el("text", { x: 630, y: 262, fill: "#93a8bc", "font-size": 12, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke" }, map); boatText.textContent = "data boat route";
-// School sprites (PixelLab, by Ton): rich = town, medium = income 1, poor = income 0.
-// Full color when the village scores 100; greyer and darker as the score drops (0 = black and white, dark).
-const SPRITE = ["sprites/school-poor.png", "sprites/school-mid.png", "sprites/school-rich.png"];
-const SPR = [62, 82, 112]; // school sizes in proportion (hut < barangay school < town campus), about 70% of the island grass
-const nodes = SCHOOLS.map(s => {
-  const grp = el("g", { class: "school", tabindex: 0, role: "button", "aria-label": s.name }, map);
-  const size = SPR[s.income], cy = s.y + 34 - ISLAND_SCHOOL[s.income] * 0.38 - size * 0.12; // centred on the island grass
-  const glow = el("circle", { cx: s.x, cy, r: 40, fill: "url(#glow)" }, grp);
-  const img = el("image", { class: "sprite", href: SPRITE[s.income], x: s.x - size / 2, y: cy - size / 2, width: size, height: size }, grp);
-  const dot = el("circle", { cx: s.x, cy, r: 0, fill: "none" }, grp);
-  const label = el("text", { class: "lbl", x: s.x, y: s.y + 50, "text-anchor": "middle", fill: "#e8eef4", "font-size": 14, "font-weight": 600, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke" }, grp);
-  label.textContent = s.name;
-  const sc = el("text", { x: s.x, y: s.y + 66, stroke: "#14202c", "stroke-width": 3, "paint-order": "stroke", "text-anchor": "middle", fill: "#93a8bc", "font-size": 13 }, grp);
-  const show = () => { selected = s.id; render(); };
-  const hide = () => { if (selected === s.id) { selected = null; render(); } };
-  grp.addEventListener("mouseenter", show);
-  grp.addEventListener("mouseleave", hide);
-  grp.addEventListener("focus", show);
-  grp.addEventListener("blur", hide);
-  grp.addEventListener("click", show);
-  return { grp, glow, img, dot, sc };
-});
-
-// Decisions side nav
-DECISIONS.forEach(d => {
-  const box = document.createElement("div"); box.className = "dec";
-  box.innerHTML = `<h3>${d.label}</h3><div class="opts"></div>`;
-  d.options.forEach(o => {
-    const b = document.createElement("button");
-    b.id = `opt-${d.id}-${o.id}`;
-    b.innerHTML = `<span>${o.label}</span><span class="cost">₱${COST[d.id][o.id]}M</span>`;
-    b.addEventListener("click", () => { state[d.id] = o.id; render(); });
-    box.querySelector(".opts").appendChild(b);
-  });
-  $("decs").appendChild(box);
-});
-
-// Tooltip helpers: icons, profile meters, effect bars
-const ICON = {
-  signal: '<path d="M2 14h2v-3H2zm4 0h2V8H6zm4 0h2V5h-2zm4 0h2V2h-2z" fill="currentColor"/>',
-  power: '<path d="M9 1 3 9h4l-1 6 6-8H8z" fill="currentColor"/>',
-  access: '<path d="M1 11h14l-2 3H3zM8 2v8M8 2l5 6H8" fill="none" stroke="currentColor" stroke-width="1.5"/>',
-  income: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 5h3a2 2 0 0 1 0 4H6V5zm0 4v3M5 7h6" fill="none" stroke="currentColor" stroke-width="1.3"/>',
-  sync: '<path d="M3 7a5 5 0 0 1 9-2M13 9a5 5 0 0 1-9 2M12 1v4H8M4 15v-4h4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
-  devices: '<rect x="4" y="1.5" width="8" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="12" r="0.9" fill="currentColor"/>',
-  rollout: '<path d="M3 15V2l9 3-9 3" fill="none" stroke="currentColor" stroke-width="1.5"/>',
-  hosting: '<path d="M4.5 12.5h7.5a3 3 0 0 0 .4-6A4.5 4.5 0 0 0 3.8 7.6 2.5 2.5 0 0 0 4.5 12.5z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
-  data: '<ellipse cx="8" cy="4" rx="5" ry="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2" fill="none" stroke="currentColor" stroke-width="1.4"/>',
-  combo: '<path d="M8 1l2 5h5l-4 3 2 6-5-4-5 4 2-6-4-3h5z" fill="currentColor"/>',
-  privacy: '<path d="M8 1.5 2.5 3.5v4c0 3.3 2.3 5.9 5.5 7 3.2-1.1 5.5-3.7 5.5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
-  base: '<circle cx="8" cy="8" r="3" fill="currentColor"/>',
-  leaf: '<path d="M3 13C3 6 8 2 14 2c0 6-4 11-11 11zM3 13l6-6" fill="none" stroke="currentColor" stroke-width="1.5"/>',
-  scale: '<path d="M8 2v12M4 14h8M3 5h10M3 5l-2 5h4zM13 5l-2 5h4z" fill="none" stroke="currentColor" stroke-width="1.3"/>',
-  coin: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 5h3a1.5 1.5 0 0 1 0 3H6zM6 5v6M5 6.5h6" fill="none" stroke="currentColor" stroke-width="1.2"/>',
-  lock: '<rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/>',
-  bulb: '<path d="M8 1.5a4.5 4.5 0 0 0-2.5 8.2V12h5V9.7A4.5 4.5 0 0 0 8 1.5zM6 14h4" fill="none" stroke="currentColor" stroke-width="1.4"/>',
-};
-const icon = k => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ICON.base}</svg>`;
-function meterRow(k, s) {
-  const levels = TRAITS[k].levels, i = s[k], top = levels.length - 1;
-  const pct = top ? [12, 55, 100][Math.round(i / top * 2)] : 100, c = ["var(--bad)", "var(--warn)", "var(--good)"][Math.round(i / top * 2)];
-  return `<div class="r prof">${icon(k === "internet" ? "signal" : k)}<span class="lbl">${TRAITS[k].label}</span><div class="meter"><i style="width:${pct}%;background:${c}"></i></div><span class="num" style="font-weight:400">${levels[i]}</span></div>`;
-}
-const profileRows = s => TRAIT_KEYS.map(k => meterRow(k, s)).join("");
-const ptsCls = p => p >= 20 ? "pos" : p >= 10 ? "mid" : "neg";
-
-// Plain-language reason for a decision's points at this village
-function why(v, s, x) {
-  const d = state, t = k => traitName(k, s);
-  if (v === "rollout") {
-    const r = VILLAGE.rollout[d.rollout];
-    const first = d.rollout === "all" ? "Everyone is served at the same time." : x.order === 20 ? `${r.trait === "income" ? "Income" : "Access"} ${t(r.trait)}, so it is served first.` : `${r.trait === "income" ? "Income" : "Access"} ${t(r.trait)}, so it is served later.`;
-    return `${first} ${x.works ? `Order ${x.order}.` : `Order ${x.order}, but it can't use the platform, so 0.`}`;
-  }
-  const r = VILLAGE[v][d[v]];
-  if (!r.trait) return `Always ${r.pts}: ${r.why}.${x.works ? "" : " It can't use the platform, so 0."}`;
-  const base = `${TRAITS[r.trait].label} ${t(r.trait)} gives ${rulePts(r, s)}: ${r.why}.`;
-  return x.works || !rulePts(r, s) ? base : `${base} It can't use the platform, so 0.`;
-}
-
-// ---------- Scoring guide ----------
-const sgn = v => (v > 0 ? "+" : "") + v;
-function decisionTable(d) {
-  const opts = d.options;
-  // Table 1: one row per option. Columns 20 / 10 / 0 list the village levels that earn those points.
-  const cols = [20, 10, 0].filter(p => opts.some(o => { const r = VILLAGE[d.id][o.id]; return typeof r.pts === "number" ? r.pts === p : r.pts.includes(p); }));
-  const head = `<tr><th>Option</th><th>Depends on village</th>${cols.map(p => `<th class="${ptsCls(p)}">${p}</th>`).join("")}<th>Why</th></tr>`;
-  const rows = opts.map(o => { const r = VILLAGE[d.id][o.id];
-    const cells = cols.map(p => { if (!r.trait) return `<td>${r.pts === p ? "any village" : ""}</td>`;
-      const lv = TRAITS[r.trait].levels.filter((_, i) => r.pts[i] === p); return `<td>${lv.join(", ")}</td>`; }).join("");
-    return `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b>${state[d.id] === o.id ? `<span class="ptag">Your pick</span>` : ""}</td><td>${r.trait ? TRAITS[r.trait].label : "nothing"}</td>${cells}<td class="why">${r.why}</td></tr>`; }).join("");
-  // Table 2: whole-province effects, one row per option
-  const bars = [["Accountability", "accountability"], ["Environment", "environment"]].filter(([, b]) => EFFECTS[b][d.id]);
-  const conf = d.id === "data";
-  const head2 = `<tr><th>Option</th>${bars.map(([n]) => `<th>${n}</th>`).join("")}<th>Cost</th>${conf ? TRAITS.privacy.levels.map(l => `<th>Confidentiality<br><small>officer ${l}</small></th>`).join("") : ""}<th>Why</th></tr>`;
-  const rows2 = opts.map(o => `<tr class="${state[d.id] === o.id ? "cur" : ""}"><td><b>${o.label}</b>${state[d.id] === o.id ? `<span class="ptag">Your pick</span>` : ""}</td>${bars.map(([, b]) => { const v = EFFECTS[b][d.id][o.id] || 0; return `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</td>`; }).join("")}<td>₱${COST[d.id][o.id]}M</td>${conf ? CONF[o.id].map(v => `<td>${v}</td>`).join("") : ""}<td class="why">${bars.map(([n, b]) => { const w = (WHY_EFFECT[b][d.id] || {})[o.id]; return w ? (bars.length > 1 ? `${n}: ${w}` : w) : ""; }).filter(Boolean).join("<br>") || (d.id === "power" && o.id === "generator" ? "" : "")}</td></tr>`).join("");
-  const notes = [];
-  notes.push("A village can use the platform only if Access and sync, Power source and Devices all give it more than 0. If not, every point that village gets from all 5 decisions becomes 0, and so does its Availability.");
-  if (d.id === "rollout") notes.push(`All at once also lowers each village's Availability by ${-ALL_AT_ONCE_AVAIL} points, because support staff are spread across every village.`);
-  if (d.id === "power") notes.push("Diesel generator cost includes ₱1M of fuel shipped in.");
-  if (d.id === "sync") notes.push("Carried sync lowers Confidentiality one level (100 → 50 → 0), because records travel on devices that can be lost.");
-  if (d.id === "devices" || d.id === "sync") COMBO_EFFECTS.forEach(c => notes.push(`${c.label}: Environment ${sgn(c.value)} more (${c.why}).`));
-  return { village: `<table class="gtab">${head}${rows}</table>`, province: `<table class="gtab">${head2}${rows2}</table>`, notes };
-}
-function barsTable() {
-  const what = {
-    inclusion: "village value = Rollout + Sync + Devices + Power + Data (0 to 100), averaged over 6 villages",
-    availability: "village value = (Sync + Power + Devices) ÷ 60 × 100, or 0 if any of them is 0; averaged",
-    confidentiality: "village value from Student data × privacy officer (see Student data); averaged over the villages that use the platform only (no platform, no data)",
-    accountability: "sum of the Accountability effects",
-    environment: "sum of the Environment effects",
-    economic: "total cost (cheaper is better)",
-  };
-  const f = (id, v) => id === "economic" ? `₱${+Math.abs(v).toFixed(1)}M` : id === "accountability" || id === "environment" ? sgn(v) : +v.toFixed(1);
-  return `<p class="gn"><b>% = (your value − worst) ÷ (best − worst) × 100.</b> Worst and best are the lowest and highest values any of the 162 possible plans can get, so every bar can reach 0% and 100%. Overall = the average of the 6 bars.</p>
-    <table class="gtab"><tr><th>Consequence</th><th>Your value is</th><th>Worst</th><th>Best</th></tr>${INDICATORS.map(i => `<tr><td>${i.label}</td><td class="why">${what[i.id]}</td><td>${f(i.id, RANGE[i.id].worst)}</td><td>${f(i.id, RANGE[i.id].best)}</td></tr>`).join("")}</table>`;
-}
-// Interactive guide: one topic at a time, chosen from the side list
-const guide = { tab: "overview", view: "village", show: null }; // show = "inclusion:lo" opens the Show how panel
-const GVIEWS = [["village", "Points for each village"], ["province", "Whole-province effects"]];
-const GSTYLES = [["table", "Table"], ["villages", "By village"], ["game", "Game cards"]];
-guide.style = "table";
-const vpts = (dec, opt, sc) => rulePts(VILLAGE[dec][opt], sc);
-const short = n => n.split(" ")[0];
-const dot = p => `<span class="pt ${ptsCls(p)}">${p}</span>`;
-const effList = (d, o) => {
-  const out = [];
-  if (EFFECTS.accountability[d.id]) out.push(["scale", "Accountability", EFFECTS.accountability[d.id][o.id] || 0, (WHY_EFFECT.accountability[d.id] || {})[o.id]]);
-  if (EFFECTS.environment[d.id]) out.push(["leaf", "Environment", EFFECTS.environment[d.id][o.id] || 0, (WHY_EFFECT.environment[d.id] || {})[o.id]]);
-  return out;
-};
-// Works check for the Rollout views: can this village use the platform with the player's other picks?
-function worksInfo(sc) {
-  const x = scoreSchool(sc, state);
-  const why = [x.raw.sync === 0 && "no connection", x.raw.power === 0 && "no power", x.raw.devices === 0 && "no device"].filter(Boolean).join(", ");
-  return { works: x.works, why };
-}
-// Version 2: one row per village, one column per option
-function villageView(d) {
-  const ro = d.id === "rollout";
-  const head = `<tr><th>Village</th>${ro ? `<th>Can it use the platform?<small>with your other picks</small></th>` : ""}${d.options.map(o => `<th class="${state[d.id] === o.id ? "curc" : ""}">${state[d.id] === o.id ? `<span class="ptag">Your pick</span>` : ""}${o.label}</th>`).join("")}</tr>`;
-  const traitsUsed = [...new Set(d.options.map(o => VILLAGE[d.id][o.id].trait).filter(Boolean))];
-  let totBefore = d.options.map(() => 0), totAfter = d.options.map(() => 0);
-  const rows = SCHOOLS.map(sc => {
-    const w = ro ? worksInfo(sc) : null;
-    const cells = d.options.map((o, i) => {
-      const ok = scoreSchool(sc, { ...state, [d.id]: o.id }).works;
-      const p = vpts(d.id, o.id, sc), fin = ok ? p : 0;
-      totBefore[i] += p; totAfter[i] += fin;
-      const inner = !ok && p ? `<span class="was">${p}</span> ${dot(0)}` : dot(fin);
-      return `<td class="${state[d.id] === o.id ? "curc" : ""}">${inner}</td>`;
-    }).join("");
-    const wc = ro ? `<td class="wk">${w.works ? `<span class="ok">✓ Yes</span>` : `<span class="no">✕ No</span><small>${w.why}</small>`}</td>` : "";
-    return `<tr><td><b>${sc.name}</b><small>${traitsUsed.map(k => `${TRAITS[k].label} ${traitName(k, sc)}`).join(" · ")}</small></td>${wc}${cells}</tr>`;
-  }).join("");
-  const tot = ro
-    ? `<tr class="tot"><td>Rollout points that count</td><td></td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totAfter[i]} / 120${totAfter[i] !== totBefore[i] ? `<small>${totBefore[i]} before the check</small>` : ""}</td>`).join("")}</tr>`
-    : `<tr class="tot"><td>Points that count</td>${d.options.map((o, i) => `<td class="${state[d.id] === o.id ? "curc" : ""}">${totAfter[i]} / 120${totAfter[i] !== totBefore[i] ? `<small>${totBefore[i]} before the check</small>` : ""}</td>`).join("")}</tr>`;
-  const ks = INDICATORS.map(i => i.id).filter(k => AFFECTS[d.id][k]);
-  const HOW = { inclusion: "village points ÷ 6", availability: "(points ÷ 60 × 100) ÷ 6, villages that work", confidentiality: "per village, ÷ villages that use it", accountability: "whole province", environment: "whole province", economic: "cost" };
-  const provHead = `<tr><th>Option</th>${ks.map(k => `<th>${icon(IND_ICON[k])} ${IND_SHORT[k]}<small>${HOW[k]}</small></th>`).join("")}</tr>`;
-  const prov = provHead + d.options.map((o, oi) => { const st = { ...state, [d.id]: o.id }, { C, combos } = contributions(st), me = state[d.id] === o.id;
-    return `<tr class="${me ? "cur" : ""}"><td><b>${o.label}</b>${me ? `<span class="ptag">Your pick</span>` : ""}</td>${ks.map(k => { const v = C[d.id][k] || 0, cb = combos.filter(c => c.bar === k && (c.label.toLowerCase().includes(o.label.toLowerCase())));
-      const tot = v + cb.reduce((a, c) => a + c.value, 0);
-      const tip = dvTip(`${o.label} → ${IND_SHORT[k]} ${fmtC(k, tot)}`, `Derived from: ${derive(d.id, k, st)}${cb.length ? `. Plus the pairing ${cb[0].label} ${fmtC(k, cb[0].value)}` : ""}`, whyFor(d.id, k, st) + (cb.length ? ` Pairing: ${cb[0].why}.` : ""));
-      return `<td class="${k === "economic" ? "" : tot > 0 ? "pos" : tot < 0 ? "neg" : ""}"><b class="dvt" ${tip}>${fmtC(k, tot)}</b>${k === "inclusion" ? `<small>${totAfter[oi]} ÷ 6</small>` : ""}${cb.length ? `<small>${fmtC(k, v)} plus ${fmtC(k, cb[0].value)} pairing</small>` : ""}</td>`; }).join("")}</tr>`; }).join("");
-  const lead = ro
-    ? `Each cell is the Rollout points that village gets. A village only keeps its points if it can use the platform (it has a connection, power and a device with your other picks); otherwise they are crossed out and become 0. These points go into <b>Inclusion</b> only.`
-    : `Each cell is the points that village gets from that option, with your other picks kept. If the village can't use the platform with that option (no connection, power or device), its points are crossed out and become 0. Your current pick is marked.`;
-  return `<p class="gn">${lead}</p><div class="gtw"><table class="gtab vg">${head}${rows}${tot}</table></div><section class="gsec"><h4 class="gsech">What each option adds to the consequences</h4><p class="gn">Your other picks stay the same. These are the raw points that go into each consequence before it becomes a %. Hover over a number to see how it was worked out.</p><div class="gtw"><table class="gtab vg">${prov}</table></div></section>`;
-}
-// Version 3: game-style item cards
-function gameView(d) {
-  return `<p class="gn">Each option is a card. The six lamps are the six villages: bright = 20, dim = 10, dark = 0.${d.id === "rollout" ? " A crossed-out number means the village can't use the platform with your other picks, so its Rollout points become 0." : ""}</p><div class="gcards">${d.options.map(o => {
-    const r = VILLAGE[d.id][o.id], on = state[d.id] === o.id;
-    const lamps = SCHOOLS.map(sc => { const raw = vpts(d.id, o.id, sc), cut = d.id === "rollout" && !worksInfo(sc).works, p = cut ? 0 : raw; return `<span class="lamp l${p}" title="${sc.name}: ${cut ? `${raw} → 0, can't use the platform (${worksInfo(sc).why})` : p}">${icon("bulb")}<i>${short(sc.name)}</i><b>${cut ? `<s>${raw}</s> 0` : p}</b></span>`; }).join("");
-    const stats = effList(d, o).map(([ic, n, v, w]) => `<div class="stat" title="${w || ""}">${icon(ic)}<span>${n}</span><b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sgn(v)}</b></div>`).join("");
-    const conf = d.id === "data" ? `<div class="stat">${icon("lock")}<span>Confidentiality</span><b>${CONF[o.id].join(" / ")}</b></div>` : "";
-    return `<article class="gc${on ? " on" : ""}">${on ? `<span class="eq">Your pick</span>` : ""}<header>${icon(d.id)}<h4>${o.label}</h4><span class="price">${icon("coin")}₱${COST[d.id][o.id]}M</span></header>
-      <p class="flav">${r.why[0].toUpperCase() + r.why.slice(1)}.</p>
-      <div class="dep">${r.trait ? `Depends on village <b>${TRAITS[r.trait].label}</b>` : "Same for <b>every village</b>"}</div>
-      <div class="lamps">${lamps}</div>
-      <div class="stats">${stats}${conf}</div></article>`; }).join("")}</div>`;
-}
-// Which consequences each decision moves, and how
-const IND_ICON = { inclusion: "bulb", availability: "signal", confidentiality: "lock", accountability: "scale", environment: "leaf", economic: "coin" };
-const IND_SHORT = { inclusion: "Inclusion", availability: "Availability", confidentiality: "Confidentiality", accountability: "Accountability", environment: "Environment", economic: "Economic" };
-const AFFECTS = {
-  rollout: { inclusion: "Rollout points (Order × Works)", availability: "All at once −10 per village", accountability: "+20 / 0 / −20", economic: "cost" },
-  sync: { inclusion: "Sync points", availability: "Sync points; 0 means no access", confidentiality: "Carried sync drops one level", environment: "Carried sync −10", economic: "cost" },
-  devices: { inclusion: "Devices points", availability: "Devices points; 0 means no access", accountability: "+10 / 0 / −10", environment: "+20 / +10 / −20", economic: "cost" },
-  power: { inclusion: "Power points", availability: "Power points; 0 means no access", accountability: "+10 / 0 / −10", environment: "+10 / 0 / −20", economic: "cost" },
-  data: { inclusion: "Data points", confidentiality: "by privacy officer", accountability: "+10 / −10", environment: "0 / −10", economic: "cost" },
-};
-const affectsStrip = id => `<div class="aff"><span class="affl">Affects</span>${INDICATORS.map(i => { const how = AFFECTS[id][i.id]; return `<span class="affc${how ? " on" : ""}" title="${how ? `${i.label}: ${how}` : `${i.label}: not affected`}">${icon(IND_ICON[i.id])}${IND_SHORT[i.id]}${how ? `<small>${how}</small>` : ""}</span>`; }).join("")}</div>`;
-function affectsMatrix() {
-  return `<p class="gn" style="margin-top:14px"><b>Which decision moves which consequence</b></p><div class="gtw"><table class="gtab vg"><tr><th>Decision</th>${INDICATORS.map(i => `<th>${icon(IND_ICON[i.id])}<br>${IND_SHORT[i.id]}</th>`).join("")}</tr>${DECISIONS.map(d => `<tr><td><b>${d.label}</b></td>${INDICATORS.map(i => { const how = AFFECTS[d.id][i.id]; return `<td>${how ? `<span class="tick">✓</span><small>${how}</small>` : ""}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
-}
-// Effect map: main effects (where the village points go directly) and side effects (whole-province rules)
-const DIRECT = { rollout: ["inclusion"], sync: ["inclusion", "availability"], devices: ["inclusion", "availability"], power: ["inclusion", "availability"], data: ["inclusion", "confidentiality"] };
-function effectMap(d) {
-  const res = d.options.map(o => ({ o, sc: runModel({ ...state, [d.id]: o.id }).scores }));
-  const card = (id, main) => {
-    const bars = res.map(r => { const v = r.sc[id], me = r.o.id === state[d.id];
-      return `<div class="eb${me ? " me" : ""}"><span class="ebl">${r.o.label}${me ? ` <em>your pick</em>` : ""}</span><span class="ebt"><i style="width:${Math.max(v, 1)}%;background:${col(v)}"></i></span><b>${v}%</b></div>`; }).join("");
-    return `<div class="em${main ? " main" : ""}"><div class="emh">${icon(IND_ICON[id])}<b>${IND_SHORT[id]}</b><span class="how">${AFFECTS[d.id][id]}</span></div><div class="ebs">${bars}</div></div>`;
-  };
-  const direct = DIRECT[d.id], side = INDICATORS.map(i => i.id).filter(id => AFFECTS[d.id][id] && !direct.includes(id)), none = INDICATORS.map(i => i.id).filter(id => !AFFECTS[d.id][id]);
-  return `<div class="emap">
-    <div class="emcol"><div class="eml">Main effect<small>the village points below feed straight into</small></div>${direct.map(id => card(id, true)).join("")}</div>
-    <div class="emcol"><div class="eml">Side effects<small>whole-province rules that come with the choice</small></div>${side.map(id => card(id, false)).join("")}${none.length ? `<div class="emnone">Not affected: ${none.map(id => `${icon(IND_ICON[id])}${IND_SHORT[id]}`).join(" ")}</div>` : ""}</div>
-  </div><p class="gn">Each bar is the score that consequence would get if you picked that option, keeping your other picks the same. Compare the bars to see what this decision changes.</p>`;
-}
-// Main effect (village points feed it directly) vs side effects (whole-province rules), no numbers
-function affectsStrip2(id) {
-  const sc = runModel(state).scores;
-  const chip = (k, cls) => `<span class="affc ${cls}" title="${INDICATORS.find(i => i.id === k).label}: ${AFFECTS[id][k] || "not affected"}">${icon(IND_ICON[k])}${IND_SHORT[k]}${AFFECTS[id][k] ? `<strong>${sc[k]}%</strong>` : ""}</span>`;
-  const all = INDICATORS.map(i => i.id), main = DIRECT[id], side = all.filter(k => AFFECTS[id][k] && !main.includes(k)), none = all.filter(k => !AFFECTS[id][k]);
-  return `<div class="aff2"><div><span class="affl">Main effect</span>${main.map(k => chip(k, "on main")).join("")}</div><div><span class="affl">Side effects</span>${side.map(k => chip(k, "on")).join("")}</div>${none.length ? `<div><span class="affl">Not affected</span>${none.map(k => chip(k, "")).join("")}</div>` : ""}</div>`;
-}
-const n1g = v => +(+v).toFixed(1);
-// Worst and best: try all 162 plans, keep the lowest and highest raw value. Hover shows one plan that hits it.
-const EXTREME = {};
-function extremes(id) {
-  if (EXTREME[id]) return EXTREME[id];
-  let lo = null, hi = null, nlo = 0, nhi = 0;
-  ALL_PLANS.forEach(p => { const v = rawValues(p).raw[id];
-    if (!lo || v < lo.v) { lo = { v, p }; nlo = 1; } else if (v === lo.v) nlo++;
-    if (!hi || v > hi.v) { hi = { v, p }; nhi = 1; } else if (v === hi.v) nhi++; });
-  return EXTREME[id] = { lo: { ...lo, n: nlo }, hi: { ...hi, n: nhi } };
-}
-function partsFor(id, st) {
-  const { C, combos } = contributions(st);
-  return DECISIONS.filter(d => AFFECTS[d.id][id]).map(d => [d.label, C[d.id][id] || 0]).concat(combos.filter(x => x.bar === id).map(x => [x.label, x.value]));
-}
-const TIPS = [];
-function mmTip(id, which) {
-  const e = extremes(id)[which], worst = which === "lo", eco = id === "economic";
-  const val = v => eco ? `₱${n1g(Math.abs(v))}M` : n1g(v);
-  const rows = partsFor(id, e.p).map(([l, v]) => `<tr><td>${l}${DECISIONS.find(d => d.label === l) ? `: <i>${optLabel(DECISIONS.find(d => d.label === l).id, e.p[DECISIONS.find(d => d.label === l).id])}</i>` : ""}</td><td>${fmtC(id, v)}</td></tr>`).join("");
-  const { tied, fixed, any } = tiedPlans(id, which);
-  const html = `<b>${worst ? "Worst" : "Best"} ${IND_SHORT[id]} = ${val(e.v)}</b>
-    <p>The ${eco ? (worst ? "most expensive" : "cheapest") : (worst ? "lowest" : "highest")} ${eco ? "total cost" : "value"} any of the ${ALL_PLANS.length} possible plans can get. It is a fixed end of the scale, the same for every plan.</p>
-    <p>Reached by ${tied.length > 1 ? `${tied.length} plans` : "one plan"}: <b>${fixed.join(" + ")}</b>${any.length ? `, with any ${any.map(d => d.label).join(" and any ")}` : ""}.</p>
-    <p>${guide.show === `${id}:${which}` ? "Click to hide the table." : "Click to see how it adds up. Your picks stay as they are."}</p>`;
-  TIPS.push(html);
-  const open = guide.show === `${id}:${which}`;
-  return `<span class="mm${open ? " on" : ""}" role="button" tabindex="0" aria-expanded="${open}" data-show="${id}:${which}" data-mm="${TIPS.length - 1}">${val(worst ? RANGE[id].worst : RANGE[id].best)}</span>`;
-}
-// ---------- "Show how": the full trail behind one worst or best value ----------
-// Hand-written reasons why no plan can go past each extreme (checked against all 162 plans).
-const SHORT_DEC = { rollout: "Rollout", sync: "Sync", devices: "Devices", power: "Power", data: "Data" };
-const EXT_WHY = {
-  inclusion: {
-    lo: ["Makiling always counts. It has strong internet, grid power and High income, so every Sync, Power and Devices option gives it 20 and it never fails the Works check.",
-         "Makiling can't go below 80: 20 + 20 + 20 from Sync, Devices and Power, plus its lowest Rollout (Poorest first, 10, because it is High income) and its lowest Student data (Basic records, 10).",
-         "Online only shuts the other 5 villages out, and 0 is the lowest a village can get. Letting any of them in only adds points, because a village that works gets at least 10 on each of Sync, Power and Devices."],
-    hi: ["Every village has to work and get 20 on Sync, Devices and Power: Carried sync (the only option that reaches villages with no internet), a device the school provides, and Solar kit (Diesel gives the hard-to-reach villages only 10).",
-         "All at once gives every village 20 on Rollout. Poorest first and Easiest first give some villages only 10.",
-         "Student data can't give everyone 20. Track everything gives 20 / 10 / 10 / 0 / 0 / 0 by privacy officer (average 6.7); Basic records gives 10 each (average 10). So the best is 20 + 20 + 20 + 20 + 10 = 90."],
-  },
-  availability: {
-    lo: ["Makiling always works and always gets 20 on Sync, Power and Devices, so its Availability is 100, or 90 with All at once (support staff spread thin).",
-         "Online only shuts the other 5 villages out, so they are 0. Any other village that works would add more than 0.",
-         "So the lowest is (90 + 0 + 0 + 0 + 0 + 0) ÷ 6 = 15."],
-    hi: ["Every village needs 20 on Sync, Power and Devices, so (20 + 20 + 20) ÷ 60 × 100 = 100 in each.",
-         "That takes Carried sync, Solar kit, and Shared tablets or New device each. Sync when signal and Diesel give some villages only 10; Online only and Grid only shut villages out.",
-         "It also can't be All at once, which takes 10 from every village."],
-  },
-  confidentiality: {
-    lo: ["Track everything gives 0 where the privacy officer is Poor and 50 where Mid. Carried sync then takes 50 more from every village (never below 0).",
-         "That leaves only Makiling (High officer) above 0: 100 − 50 = 50.",
-         "Carried sync also lets all 6 villages in, so the average is over 6: 50 ÷ 6 = 8.3. Only villages that use the platform count, so with fewer villages online the same 50 would be divided by fewer, which is higher."],
-    hi: ["100 means every village that uses the platform is at 100, and no Carried sync (which takes 50 from each).",
-         "Basic records gives 100 only where the privacy officer is Mid or High, and Track everything only where it is High. Every village below that must be unable to use the platform, for example because Online only or Sync when signal with Grid only shuts it out.",
-         "Villages that can't use the platform hold no data, so they are left out of the average instead of pulling it down."],
-  },
-  accountability: {
-    lo: ["Only Rollout, Devices, Power and Student data change Accountability, and each is added once for the whole province.", "Taking the lowest of each: Easiest first −20, Own phones −10, Diesel generator −10, Track everything −10 = −50.", "No pairing changes Accountability."],
-    hi: ["Only Rollout, Devices, Power and Student data change Accountability.", "Taking the highest of each: Poorest first +20, Shared tablets +10, Solar kit +10, Basic records +10 = +50.", "No pairing changes Accountability."],
-  },
-  environment: {
-    lo: ["Taking the lowest of each: New device each −20, Diesel generator −20, Carried sync −10, Track everything −10.", "New device each + Carried sync together add −10 more (charging a device for every learner offline).", "−20 − 20 − 10 − 10 − 10 = −70."],
-    hi: ["Taking the highest of each: Shared tablets +20, Solar kit +10.", "Online only or Sync when signal give 0 (Carried sync is −10), and Basic records gives 0 (Track everything is −10).", "+20 + 10 + 0 + 0 = +30. No pairing adds anything positive."],
-  },
-  economic: {
-    lo: ["Worst here means the most expensive plan, because cheaper is better.", "The dearest option in each decision: All at once ₱2M, Carried sync ₱2.5M, New device each ₱9M, Solar kit ₱3M, Track everything ₱1.5M.", "₱2M + ₱2.5M + ₱9M + ₱3M + ₱1.5M = ₱18M."],
-    hi: ["Best here means the cheapest plan.", "The cheapest option in each decision: Easiest first ₱0.5M, Online only ₱1M, Own phones ₱0, Grid only ₱0.5M, Basic records ₱0.5M.", "₱0.5M + ₱1M + ₱0 + ₱0.5M + ₱0.5M = ₱2.5M."],
-  },
-};
-// Which options the tied plans use: a decision with every option among the ties is "any".
-function tiedPlans(id, which) {
-  const e = extremes(id)[which];
-  const tied = ALL_PLANS.filter(p => rawValues(p).raw[id] === e.v);
-  const fixed = [], any = [];
-  DECISIONS.forEach(d => { const used = d.options.filter(o => tied.some(p => p[d.id] === o.id));
-    if (used.length === d.options.length) any.push(d); else fixed.push(used.length > 1 ? `(${used.map(o => o.label).join(" or ")})` : used[0].label); });
-  return { e, tied, fixed, any };
-}
-function showHow(id, which) {
-  const you = which === "you";
-  const { e, tied } = you ? { e: { v: rawValues(state).raw[id], p: { ...state } }, tied: [] } : tiedPlans(id, which);
-  const worst = which === "lo", eco = id === "economic", p = e.p;
-  const val = v => eco ? `₱${n1g(Math.abs(v))}M` : n1g(v);
-  const word = eco ? (worst ? "most expensive" : "cheapest") : (worst ? "lowest" : "highest");
-  const xs = SCHOOLS.map(sc => ({ sc, ...scoreSchool(sc, p) }));
-  const can = x => x.works ? `<span class="ok">✓ Yes</span>` : `<span class="no">✕ No</span>`;
-  const cell = (x, v) => x.works ? v : `<s>${v}</s>`;
-  let detail = "", sum = "";
-  if (id === "inclusion") {
-    const ds = ["rollout", "sync", "devices", "power", "data"];
-    detail = `<tr><th>Village</th>${ds.map(k => `<th>${SHORT_DEC[k]}<small>${optLabel(k, p[k])}</small></th>`).join("")}<th>Can use it?</th><th>Counts</th></tr>` +
-      xs.map(x => `<tr><td>${x.sc.name}</td>${ds.map(k => `<td class="${x.raw[k] === 0 ? "neg" : ""}">${cell(x, x.raw[k])}</td>`).join("")}<td>${can(x)}</td><td><b>${x.inclusion}</b></td></tr>`).join("");
-    sum = `(${xs.map(x => x.inclusion).join(" + ")}) ÷ 6 = <b>${val(e.v)}</b>`;
-  } else if (id === "availability") {
-    const ds = ["sync", "power", "devices"];
-    detail = `<tr><th>Village</th>${ds.map(k => `<th>${SHORT_DEC[k]}<small>${optLabel(k, p[k])}</small></th>`).join("")}<th>Can use it?</th><th>Points ÷ 60 × 100</th>${p.rollout === "all" ? "<th>All at once</th>" : ""}<th>Counts</th></tr>` +
-      xs.map(x => { const base = x.works ? n1g((x.raw.sync + x.raw.power + x.raw.devices) / 60 * 100) : 0;
-        return `<tr><td>${x.sc.name}</td>${ds.map(k => `<td class="${x.raw[k] === 0 ? "neg" : ""}">${cell(x, x.raw[k])}</td>`).join("")}<td>${can(x)}</td><td>${base}</td>${p.rollout === "all" ? `<td>${x.works ? "−10" : "0"}</td>` : ""}<td><b>${n1g(x.availability)}</b></td></tr>`; }).join("");
-    sum = `(${xs.map(x => n1g(x.availability)).join(" + ")}) ÷ 6 = <b>${val(e.v)}</b>`;
-  } else if (id === "confidentiality") {
-    const use = xs.filter(x => x.works);
-    detail = `<tr><th>Village</th><th>Privacy officer</th><th>Can use it?</th><th>${optLabel("data", p.data)}</th><th>Carried sync</th><th>Counts</th></tr>` +
-      xs.map(x => { const base = CONF[p.data][x.sc.privacy], cut = p.sync === "carried" ? -Math.min(50, base) : 0;
-        return `<tr><td>${x.sc.name}</td><td>${traitName("privacy", x.sc)}</td><td>${can(x)}</td><td>${x.works ? base : "—"}</td><td>${x.works ? (p.sync === "carried" ? (cut < 0 ? `−${-cut}` : "0") : "0") : "—"}</td><td><b>${x.works ? x.confidentiality : "left out"}</b></td></tr>`; }).join("");
-    sum = `(${use.map(x => x.confidentiality).join(" + ")}) ÷ ${use.length} village${use.length > 1 ? "s that use" : " that uses"} the platform = <b>${val(e.v)}</b>`;
-  } else {
-    const parts = partsFor(id, p);
-    detail = `<tr><th>Decision</th><th>Pick</th><th>${eco ? "Cost" : IND_SHORT[id]}</th></tr>` +
-      parts.map(([l, v]) => { const d = DECISIONS.find(x => x.label === l); return `<tr><td>${d ? l : "Pairing"}</td><td>${d ? optLabel(d.id, p[d.id]) : l}</td><td><b>${fmtC(id, v)}</b></td></tr>`; }).join("");
-    sum = `${parts.map(([, v]) => fmtC(id, v)).join(" + ").replace(/\+ −/g, "− ").replace(/\+ \+/g, "+ ")} = <b>${eco ? val(e.v) : fmtC(id, e.v)}</b>`;
-  }
-  return `<div class="showhow">
-    <div class="shh"><b>${you ? `How your ${IND_SHORT[id]}` : `This is the ${worst ? "worst" : "best"} possible plan for ${IND_SHORT[id]}`} (${eco ? val(e.v) : PROVINCE_BARS.includes(id) ? fmtC(id, e.v) : n1g(e.v)})${you ? " was worked out" : ""}</b><button type="button" class="shx" data-show="${id}:${which}" aria-label="Close">×</button></div>
-    <div class="shs">
-      ${you ? `<p class="shn">Your plan: ${DECISIONS.map(d => optLabel(d.id, p[d.id])).join(" + ")}</p>` : ""}
-      <p><b>${VILLAGE_BARS.includes(id) ? "Each village" : eco ? "Each cost" : "Each effect"}.</b>${id === "confidentiality" ? " Each village's value from Student data and its privacy officer, minus 50 with Carried sync (never below 0). A village that can't use the platform holds no data, so it is left out." : VILLAGE_BARS.includes(id) ? " Points before the Works check; a village that can't use the platform counts 0." : ""}</p>
-      <div class="gtw"><table class="gtab shtab">${detail}</table></div>
-      <p><b>${VILLAGE_BARS.includes(id) ? "The average" : "The total"}.</b> ${sum}</p>
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Technology &amp; society · final project</p>
+      <h1 class="title">One platform. Seven thousand islands. Who does it actually serve?</h1>
+      <p class="lede">A unified digital learning platform is being planned for Philippine public schools, including geographically isolated and disadvantaged communities. Ten design decisions — about power, devices, language, data, AI, governance, maintenance and sequencing — combine to produce consequences for equity, governance and sustainability.</p>
+      <p class="lede" style="margin-top:10px">Change a decision. Watch the indicators move. Then argue about which trade-off is defensible.</p>
+      <div class="actions">
+        <a class="btn" href="simulator.html">Open the simulator <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="how.html">See every rule and its evidence</a>
+      </div>
     </div>
-  </div>`;
-}
-function minmaxLine(id, c) {
-  const W = mmTip(id, "lo"), B = mmTip(id, "hi");
-  if (id === "economic") return `(${W} − ₱${n1g(-c.raw)}M) ÷ (${W} − ${B}) × 100 = ${n1g(c.raw - c.worst)} ÷ ${n1g(c.best - c.worst)} × 100`;
-  const w = c.worst < 0 ? `(${W})` : W;
-  return `(${n1g(c.raw)} − ${w}) ÷ (${B} − ${w}) × 100 = ${n1g(c.raw - c.worst)} ÷ ${n1g(c.best - c.worst)} × 100`;
-}
-// Overview: what each of your picks adds to each consequence's raw value, then how each raw value becomes a %
-function contributions(st = state) {
-  const C = {}; DECISIONS.forEach(d => { C[d.id] = {}; });
-  const n = SCHOOLS.length, xs = SCHOOLS.map(sc => scoreSchool(sc, st));
-  const add = (dec, k, v) => { C[dec][k] = (C[dec][k] || 0) + v; };
-  xs.forEach((x, i) => {
-    VARS.forEach(v => add(v, "inclusion", x.pts[v] / n));
-    ["sync", "power", "devices"].forEach(v => add(v, "availability", x.works ? x.pts[v] / 60 * 100 / n : 0));
-    if (x.works && st.rollout === "all") add("rollout", "availability", ALL_AT_ONCE_AVAIL / n); else add("rollout", "availability", 0);
-    const base = CONF[st.data][SCHOOLS[i].privacy], nw = xs.filter(y => y.works).length;
-    add("data", "confidentiality", x.works ? base / nw : 0);
-    if (st.sync === "carried" && x.works) add("sync", "confidentiality", -Math.min(50, base) / nw); else add("sync", "confidentiality", 0);
-  });
-  ["accountability", "environment"].forEach(k => Object.keys(EFFECTS[k]).forEach(dec => add(dec, k, EFFECTS[k][dec][st[dec]] || 0)));
-  VARS.forEach(v => add(v, "economic", COST[v][st[v]]));
-  const combos = COMBO_EFFECTS.filter(c => c.when(st));
-  return { C, combos };
-}
-// "Derived from" text for each number on the Overview cards
-function derive(dec, k, st = state) {
-  const n = SCHOOLS.length, xs = SCHOOLS.map(sc => scoreSchool(sc, st)), r1 = v => n1g(v);
-  const sum = a => n1g(a.reduce((x, y) => x + y, 0));
-  const dead = xs.filter(x => !x.works).length, deadNote = dead ? ` (${dead} of 6 villages can't use the platform, so they count 0)` : "";
-  const opt = optLabel(dec, st[dec]);
-  if (k === "inclusion") { const a = xs.map(x => x.pts[dec]); return `${opt} points in the 6 villages: ${a.join(" + ")} = ${sum(a)}, then ÷ 6${deadNote}`; }
-  if (k === "availability" && dec === "rollout") { const w = xs.filter(x => x.works).length;
-    return st.rollout === "all" ? `All at once takes 10 from each village that works: ${w} × −10 = ${-10 * w}, then ÷ 6` : `Only All at once changes Availability (−10 per village), so ${opt} adds 0`; }
-  if (k === "availability") { const a = xs.map(x => x.works ? x.pts[dec] / 60 * 100 : 0);
-    return `${opt} points ÷ 60 × 100 in each village that works: ${a.map(r1).join(" + ")} = ${sum(a)}, then ÷ 6${deadNote}`; }
-  const use = SCHOOLS.filter((sc, i) => xs[i].works), nw = use.length, onlyNote = nw < 6 ? ` (only the ${nw > 1 ? `${nw} villages that use the platform count` : "1 village that uses the platform counts"}: no platform, no data)` : "";
-  if (k === "confidentiality" && dec === "data") { const a = use.map(sc => CONF[st.data][sc.privacy]);
-    return `${opt} by each village's privacy officer: ${a.join(" + ")} = ${sum(a)}, then ÷ ${nw}${onlyNote}`; }
-  if (k === "confidentiality") { if (st.sync !== "carried") return `Only Carried sync changes Confidentiality, so ${opt} adds 0`;
-    const a = use.map(sc => -Math.min(50, CONF[st.data][sc.privacy])); return `Carried sync drops each village one level (−50, or less if already below 50): ${a.join(" + ")} = ${sum(a)}, then ÷ ${nw}${onlyNote}`; }
-  if (k === "accountability" || k === "environment") { const v = (EFFECTS[k][dec] || {})[st[dec]] || 0, w = ((WHY_EFFECT[k] || {})[dec] || {})[st[dec]];
-    return `Whole-province rule: ${opt} = ${sgn(v)}`; }
-  if (k === "economic") return `Cost of ${opt}${dec === "power" && st.power === "generator" ? " (includes ₱1M fuel)" : ""}`;
-  return "";
-}
-const dvTip = (title, text, why) => { TIPS.push(`<b>${title}</b><p>${text}</p>${why ? `<div class="whyb"><b>Why</b><p>${why}</p></div>` : ""}`); return `tabindex="0" data-mm="${TIPS.length - 1}"`; };
-// Plain-language reason behind each number (hypothetical until each rule is backed by a source)
-const COST_WHY = {
-  rollout: { poorest: "reaching the remote, poorest villages first means more boat and travel costs", easiest: "starting where travel is cheapest keeps setup costs low", all: "setting up every village at the same time needs the most staff and travel" },
-  sync: { online: "only needs hosting and internet subscriptions", signal: "hosting plus offline caching on each device", carried: "local servers in each school plus the data boat route" },
-  devices: { byod: "families use their own phones, so the project buys nothing", shared: "the school buys a class set of tablets", new: "one new device for every learner" },
-  power: { grid: "uses the existing grid, only wiring is needed", solar: "panels and batteries for every school", generator: "₱1.5M generator plus ₱1M of fuel shipped in" },
-  data: { minimal: "little storage needed", full: "storage and analytics for everything tracked" },
-};
-function whyFor(dec, k, st = state) {
-  const o = st[dec], r = VILLAGE[dec] && VILLAGE[dec][o];
-  if (k === "inclusion") return dec === "rollout" ? `${optLabel(dec, o)}: ${r.why}. A village only keeps these points if it can use the platform.` : `${optLabel(dec, o)}: ${r.why}.`;
-  if (k === "availability") {
-    if (dec === "rollout") return o === "all" ? "Support staff are spread across every village at once, so repairs are slower." : "Only All at once spreads support staff thin; this option leaves Availability alone.";
-    return `Learners can only reach lessons when they have a connection, power and a device. ${optLabel(dec, o)}: ${r.why}.`;
-  }
-  if (k === "confidentiality") {
-    if (dec === "data") return o === "minimal" ? "Basic records still hold names and IDs that point to a student, so a weak privacy officer can still leak them. Less data means less to lose." : "The more data is tracked, the more it depends on someone protecting it: only as safe as the village privacy officer.";
-    return o === "carried" ? "Records travel on devices and USB drives that can be lost or stolen." : "Records stay on the server; nothing is carried around.";
-  }
-  if (k === "accountability" || k === "environment") return (((WHY_EFFECT[k] || {})[dec] || {})[o] || "No effect.").replace(/^./, c => c.toUpperCase()) + ".";
-  if (k === "economic") return COST_WHY[dec][o].replace(/^./, c => c.toUpperCase()) + ".";
-  return "";
-}
-const fmtC = (k, v) => k === "economic" ? `₱${n1g(v)}M` : (v > 0 ? "+" : v < 0 ? "−" : "") + n1g(Math.abs(v));
-function overviewPane() {
-  const r = runModel(state), { C, combos } = contributions();
-  const cards = DECISIONS.map(d => `<article class="ov"><header>${icon(d.id)}<h4>${d.label}</h4><span class="ovp">${optLabel(d.id, state[d.id])}</span></header>
-    <ul class="ovl">${INDICATORS.filter(i => AFFECTS[d.id][i.id]).map(i => { const v = C[d.id][i.id] || 0; return `<li>${icon(IND_ICON[i.id])}<span>${IND_SHORT[i.id]}</span><b class="dvt ${i.id === "economic" ? "" : v > 0 ? "pos" : v < 0 ? "neg" : ""}" ${dvTip(`${d.label} → ${IND_SHORT[i.id]} ${fmtC(i.id, v)}`, `Derived from: ${derive(d.id, i.id)}`, whyFor(d.id, i.id))}>${fmtC(i.id, v)}</b></li>`; }).join("")}</ul></article>`).join("");
-  const comboCard = combos.length ? `<article class="ov"><header>${icon("combo")}<h4>Pairings</h4></header><ul class="ovl">${combos.map(c => `<li>${icon(IND_ICON[c.bar])}<span>${c.label} → ${IND_SHORT[c.bar]}</span><b class="dvt neg" ${dvTip(`${c.label} → ${IND_SHORT[c.bar]} ${fmtC(c.bar, c.value)}`, `Derived from: pairing rule, ${fmtC(c.bar, c.value)} when both are picked`, `${c.why.replace(/^./, x => x.toUpperCase())}.`)}>${fmtC(c.bar, c.value)}</b></li>`).join("")}</ul></article>` : "";
-  const eco = k => k === "economic";
-  const rows = INDICATORS.map(i => {
-    const id = i.id, c = r.calc[id];
-    const parts = DECISIONS.filter(d => AFFECTS[d.id][id]).map(d => fmtC(id, C[d.id][id] || 0)).concat(combos.filter(x => x.bar === id).map(x => fmtC(id, x.value)));
-    const sum = id === "economic" ? `₱${n1g(-c.raw)}M` : n1g(c.raw);
-    const sh = guide.show && guide.show.split(":")[0] === id ? `<tr class="shrow"><td colspan="4">${showHow(id, guide.show.split(":")[1])}</td></tr>` : "";
-    const key = `${id}:you`, open = guide.show === key;
-    TIPS.push(`<b>Your ${IND_SHORT[id]} = ${sum}</b><p>${open ? "Click to hide the table." : `Click to see ${VILLAGE_BARS.includes(id) ? "each village's points" : eco(id) ? "each cost" : "each effect"} for your picks.`}</p>`);
-    const you = `<span class="mm you${open ? " on" : ""}" role="button" tabindex="0" aria-expanded="${open}" data-show="${key}" data-mm="${TIPS.length - 1}">${sum}</span>`;
-    return `<tr><td>${icon(IND_ICON[id])} ${IND_SHORT[id]}</td><td class="why">${parts.join(" + ").replace(/\+ −/g, "− ").replace(/\+ \+/g, "+ ")} = <b>${you}</b></td><td class="why">${minmaxLine(id, c)}</td><td><b style="color:${col(r.scores[id])}">${r.scores[id]}%</b></td></tr>${sh}`;
-  }).join("");
-  return `<div class="gtop"><h3>Overview</h3><span class="ovall">Overall <b style="color:${col(r.overall)}">${r.overall}%</b></span></div>
-    <p class="gn"><b>Step 1.</b> What each of your picks adds to each consequence. Village-based numbers are averages over the 6 villages. Hover over (or tap) a number to see how it was worked out.</p>
-    <div class="ovg">${cards}${comboCard}</div>
-    <p class="gn" style="margin-top:16px"><b>Step 2.</b> Add each column up, then turn it into a % with (your value − worst) ÷ (best − worst) × 100. Click your value (the bold number in "Add up") to see each village’s points for your picks. Click a worst or best number to see how that end of the scale adds up (your picks stay as they are).</p>
-    <div class="gtw"><table class="gtab"><tr><th>Consequence</th><th>Add up</th><th>Turn into %</th><th>Score</th></tr>${rows}<tr class="tot"><td>Overall</td><td class="why" colspan="2">average of the 6: (${INDICATORS.map(i => r.scores[i.id]).join(" + ")}) ÷ 6</td><td><b style="color:${col(r.overall)}">${r.overall}%</b></td></tr></table></div>`;
-}
-function renderGuide() {
-  TIPS.length = 0;
-  const tabs = [["overview", "Overview", "Your picks → your scores"]].concat(DECISIONS.map(d => [d.id, d.label, `You chose: ${optLabel(d.id, state[d.id])}`])).concat([["bars", "How scores become %", "One formula for all 6"]]);
-  const nav = `<div class="gside" role="tablist">${tabs.map(([id, label, sub]) => `<button type="button" role="tab" aria-selected="${guide.tab === id}" data-tab="${id}"><b>${label}</b><small>${sub}</small></button>`).join("")}</div>`;
-  let pane;
-  if (guide.tab === "overview") pane = overviewPane();
-  else if (guide.tab === "bars") pane = `<h3>How each consequence gets its %</h3>${barsTable()}${affectsMatrix()}`;
-  else {
-    const d = DECISIONS.find(x => x.id === guide.tab), t = decisionTable(d);
-    const body = villageView(d);
-    pane = `<div class="gtop"><h3>${d.label}</h3></div>${body}${t.notes.length ? `<div class="gnotes"><b>Good to know</b><ul>${t.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>` : ""}`;
-  }
-  $("guideBody").innerHTML = `<div class="glay">${nav}<div class="gpane">${pane}</div></div>`;
-  const re = (sel, set) => $("guideBody").querySelectorAll(`[${sel}]`).forEach(b => b.addEventListener("click", () => { set(b.getAttribute(sel)); renderGuide(); $("guideBody").querySelector(`[${sel}="${b.getAttribute(sel)}"]`).focus(); }));
-  $("guideBody").querySelectorAll("[data-mm]").forEach(el => {
-    const show = () => { const t = $("mmTip"); t.innerHTML = TIPS[+el.dataset.mm]; t.hidden = false;
-      const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
-      t.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
-      t.style.top = (r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8) + "px"; };
-    const hide = () => { $("mmTip").hidden = true; };
-    el.addEventListener("mouseenter", show); el.addEventListener("focus", show);
-    el.addEventListener("mouseleave", hide); el.addEventListener("blur", hide);
-  });
-  $("guideBody").querySelectorAll("[data-show]").forEach(b => {
-    const go = () => { const k = b.dataset.show; guide.show = guide.show === k ? null : k; $("mmTip").hidden = true; renderGuide();
-      const back = $("guideBody").querySelector(`.mm[data-show="${k}"]`); back && back.focus(); $("mmTip").hidden = true; };
-    b.addEventListener("click", go);
-    b.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
-  });
-  $("guideBody").querySelectorAll("[data-try]").forEach(b => b.addEventListener("click", () => {
-    const [id, w] = b.dataset.try.split(":"); Object.assign(state, extremes(id)[w].p); render(); renderGuide();
-    const t = $("guideBody").querySelector(".shtry"); t && t.focus(); }));
-  re("data-tab", v => guide.tab = v); re("data-view", v => guide.view = v); re("data-style", v => guide.style = v);
-}
-// The header has a backdrop blur, which traps fixed-position children under the guide overlay; keep the tooltip at body level.
-document.body.appendChild($("mmTip"));
-const openGuide = () => { renderGuide(); $("guide").hidden = false; $("guideClose").focus(); };
-const closeGuide = () => { $("guide").hidden = true; $("guideBtn").focus(); };
-$("guideBtn").addEventListener("click", openGuide);
-$("guideClose").addEventListener("click", closeGuide);
-$("guide").addEventListener("click", e => { if (e.target.id === "guide") closeGuide(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
-
-// Hover formula for each consequence bar: what adds up to the value, then min-max into a %.
-function barTip(id, r) {
-  const f1 = v => +(+v).toFixed(1), sg = v => (v > 0 ? "+" : v < 0 ? "−" : "") + f1(Math.abs(v));
-  if (id === "overall") return `<b>Overall ${r.overall}%</b><p>Average of the 6 consequence scores:</p><p class="ftx">(${INDICATORS.map(i => r.scores[i.id]).join(" + ")}) ÷ 6 = <b>${r.overall}%</b></p>`;
-  const c = r.calc[id], eco = id === "economic", ind = INDICATORS.find(i => i.id === id);
-  let add;
-  if (VILLAGE_BARS.includes(id)) {
-    const xs = r.schools.filter(s => id !== "confidentiality" || s.works);
-    add = `<p>${id === "confidentiality" ? `Average of the ${xs.length} village${xs.length > 1 ? "s" : ""} that use the platform:` : "Average of the 6 villages:"}</p>
-      <table>${xs.map(s => `<tr><td>${s.name}</td><td>${f1(s[id])}</td></tr>`).join("")}<tr class="t"><td>(${xs.map(s => f1(s[id])).join(" + ")}) ÷ ${xs.length}</td><td>${f1(c.raw)}</td></tr></table>`;
-  } else {
-    const parts = partsFor(id, state);
-    add = `<p>${eco ? "Total cost of your picks:" : "Sum of your picks' effects:"}</p>
-      <table>${parts.map(([l, v]) => { const d = DECISIONS.find(x => x.label === l); return `<tr><td>${d ? `${SHORT_DEC[d.id]} <i>(${optLabel(d.id, state[d.id])})</i>` : `Pairing <i>(${l})</i>`}</td><td>${eco ? `₱${f1(v)}M` : sg(v)}</td></tr>`; }).join("")}<tr class="t"><td>Total</td><td>${eco ? `₱${f1(-c.raw)}M` : sg(c.raw)}</td></tr></table>`;
-  }
-  const W = eco ? `₱${f1(-c.worst)}M` : c.worst < 0 ? `(${sg(c.worst)})` : f1(c.worst), B = eco ? `₱${f1(-c.best)}M` : c.best < 0 ? `(${sg(c.best)})` : (id === "accountability" || id === "environment" ? sg(c.best) : f1(c.best));
-  const prov = id === "accountability" || id === "environment";
-  const you = eco ? `₱${f1(-c.raw)}M` : prov ? sg(c.raw) : f1(c.raw);
-  const line = eco ? `(${W} − ${you}) ÷ (${W} − ${B})` : `(${you} − ${W}) ÷ (${B} − ${W})`;
-  return `<b>${ind.label} ${r.scores[id]}%</b>${add}
-    <p>Turn it into a % (worst ${eco ? W : prov ? sg(c.worst) : f1(c.worst)}, best ${eco ? B : prov ? sg(c.best) : f1(c.best)}${eco ? ", cheaper is better" : ""}):</p>
-    <p class="ftx">${line} × 100 = ${f1(c.raw - c.worst)} ÷ ${f1(c.best - c.worst)} × 100 = <b>${r.scores[id]}%</b></p>
-    <p class="src">Course link: ${ind.source}</p>`;
-}
-function render() {
-  const r = runModel(state);
-  DECISIONS.forEach(d => d.options.forEach(o => $(`opt-${d.id}-${o.id}`).setAttribute("aria-pressed", state[d.id] === o.id)));
-
-  r.schools.forEach((s, i) => {
-    const n = nodes[i], v = s.inclusion;
-    n.glow.setAttribute("r", (30 + v * 0.5) * SPR[SCHOOLS[i].income] / 82);
-    n.glow.setAttribute("opacity", (v / 130).toFixed(2));
-    n.img.style.filter = `grayscale(${(1 - v / 100).toFixed(2)}) brightness(${(0.35 + 0.65 * v / 100).toFixed(2)})`;
-    n.sc.textContent = `Score ${v}`;
-    n.grp.classList.toggle("sel", s.id === selected);
-  });
-  route.setAttribute("opacity", state.sync === "carried" ? 1 : 0);
-  boatText.setAttribute("opacity", state.sync === "carried" ? 1 : 0);
-
-  const n = r.schools.length;
-  $("inds").innerHTML = `<div class="ind overall" tabindex="0" data-bar="overall"><div class="row"><span>Overall</span><span class="v">${r.overall}%</span></div><div class="bar"><i style="width:${r.overall}%;background:${col(r.overall)}"></i></div></div>` + INDICATORS.map(i => {
-    const v = r.scores[i.id];
-    const bar = `<div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div>`;
-    return `<div class="ind" tabindex="0" data-bar="${i.id}"><div class="row"><span>${i.label}</span><span class="v">${v}%</span></div>${bar}</div>`;
-  }).join("");
-
-  $("inds").querySelectorAll("[data-bar]").forEach(el => {
-    const show = () => { const t = $("mmTip"); t.innerHTML = barTip(el.dataset.bar, r); t.hidden = false;
-      const q = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
-      t.style.left = Math.max(8, Math.min(q.left - w - 10, innerWidth - w - 8)) + "px";
-      t.style.top = Math.max(8, Math.min(q.top, innerHeight - h - 8)) + "px"; };
-    const hide = () => { $("mmTip").hidden = true; };
-    el.addEventListener("mouseenter", show); el.addEventListener("focus", show);
-    el.addEventListener("mouseleave", hide); el.addEventListener("blur", hide);
-  });
-  const b = $("budget");
-  b.className = "budget" + (r.overBudget ? " over" : "");
-  b.innerHTML = `<b>₱${r.cost}M</b> of ₱${BUDGET}M${r.overBudget ? " · over budget" : ""}<br><span class="cost">Gap between best and worst village: ${r.gap}</span>`;
-
-  $("rules").innerHTML = INDICATORS.map(i => { const c = calcSteps(i.id, r.calc[i.id]);
-    return `<h4>${i.label}: ${r.scores[i.id]}%</h4><ul><li>Your value: ${c.your}</li><li>Worst ${c.worst} · best ${c.best}</li><li>(your − worst) ÷ (best − worst) = ${c.walked} ÷ ${c.road} = <b>${c.pct}%</b></li></ul>`; }).join("")
-    + `<h4>Overall: ${r.overall}%</h4><ul><li>(${INDICATORS.map(i => r.scores[i.id]).join(" + ")}) ÷ 6</li></ul>`;
-
-  const s = r.schools.find(x => x.id === selected);
-  const tip = $("tip");
-  if (!s) { tip.hidden = true; return; }
-  tip.innerHTML = `<strong>${s.name}</strong><div class="tcols"><div class="tcol">
-    <div class="sec"><span>Your decisions</span><span>Points (max 20 each)</span></div>
-    <div class="rows">${VARS.map(v => `<div class="r pts">${icon(v)}<span class="lbl">${DECISIONS.find(x => x.id === v).label}<br><small>${optLabel(v, state[v])}</small><span class="why">${why(v, s, s)}</span></span><span class="num ${ptsCls(s.pts[v])}">${!s.works && s.raw[v] ? `<s style="opacity:.6">${s.raw[v]}</s> ` : ""}${s.pts[v]}</span></div>`).join("")}</div></div><div class="tcol"><div class="sec"><span>Village</span></div><div class="rows">${profileRows(s)}</div>${s.notes.map(x => `<div class="gate">${x}</div>`).join("")}
-    <div class="total"><span>Village score</span><span><b style="color:${col(s.inclusion)}">${s.inclusion}</b><small class="of"> / 100</small></span></div>
-    <small class="cap">Availability ${Math.round(s.availability)} · Confidentiality ${s.confidentiality === null ? "none (no data)" : s.confidentiality}</small>
-    <small class="cap"><b class="neg">● 0</b> doesn't work · <b class="mid">● 10</b> works, not well · <b class="pos">● 20</b> works</small></div></div>`;
-  tip.hidden = false;
-  const box = $("mapBox").getBoundingClientRect();
-  // Measure the sprite (a 0-size dot reads as 0,0 in some browsers, which pinned the flyout top-left).
-  const pt = nodes[SCHOOLS.findIndex(x => x.id === s.id)].img.getBoundingClientRect();
-  const cy = pt.top + pt.height / 2 - box.top;
-  const tw = tip.offsetWidth, th = tip.offsetHeight;
-  let left = pt.right - box.left + 4, top = cy - th / 2;
-  if (left + tw > box.width) left = pt.left - box.left - tw - 4;
-  top = Math.max(4, Math.min(top, box.height - th - 4));
-  left = Math.max(4, left);
-  tip.style.left = left + "px"; tip.style.top = top + "px";
-}
-render();
+    <div class="hl hl-new isles" role="img" aria-label="Six island schools: three lit, three dark">
+      <div class="isle lit" style="left:22%;top:30%"><img src="sprites/island.png" alt=""><img class="sch" src="sprites/school-rich.png" alt="" style="width:62%"><span>Makiling</span></div>
+      <div class="isle lit" style="left:52%;top:24%"><img src="sprites/island.png" alt="" style="transform:scaleX(-1)"><img class="sch" src="sprites/school-mid.png" alt="" style="width:50%"><span>Pulag</span></div>
+      <div class="isle lit" style="left:80%;top:36%"><img src="sprites/island.png" alt=""><img class="sch" src="sprites/school-mid.png" alt="" style="width:50%"><span>Mayon</span></div>
+      <div class="isle dark" style="left:22%;top:72%"><img src="sprites/island.png" alt="" style="transform:scaleX(-1)"><img class="sch" src="sprites/school-poor.png" alt="" style="width:40%"><span>Halcon</span></div>
+      <div class="isle dark" style="left:50%;top:66%"><img src="sprites/island.png" alt=""><img class="sch" src="sprites/school-poor.png" alt="" style="width:40%"><span>Kitanglad</span></div>
+      <div class="isle dark" style="left:78%;top:76%"><img src="sprites/island.png" alt="" style="transform:scaleX(-1)"><img class="sch" src="sprites/school-poor.png" alt="" style="width:40%"><span>Iraya</span></div>
+    </div>
+  </section>
+  <div class="todo" style="margin-top:28px"><b>Hypothetical values</b> Every number on this site is an illustrative index point. The simulator shows ethical relationships; it does not predict real outcomes, enrolment, learning gains or costs.</div>
+  <div class="hl hl-new" data-src="new" style="margin-top:28px">
+    <div class="video" id="video" style="aspect-ratio:16/9;width:100%;max-width:none;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed var(--line);border-radius:14px;background:#141417"><div><p class="eyebrow">Video presentation</p><p style="color:#fff;font-size:18px;margin:0 0 6px">Video goes here</p><p class="muted" style="margin:0">Paste the YouTube link (public or unlisted) and it will be embedded here.</p></div></div>
+  </div>
+  <div class="pane" style="margin-top:28px"><p class="eyebrow">Made-up numbers, real reasoning</p><p style="margin:0">Weights and scores are invented to make the mechanics visible. The evidence, laws, cases and professional codes behind each relationship are real and listed on page 4. We deliberately do <b>not</b> produce one overall "ethics score": a high score on reaching remote schools must never be allowed to pay for a breach of children's digital rights.</p></div>
+  <p class="eyebrow" style="margin-top:40px">What this is</p>
+  <h2 id="what" style="margin-top:0">A model of consequences, not a story</h2>
+  <p class="sub">Outcomes are computed from the <b>combination</b> of decisions. There are no pre-written endings, no quiz answers and no AI judging your choices.</p>
+  <div class="grid g3">
+    <div class="pane"><h3>Not a branching story</h3><p class="muted">There is no path A or path B. Ten independent decisions feed a fixed rule table. Changing one decision changes several indicators at once, and some rules only fire when two decisions line up.</p></div>
+    <div class="pane"><h3>Not a quiz</h3><p class="muted">No option is simply correct. Every one carries at least one gain and one loss. A configuration that maximises everything does not exist — we tested all 59,049 combinations to be sure.</p></div>
+    <div class="pane"><h3>Not a prediction</h3><p class="muted">Scores are 0–100 illustrative indices starting at a neutral 50. They show direction and relative tension, never a forecast of test scores, budgets or emissions.</p></div>
+  </div>
+  <p class="eyebrow" style="margin-top:40px">Required lenses</p>
+  <h2 id="areas" style="margin-top:0">Three areas shape the model itself</h2>
+  <div class="grid g3">
+    <div class="pane"><p class="eyebrow">01 / EQUITY</p><h3>Equity &amp; Social Justice</h3><p class="muted"><b>Indicators:</b> Reach Equity, Learning Inclusion, Teacher Workload &amp; Wellbeing.</p><p><b>In the model:</b> a last-mile-first rollout is rewarded, but it costs money, power hardware and teacher time. BYOD, English-only content and one-off training all penalise the learners with the least support.</p></div>
+    <div class="pane"><p class="eyebrow">02 / GOVERNANCE</p><h3>Technology Governance &amp; Responsible Innovation</h3><p class="muted"><b>Indicators:</b> Accountability &amp; Redress, Privacy &amp; Digital Rights, Algorithmic Fairness.</p><p><b>In the model:</b> governance is a <i>decision variable</i>, not just a score. Published rules, audit and appeals change how dangerous the same data collection becomes, and whether an automated decision can be contested.</p></div>
+    <div class="pane"><p class="eyebrow">03 / SUSTAINABILITY</p><h3>Computing &amp; Sustainability</h3><p class="muted"><b>Indicators:</b> Environmental Stewardship, <span class="hl hl-mam" data-src="mam">Financial &amp; Operational Sustainability</span>.</p><p><b>In the model:</b> diesel, short refresh cycles and always-on AI compute carry a burden; repair, open standards and funded patching extend life. Unfunded maintenance even shows a flattering short-term carbon figure simply because nothing was bought — a trap the interaction rules expose.</p></div>
+  </div>
+  <div class="pane" style="margin-top:22px">
+    <h3>Who is affected</h3>
+    <div class="stakes">
+      <span class="stk">Last-mile, island and IP learners and their families</span>
+      <span class="stk">Multigrade teachers and school heads</span>
+      <span class="stk">DepEd divisions, DICT and NEA</span>
+      <span class="stk">Platform vendors and maintainers</span>
+      <span class="stk">Local communities and the environment</span>
+    </div>
+    <p class="muted" style="margin:14px 0 0">The simulator's "Who gains, who loses" panel is generated from the decisions currently selected — it is not a canned verdict.</p>
+  </div>
+  <p class="eyebrow" style="margin-top:40px">Proof that combinations matter</p>
+  <h2 id="compare" style="margin-top:0">The same platform, two very different ethical profiles</h2>
+  <p class="sub">Both columns use the same rule table and the same eight indicators. Only the ten decisions differ.</p>
+  <div id="compareBox"></div>
+  <p class="muted" style="margin-top:12px">Configuration A scores 0 on Reach Equity and breaches two rights floors. Configuration B reaches everyone but collapses teacher workload to 0. Neither is a solution; both are arguments.</p>
+  <p class="eyebrow" style="margin-top:40px">Decision map</p>
+  <h2 id="decisions" style="margin-top:0">Ten decisions in three clusters</h2>
+  <p class="sub">The group's original eight variables are all still here. Two were renamed for precision, two were added because governance and AI needed to be decisions rather than decoration.</p>
+  <div class="grid g3 dmap" id="dmap"></div>
+  <p class="eyebrow" style="margin-top:40px">How to use it</p>
+  <h2 id="how" style="margin-top:0">Four steps</h2>
+  <ol class="steps">
+    <li><b>Choose a starting configuration</b><span class="muted">Four presets are bundles of decisions, not story branches. Or start from the neutral setup and build your own.</span></li>
+    <li><b>Change decisions and watch several indicators move</b><span class="muted">Each option shows its four largest effects. Bars diverge from a 50 baseline so gains and losses are visible at a glance.</span></li>
+    <li><b>Open the rule table and the arithmetic</b><span class="muted">Every score is shown as 50 plus a list of signed contributions, including any interaction that fired.</span></li>
+    <li><b>Argue the trade-off, then verify the evidence</b><span class="muted">Page 3 justifies each rule and states its assumptions; page 4 lists the sources and the AI-use disclosure.</span></li>
+  </ol>
+  <p class="muted" style="margin-top:24px"><b style="color:#fff">A note on the title.</b> <i>Para sa lahat</i> is Filipino for "for everyone". It is the claim the project tests, not a conclusion the project assumes.</p>
+  <p class="muted" style="margin-top:6px"><b style="color:#fff">Ilaw</b> is Filipino for "light"; the map shows who the platform lights up.</p>
+  <div class="pane" style="margin-top:32px;text-align:center">
+    <h2 style="margin-top:0">Ready to make the decisions?</h2>
+    <p class="sub" style="margin:0 auto 18px;max-width:56ch">Try to build a configuration that keeps all three mandated areas healthy at once. Then check whether any rights floor was breached.</p>
+    <a class="btn" href="simulator.html">Go to the simulator →</a>
+  </div>
+</main>
+<footer class="foot"><b style="color:#fff">Para Sa Lahat</b> · A technology &amp; society ethics simulator · illustrative teaching model, not a forecast. · <a href="how.html">Rules</a> · <a href="references.html">Sources &amp; AI use</a></footer>
+<script src="assets/model.js"></script>
+<script>
+(function () {
+  var M = globalThis.MODEL, esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+  var col = function (v) { return v >= 50 ? "var(--good)" : "var(--bad)"; };
+  var a = M.PRESETS[0], b = M.PRESETS[1], ra = M.compute(a.state), rb = M.compute(b.state);
+  var colm = function (tag, p, r) { return '<div class="pane"><p class="eyebrow">Configuration ' + tag + "</p><h3>" + esc(p.label) + '</h3><p class="muted">' + esc(p.note) + "</p>" +
+    M.INDICATORS.map(function (i) { return '<div class="crow"><span>' + esc(i.label) + ' <span class="muted">' + i.ruleId + '</span></span><b style="color:' + col(r.scores[i.id]) + '">' + r.scores[i.id] + "</b></div>"; }).join("") + "</div>"; };
+  document.getElementById("compareBox").innerHTML = '<div class="cmp">' + colm("A", a, ra) + '<div class="vs">vs</div>' + colm("B", b, rb) + "</div>";
+  var clusters = []; M.VARIABLES.forEach(function (v) { if (clusters.indexOf(v.cluster) < 0) clusters.push(v.cluster); });
+  document.getElementById("dmap").innerHTML = clusters.map(function (c) { return '<div class="pane"><h4>' + esc(c) + "</h4><ul>" +
+    M.VARIABLES.filter(function (v) { return v.cluster === c; }).map(function (v) { return "<li><b>" + esc(v.label) + '</b> <span class="muted">(' + v.ruleId + ", " + v.options.length + " options) — " + esc(v.question) + "</span></li>"; }).join("") + "</ul></div>"; }).join("");
+})();
 </script>
+<script src="assets/review.js"></script>
 </body></html>
