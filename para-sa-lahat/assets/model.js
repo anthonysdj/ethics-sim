@@ -34,28 +34,28 @@
       short: "Can the most isolated learner actually use it on a normal school day?",
       high: "Last-mile, island, low-income and IP learners can log in, charge and work without leaving their community.",
       low: "The platform works mainly for already-connected, already-served schools.",
-      sources: ["R1", "R3", "R10", "R11", "R18", "R22"]
+      sources: ["R1", "R3", "R10", "R11", "R18", "R22", "R30", "R31"]
     },
     {
       id: "inclusion", mam: "Educational equity and inclusion; Learning effectiveness: whether the platform actually improves learning outcomes and engagement", label: "Learning Inclusion", area: "equity", ruleId: "I2",
       short: "Can different learners actually learn once they are connected?",
       high: "Language, accessibility, multigrade realities and teacher capacity match the learners in front of the screen.",
       low: "Access exists but the content, language or pace excludes many learners.",
-      sources: ["R10", "R11", "R14", "R15", "R16", "R17", "R23"]
+      sources: ["R10", "R11", "R14", "R15", "R16", "R17", "R23", "R30", "R31", "R32"]
     },
     {
       id: "accountability", mam: "Governance and accountability: who is responsible for decisions, oversight, and fixing failures", label: "Accountability & Redress", area: "governance", ruleId: "I3",
       short: "Can anyone see why a decision was made, challenge it and get it fixed?",
       high: "Published rules, independent audit, named owners, appeal routes and human review exist.",
       low: "Decisions arrive from a closed system with no log, no owner and no appeal.",
-      sources: ["R5", "R6", "R9", "R10", "R13", "R23"]
+      sources: ["R5", "R6", "R9", "R10", "R13", "R23", "R36", "R37"]
     },
     {
       id: "privacy", mam: "Data privacy and digital rights: protection of student information and the right to control how it is used", label: "Privacy & Digital Rights", area: "governance", ruleId: "I4",
       short: "How much control do children and families keep over their data?",
       high: "Minimal collection, clear consent and retention limits, encryption and working security controls.",
       low: "Continuous or biometric-adjacent telemetry, shared accounts, unpatched systems, no meaningful recourse.",
-      sources: ["R5", "R6", "R7", "R8", "R9", "R20", "R24", "R25"]
+      sources: ["R5", "R6", "R7", "R8", "R9", "R20", "R24", "R25", "R34", "R36", "R37", "R38", "R39"]
     },
     {
       id: "fairness", label: "Algorithmic Fairness", area: "governance", ruleId: "I5",
@@ -69,14 +69,14 @@
       short: "Lifecycle burden of energy, devices and replacement. HIGHER = LOWER burden.",
       high: "Renewable power, long device life, repair instead of replacement, little always-on compute.",
       low: "Diesel, short refresh cycles, unrepairable hardware, e-waste and heavy video/AI compute.",
-      sources: ["R2", "R3", "R4", "R10", "R11", "R28"]
+      sources: ["R2", "R3", "R4", "R10", "R11", "R28", "R40", "R41"]
     },
     {
       id: "durability", mam: "Financial and operational sustainability: whether costs and day-to-day operations can be sustained over time", label: "Financial & Operational Sustainability", area: "sustainability", ruleId: "I7",
       short: "Will the platform still work, be patched and be paid for in year five?",
       high: "Funded maintenance, local repair capacity, open standards, budgeted refresh and power.",
       low: "A three-year contract cliff, lock-in, unfunded upkeep or a dependency on a budget that stops.",
-      sources: ["R2", "R10", "R11", "R13", "R21"]
+      sources: ["R2", "R10", "R11", "R13", "R21", "R33", "R34", "R35", "R39"]
     },
     {
       id: "workload", label: "Teacher Workload & Wellbeing", area: "other", ruleId: "I8",
@@ -710,7 +710,59 @@
     { id: "R28", type: "International report", year: 2024, from: "sir",
       cite: "ITU and UNITAR. The Global E-waste Monitor 2024.",
       url: "https://www.itu.int/en/ITU-D/Environment/Pages/Publications/The-Global-E-waste-Monitor-2024.aspx",
-      usedFor: "Growing global e-waste and the gap between e-waste generated and formally collected and recycled; device lifecycle." }
+      usedFor: "Growing global e-waste and the gap between e-waste generated and formally collected and recycled; device lifecycle." },
+    { id: "R29", type: "Journal article", year: 2024, from: "princess",
+      cite: "Maro, S. H., Kondoro, A. W., Mtebe, J. S., Proctor, J., Komba, A., & Haßler, B. Exploring the feasibility of deploying technology enhanced school-based teacher continuous professional development in internet-limited environments in Tanzania. International Review of Research in Open and Distributed Learning, 25(2).",
+      url: "https://www.irrodl.org/index.php/irrodl/article/download/7428/6063/45404",
+      usedFor: "Raspberry Pi and tablets as offline local servers hosting an LMS in eight Tanzanian schools; no significant difference in performance or cost." },
+    { id: "R30", type: "Working paper (preprint)", year: 2026, from: "princess",
+      cite: "Swai, C., Hennessy, S., Chachage, K., Koomar, S., Adam, T., & Mtenzi, F. Leveraging technology for scaling teacher professional development: Insights into usage, challenges, and opportunities in rural Tanzania. EdTech Hub.",
+      url: "https://docs.edtechhub.org/lib/FDJ3ET3C/download/L3MX4TS8",
+      usedFor: "Unreliable electricity, limited connectivity and data costs as barriers; teachers with devices could not engage consistently; school-level peer support and ICT champions." },
+    { id: "R31", type: "Systematic review", year: 2026, from: "princess",
+      cite: "Contreras Rivera, L., Puma Mamani, I., Paz Campaña, A. E., & Urraca Vergara, E. M. Educación pública, equidad y acceso digital: revisión sistemática de políticas inclusivas en entornos de aprendizaje híbrido. Revista InveCom, 6(3). https://doi.org/10.5281/zenodo.17490252",
+      url: "https://ve.scielo.org/scielo.php?script=sci_arttext&pid=S2739-00632026000303052&lng=es&nrm=iso",
+      usedFor: "24 studies (PRISMA): rural, Indigenous, disabled and low-connectivity learners most affected; devices and platforms fall short without inclusive policy, teacher training and culturally relevant curriculum." },
+    { id: "R32", type: "Journal article", year: 2025, from: "princess",
+      cite: "Sinha, S. Teacher professional development in technology-enhanced learning environments: Successful models for Indian educators to succeed in digital classrooms. Indian Journal of Educational Technology, 7(2).",
+      url: "https://journals.ncert.gov.in/IJET/article/download/1423/388",
+      usedFor: "Kerala ICT case findings: 37% higher technology integration with professional learning communities; 52% higher implementation for teacher-led programmes." },
+    { id: "R33", type: "Practitioner guide", year: "n.d.", from: "princess",
+      cite: "State Educational Technology Directors Association (SETDA). Transformative digital learning: A guide to implementation. Operations.",
+      url: "https://digitallearning.setda.org/operations/",
+      usedFor: "Total cost of ownership items; paying annual licences after a grant ends; service plans in purchasing contracts." },
+    { id: "R34", type: "Vendor article", year: 2026, from: "princess",
+      cite: "Wetmore, J. Going digital? The build-or-buy decision in 2026. Content2Classroom.",
+      url: "https://www.content2classroom.com/insight/going-digital-the-build-or-buy-decision-in-2026",
+      usedFor: "Practitioner guidance: custom platform cost almost always underestimated; data minimization; FERPA, COPPA and WCAG compliance never stops." },
+    { id: "R35", type: "Working paper", year: 2026, from: "princess",
+      cite: "Yarrow, N., Trucano, M., Rodon, G., De Simone, M., & Bentil, E. Costing AI use in education in low- and middle-income countries (Education & Skills Working Paper No. 27). World Bank.",
+      url: "https://documents1.worldbank.org/curated/en/099317007132640857/pdf/IDU-1709a634-79e8-45b6-8f67-1e1c901644d7.pdf",
+      usedFor: "Pilots underfund upkeep, retraining, device replacement, data governance and upgrades; recurring costs dominate at scale; baseline data and legal tasks." },
+    { id: "R36", type: "International report", year: 2025, from: "princess",
+      cite: "Day, E., Byrne, J., & Penagos, M. Data governance for EdTech. UNICEF Innocenti – Global Office of Research and Foresight.",
+      url: "https://www.unicef.org/innocenti/media/11611/file/UNICEF-Innocenti-Data-Governance-Education-Technology-2025.pdf",
+      usedFor: "Schools as data controllers lacking expertise; redress pathways for children and families; children's views in risk assessments." },
+    { id: "R37", type: "Parliamentary evidence", year: 2026, from: "princess",
+      cite: "SafeScreens. Written evidence AIE0167 to the House of Commons Education Committee inquiry on the use of artificial intelligence and EdTech in education.",
+      url: "https://committees.parliament.uk/writtenevidence/165148/html/",
+      usedFor: "Weak limits on pupil data use in contracts; schools lack capacity to audit suppliers; parental consent, certification and participatory governance." },
+    { id: "R38", type: "Working paper", year: 2022, from: "princess",
+      cite: "Hillman, V. Edtech procurement matters: It needs a coherent solution, clear governance and market standards (Social Policy Working Paper 02-22). London School of Economics and Political Science.",
+      url: "https://www.lse.ac.uk/social-policy/Assets/Documents/PDF/working-paper-series/02-22-Hillman.pdf",
+      usedFor: "Privacy checks in procurement are voluntary and often after purchase; case for minimum standards." },
+    { id: "R39", type: "International report", year: 2026, from: "princess",
+      cite: "UNICEF & EdTech Hub. Shaping the future of digital education: A global conversation on how to move beyond digital as usual.",
+      url: "https://www.unicef.org/digitaleducation/media/3551/file/J0804%20UNICEF%20x%20EdTech%20Hub_Global_Report_WEB_AW.pdf.pdf",
+      usedFor: "High-privacy defaults and minimized data collection before tools reach schools; recurring costs need domestic budgets before donor financing ends." },
+    { id: "R40", type: "Commentary", year: 2018, from: "princess",
+      cite: "Selwyn, N. EdTech is killing us all: Facing up to the environmental consequences of digital education. Monash Lens, 25 October 2018.",
+      url: "https://lens.monash.edu/edtech-is-killing-us-all/",
+      usedFor: "70 to 80% of a device's lifetime energy is used in manufacture; e-waste pollution in some of the poorest regions." },
+    { id: "R41", type: "Report", year: "n.d.", from: "princess",
+      cite: "Environmental impact of EdTech: The hidden costs of digital learning. EdTech Hub evidence library.",
+      url: "https://docs.edtechhub.org/lib/3U5G6LR3",
+      usedFor: "Energy, carbon and e-waste costs of edtech; e-waste falls disproportionately on vulnerable communities." }
   ];
 
   /* ---------------------------------------------------------------------------

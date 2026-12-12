@@ -97,7 +97,7 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 }
 
 /* Review highlights: where content from the group's files was added. sir = Google Doc (blue), mam = Google Sheet (pink). */
-:root { --sir: #3291ff; --mam: #f062b4; }
+:root { --sir: #3291ff; --mam: #f062b4; --pr: #3ecf8e; }
 .hl { position: relative; border-radius: 10px; }
 div.hl, section.hl { padding: 12px 14px 10px; margin: 0 0 14px; }
 .hl-sir { background: rgba(50,145,255,.10); box-shadow: inset 3px 0 0 var(--sir), 0 0 0 1px rgba(50,145,255,.45); }
@@ -106,6 +106,9 @@ span.hl, td.hl, li.hl { padding: 1px 4px; }
 td.hl { border-radius: 0; }
 .hl::after { content: attr(data-src); position: absolute; top: -9px; right: 8px; font: 600 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 3px 6px; border-radius: 999px; color: #000; }
 .hl-sir::after { background: var(--sir); } .hl-mam::after { background: var(--mam); }
+.hl-pr { background: rgba(62,207,142,.08); box-shadow: inset 3px 0 0 var(--pr), 0 0 0 1px rgba(62,207,142,.45); }
+.hl-pr::after { background: var(--pr); }
+.src-tags a.hl-pr { background: rgba(62,207,142,.16); outline-color: rgba(62,207,142,.6); }
 span.hl::after, td.hl::after, li.hl::after { top: -7px; right: -4px; font-size: 8.5px; padding: 2px 4px; }
 .review-off .hl { background: none; box-shadow: none; } .review-off .hl::after { display: none; }
 .reviewbar { position: fixed; z-index: 40; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: #26262b; border: 1px solid #44444b; border-radius: 999px; padding: 6px 8px 6px 14px; font: 500 12px var(--body); color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
