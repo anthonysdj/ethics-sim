@@ -215,3 +215,8 @@ div.hl > h2:first-child, div.hl > h3:first-child { margin-top: 0; }
 .mpage .notice p, .mpage .callout p { margin: 8px 0 0; }
 .mpage .notice .badge { margin-bottom: 2px; }
 .mpage .grid { align-items: stretch !important; }
+
+/* Ton 2026-12-13: no "new (not in madam's)" marking. Content stays; grey outline and tag hidden. */
+.hl-new:not(.chip) { background: none !important; box-shadow: none !important; outline: none !important; }
+.chip.hl-new { box-shadow: none; outline: none; }
+.hl-new::after { display: none !important; }

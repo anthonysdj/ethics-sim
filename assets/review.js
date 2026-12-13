@@ -4,7 +4,7 @@
   var bar = document.createElement("div"); bar.className = "reviewbar";
   function paint() {
     document.body.classList.toggle("review-off", off);
-    bar.innerHTML = '<span><i style="background:var(--sir)"></i>Jundel</span><span><i style="background:var(--mam)"></i>Isha</span><span><i style="background:var(--pr)"></i>Princess</span><span><i style="background:var(--new)"></i>new (not in madam&rsquo;s)</span><button type="button">' + (off ? "Show highlights" : "Hide highlights") + "</button>";
+    bar.innerHTML = '<span><i style="background:var(--sir)"></i>Jundel</span><span><i style="background:var(--mam)"></i>Isha</span><span><i style="background:var(--pr)"></i>Princess</span><button type="button">' + (off ? "Show highlights" : "Hide highlights") + "</button>";
     bar.querySelector("button").onclick = function () { off = !off; localStorage.setItem("ilaw-review", off ? "off" : "on"); paint(); };
   }
   document.body.appendChild(bar); paint();
