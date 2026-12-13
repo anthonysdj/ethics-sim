@@ -384,7 +384,7 @@
     el.innerHTML = '<div class="table-scroll"><table><thead><tr><th>ID</th><th>Indicator</th><th>Area</th><th>What it measures</th><th>High score means</th><th>Low score means</th><th>Group\'s consequence</th><th>Evidence</th></tr></thead><tbody>' +
       M.INDICATORS.map(function (i) {
         return "<tr><td class='num'>" + i.ruleId + "</td><td><b>" + esc(i.label) + "</b></td><td>" + areaTag(i.area) + "</td>" +
-          "<td>" + esc(i.short) + "</td><td>" + esc(i.high) + "</td><td>" + esc(i.low) + "</td>" + (i.mam ? '<td class="sm sm-mam" data-src="mam">' + esc(i.mam) + "</td>" : "<td></td>") + "<td>" + srcTags(i.sources) + "</td></tr>";
+          "<td>" + esc(i.short) + "</td><td>" + esc(i.high) + "</td><td>" + esc(i.low) + "</td>" + (i.mam ? '<td class="sm sm-mam" data-src="isha">' + esc(i.mam) + "</td>" : "<td></td>") + "<td>" + srcTags(i.sources) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
 
     var wt = $("#weight-tiers");
@@ -511,7 +511,7 @@
     var list = $("#reference-list");
     if (!list) return;
     list.innerHTML = M.REFERENCES.map(function (r) {
-      return '<div class="ref-item anchor' + (r.from === "sir" ? ' sm sm-sir" data-src="sir' : r.from === "princess" ? ' sm sm-pr" data-src="princess' : "") + '" id="' + r.id + '"><div class="ref-id">' + r.id + "</div><div>" +
+      return '<div class="ref-item anchor' + (r.from === "sir" ? ' sm sm-sir" data-src="jundel' : r.from === "princess" ? ' sm sm-pr" data-src="princess' : "") + '" id="' + r.id + '"><div class="ref-id">' + r.id + "</div><div>" +
         "<h4>" + esc(r.cite) + "</h4>" +
         '<div class="meta">' + esc(r.type) + " · " + r.year + (r.from === "sir" ? " · from the group's planning document, not yet checked" : r.from === "princess" ? " · from Princess's research, checked 12 December 2026" : " · accessed 7 December 2026") + "</div>" +
         '<p class="used"><b>Used for:</b> ' + esc(r.usedFor) + "</p>" +

@@ -216,7 +216,7 @@ var idOf = function (s) { return M.INDICATORS.filter(function (i) { return i.id 
 var srcTags = function (ids) {
   if (!ids || !ids.length) return "";
   return '<span class="src-tags">' + ids.map(function (r) {
-    return '<a href="references.html#' + r + '" title="See source ' + r + '"' + (/^R2[1-8]$/.test(r) ? ' class="hl hl-sir" data-src="sir" style="padding:0 3px"' : /^R(29|3\d|4[01])$/.test(r) ? ' class="hl hl-pr" data-src="princess" style="padding:0 3px"' : "") + ">" + r + "</a>";
+    return '<a href="references.html#' + r + '" title="See source ' + r + '"' + (/^R2[1-8]$/.test(r) ? ' class="hl hl-sir" data-src="jundel" style="padding:0 3px"' : /^R(29|3\d|4[01])$/.test(r) ? ' class="hl hl-pr" data-src="princess" style="padding:0 3px"' : "") + ">" + r + "</a>";
   }).join("") + "</span>";
 };
 var toastTimer;
@@ -350,7 +350,7 @@ byId("indicators-body").innerHTML = areaOrder.map(function (a) {
   return '<div class="ind-group"><h4>' + esc(M.AREAS[a].label) + "</h4>" +
     M.INDICATORS.filter(function (i) { return i.area === a; }).map(function (i) {
       return '<div class="ind" tabindex="0" data-ind="' + i.id + '">' +
-        '<div class="ind-top"><span class="ind-name"><span class="rid">' + i.ruleId + "</span>" + (i.id === "durability" ? '<span class="hl hl-mam" data-src="mam">' + esc(i.label) + "</span>" : esc(i.label)) + "</span>" +
+        '<div class="ind-top"><span class="ind-name"><span class="rid">' + i.ruleId + "</span>" + (i.id === "durability" ? '<span class="hl hl-mam" data-src="isha">' + esc(i.label) + "</span>" : esc(i.label)) + "</span>" +
         '<span><span class="ind-val">50</span><span class="ind-delta"></span></span></div>' +
         '<div class="ind-short">' + esc(i.short) + "</div>" +
         '<div class="bar"><div class="bar-mid"></div><div class="bar-fill"></div></div>' +
