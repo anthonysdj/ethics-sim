@@ -216,7 +216,7 @@ var idOf = function (s) { return M.INDICATORS.filter(function (i) { return i.id 
 var srcTags = function (ids) {
   if (!ids || !ids.length) return "";
   return '<span class="src-tags">' + ids.map(function (r) {
-    return '<a href="references.html#' + r + '" title="See source ' + r + '"' + (/^R2[1-8]$/.test(r) ? ' class="hl hl-sir" data-src="jundel" style="padding:0 3px"' : /^R(29|3\d|4[01])$/.test(r) ? ' class="hl hl-pr" data-src="princess" style="padding:0 3px"' : "") + ">" + r + "</a>";
+    return '<a href="references.html#' + r + '" title="See source ' + r + '"' + "" + ">" + r + "</a>";
   }).join("") + "</span>";
 };
 var toastTimer;

@@ -34,8 +34,6 @@
     <div class="callout">
       <strong>Before submitting:</strong> open each link, confirm the quoted claim against the primary document, and update the access date. Two items are flagged below because their policy status or publication date needs checking (RA 12027 and its implementing rules; the DepEd Caraga / NPC briefing). Secondary summaries were not used as evidence. All sources were retrieved on 7 December 2026 for this draft.
     </div>
-    <div class="todo hl hl-sir" data-src="jundel"><b>New:</b> R21 to R28 come from the group's planning document and have not been checked yet. Open each one and confirm the claim before submitting.</div>
-    <div class="todo hl hl-pr" data-src="princess"><b>New:</b> R29 to R41 come from Princess's research. Each link was opened on 12 December 2026 and only claims the source confirms are used. Twelve of her links were left out (see the note in the project files).</div>
     <div class="ref-list" id="reference-list" style="margin-top:20px"></div>
   </section>
 
@@ -75,11 +73,11 @@
         <thead><tr><th>Tool</th><th>Used by</th><th>What it was used for</th><th>How the output was checked</th></tr></thead>
         <tbody>
           <tr><td><b>Claude</b> (Anthropic), through Claude Code</td><td>Anthony S. De Jesus</td><td>Building the Ilaw version of the site (island map, village traits, step-by-step score check) and fitting the group's model into it; adding the group's planning notes, definitions and research sources to the pages; checking reference links; layout fixes and debugging.</td><td>Every change was reviewed in a preview before it went live. The group's own validator (page 3, "Live structural checks") was re-run in the browser after each change. A separate brute-force script re-tested all 59,049 decision combinations. Reference links were opened to confirm that each source supports the claim it is cited for.</td></tr>
-          <tr><td>A locally run AI model (believed to be Kimi; Roselyn to confirm the exact tool)</td><td>Roselyn P. Baronia</td><td>Help with the research analysis behind the group's model and research brief (the uses listed above).</td><td>Checked by the group against the cited sources and the validator.</td></tr>
+          <tr><td><b>Work Buddy</b>, a locally run AI tool</td><td>Roselyn P. Baronia</td><td>Help with the research analysis behind the group's model and research brief (the uses listed above).</td><td>Checked by the group against the cited sources and the validator.</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="tiny muted">Isha Jane D. Amar, Princess D. Romanillos and Christian Delfin B. Beliran did not use generative AI. No AI tool produces the scores at run time, and no AI-generated ethical judgement replaces the rule table. Sources R21 to R28 are marked on this page until each one has been opened and confirmed.</p>
+    <p class="tiny muted">Isha Jane D. Amar, Princess D. Romanillos and Christian Delfin B. Beliran did not use generative AI. No AI tool produces the scores at run time, and no AI-generated ethical judgement replaces the rule table.</p>
 
   </section>
 
@@ -132,7 +130,7 @@
 <footer class="foot"><b style="color:#fff">Para Sa Lahat</b> · Sources, disclosure and contributions. · <a href="how.html">Back to the rules</a> · <a href="simulator.html">Simulator</a></footer>
 <script src="assets/model.js"></script>
 <script>
-/* Madam's renderReferences() from her assets/app.js, unchanged except: sir sources (R21-R28) tagged blue and marked not yet checked. */
+/* Madam's renderReferences() from her assets/app.js, unchanged except: group sources R21-R41 added. */
 (function () {
   "use strict";
   var M = globalThis.MODEL;
@@ -157,7 +155,7 @@
     list.innerHTML = M.REFERENCES.map(function (r) {
       return '<div class="ref-item anchor' + (r.from === "sir" ? ' hl hl-sir" data-src="jundel' : r.from === "princess" ? ' hl hl-pr" data-src="princess' : "") + '" id="' + r.id + '"><div class="ref-id">' + r.id + "</div><div>" +
         "<h4>" + esc(r.cite) + "</h4>" +
-        '<div class="meta">' + esc(r.type) + " · " + r.year + (r.from === "sir" ? " · from the group's planning document, not yet checked" : r.from === "princess" ? " · from Princess's research, checked 12 December 2026" : " · accessed 7 December 2026") + "</div>" +
+        '<div class="meta">' + esc(r.type) + " · " + r.year + (r.from === "sir" ? "" : r.from === "princess" ? " · accessed 12 December 2026" : " · accessed 7 December 2026") + "</div>" +
         '<p class="used"><b>Used for:</b> ' + esc(r.usedFor) + "</p>" +
         '<a class="url" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url) + "</a>" +
         (r.id === "R8" || r.id === "R14" ? '<p class="tiny" style="color:var(--coral);margin:8px 0 0"><b>Verify before submission:</b> policy status / publication date may have changed since this draft.</p>' : "") +

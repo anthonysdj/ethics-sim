@@ -220,3 +220,6 @@ div.hl > h2:first-child, div.hl > h3:first-child { margin-top: 0; }
 .hl-new:not(.chip) { background: none !important; box-shadow: none !important; outline: none !important; }
 .chip.hl-new { box-shadow: none; outline: none; }
 .hl-new::after { display: none !important; }
+/* Highlights off: neutral source chips and boxes. */
+.review-off .src-tags a.hl { background: none; outline: none; padding: 0 !important; margin: 0; }
+.review-off .hl-pr, .review-off .hl-sir, .review-off .hl-mam { background: none !important; box-shadow: none !important; }

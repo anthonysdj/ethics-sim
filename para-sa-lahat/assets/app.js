@@ -513,7 +513,7 @@
     list.innerHTML = M.REFERENCES.map(function (r) {
       return '<div class="ref-item anchor' + (r.from === "sir" ? ' sm sm-sir" data-src="jundel' : r.from === "princess" ? ' sm sm-pr" data-src="princess' : "") + '" id="' + r.id + '"><div class="ref-id">' + r.id + "</div><div>" +
         "<h4>" + esc(r.cite) + "</h4>" +
-        '<div class="meta">' + esc(r.type) + " · " + r.year + (r.from === "sir" ? " · from the group's planning document, not yet checked" : r.from === "princess" ? " · from Princess's research, checked 12 December 2026" : " · accessed 7 December 2026") + "</div>" +
+        '<div class="meta">' + esc(r.type) + " · " + r.year + (r.from === "sir" ? "" : r.from === "princess" ? " · accessed 12 December 2026" : " · accessed 7 December 2026") + "</div>" +
         '<p class="used"><b>Used for:</b> ' + esc(r.usedFor) + "</p>" +
         '<a class="url" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url) + "</a>" +
         (r.id === "R8" || r.id === "R14" ? '<p class="tiny" style="color:var(--coral);margin:8px 0 0"><b>Verify before submission:</b> policy status / publication date may have changed since this draft.</p>' : "") +
