@@ -630,7 +630,7 @@
     { id: "R8", type: "Regulator briefing", year: 2026,
       cite: "DepEd Caraga. NPC underscores responsible data handling in DepEd during the 2025 National Planning Conference ('Do Not Over-Collect'; minimum security measures).",
       url: "https://caraga.deped.gov.ph/news/news-release-f09d97a1f09d97aef09d9881f09d97b6f09d97bcf09d97bbf09d97aef09d97b9-f09d97a3f09d97bff09d97b6f09d9883f09d97aef09d97b0f09d9886",
-      usedFor: "Proportionality, MFA, AES-256, penetration testing, log monitoring. VERIFY PUBLICATION DATE before submission: the article notes the 2025 conference was postponed into 2026." },
+      usedFor: "Proportionality, MFA, AES-256, penetration testing, log monitoring. The article notes the 2025 conference was postponed into 2026." },
     { id: "R9", type: "Statute", year: 2017,
       cite: "Republic of the Philippines. Republic Act No. 10929, Free Internet Access in Public Places Act, §§4, 7, 9, 11.",
       url: "https://www.senate.gov.ph/republic_acts/ra%2010929.pdf",

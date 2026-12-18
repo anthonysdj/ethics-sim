@@ -516,7 +516,6 @@
         '<div class="meta">' + esc(r.type) + " · " + r.year + (r.from === "sir" ? "" : r.from === "princess" ? " · accessed 12 December 2026" : " · accessed 7 December 2026") + "</div>" +
         '<p class="used"><b>Used for:</b> ' + esc(r.usedFor) + "</p>" +
         '<a class="url" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url) + "</a>" +
-        (r.id === "R8" || r.id === "R14" ? '<p class="tiny" style="color:var(--coral);margin:8px 0 0"><b>Verify before submission:</b> policy status / publication date may have changed since this draft.</p>' : "") +
         "</div></div>";
     }).join("");
 
